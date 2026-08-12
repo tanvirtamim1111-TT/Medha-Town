@@ -1,0 +1,6 @@
+{
+  "name": "Medha Town",
+  "description": "AI-Powered Study Assistant with AI Tutor, Smart Notes, Study Planner, MCQ Practice & Flashcards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
