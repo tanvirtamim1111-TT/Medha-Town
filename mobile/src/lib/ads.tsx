@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { T } from '@/components/Text';
-import { colors, radius, space } from '@/theme';
+import { colors, space } from '@/theme';
 
 import { bnDigits } from './bn';
 
@@ -50,35 +51,39 @@ export function AdsProvider({ children }: { children: ReactNode }) {
   return (
     <AdsContext.Provider value={{ showRewarded }}>
       {children}
-      <Modal visible={open} transparent animationType="fade" onRequestClose={() => finish(false)}>
-        <View style={styles.backdrop}>
-          <View style={styles.sheet} accessibilityViewIsModal>
-            <View style={styles.top}>
-              <T variant="caption" color={colors.inkMuted}>
-                বিজ্ঞাপন
-              </T>
-              <T variant="caption" color={colors.inkMuted}>
-                {left > 0 ? `${bnDigits(left)} সেকেন্ড` : 'শেষ'}
-              </T>
+      <Modal visible={open} animationType="fade" onRequestClose={() => finish(false)}>
+        <SafeAreaView style={styles.ad} accessibilityViewIsModal>
+          <View style={styles.top}>
+            <Pressable accessibilityRole="button" accessibilityLabel="বাতিল" hitSlop={10} onPress={() => finish(false)}>
+              <Icon name="close" size={24} color={colors.white} />
+            </Pressable>
+            <View style={styles.timer}>
+              {left > 0 ? (
+                <T variant="footnote" color={colors.white}>
+                  {bnDigits(left)}
+                </T>
+              ) : (
+                <Icon name="check" size={16} color={colors.white} strokeWidth={2.4} />
+              )}
             </View>
-            <View style={styles.adBox}>
-              <Icon name="screen" size={34} color={colors.inkMuted} />
-              <T variant="label" align="center">
-                নমুনা বিজ্ঞাপন
-              </T>
-              <T variant="small" color={colors.inkMuted} align="center">
-                আসল অ্যাপে এখানে Google-এর একটা ছোট বিজ্ঞাপন দেখাবে। শেষ হলে প্রশ্নটা মেধা স্যারের কাছে যাবে।
-              </T>
-            </View>
+          </View>
+          <View style={styles.body}>
+            <T variant="caption" color="#9AA59F">
+              বিজ্ঞাপন
+            </T>
+            <T variant="title" color={colors.white}>
+              নমুনা বিজ্ঞাপন
+            </T>
+          </View>
+          <View style={styles.bottom}>
             <Button
-              label={left > 0 ? 'একটু অপেক্ষা করো' : 'প্রশ্ন পাঠাও'}
-              iconAfter={left > 0 ? undefined : 'send'}
+              label={left > 0 ? `${bnDigits(left)} সেকেন্ড` : 'প্রশ্ন পাঠাও'}
+              variant="inverse"
               disabled={left > 0}
               onPress={() => finish(true)}
             />
-            <Button label="বাদ দাও" variant="ghost" compact onPress={() => finish(false)} />
           </View>
-        </View>
+        </SafeAreaView>
       </Modal>
     </AdsContext.Provider>
   );
@@ -91,27 +96,17 @@ export function useAds(): AdsApi {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(18,38,28,0.55)', justifyContent: 'center', padding: space.xl },
-  sheet: {
-    backgroundColor: colors.white,
-    borderRadius: radius.xl,
-    padding: space.xl,
-    gap: space.md,
-    width: '100%',
-    maxWidth: 420,
-    alignSelf: 'center',
-  },
-  top: { flexDirection: 'row', justifyContent: 'space-between' },
-  adBox: {
-    minHeight: 190,
-    borderRadius: radius.lg,
+  ad: { flex: 1, backgroundColor: '#0E1511' },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space.lg },
+  timer: {
+    minWidth: 32,
+    height: 32,
+    borderRadius: 16,
     borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: 'rgba(255,255,255,0.5)',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: space.sm,
-    padding: space.xl,
   },
+  body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xs },
+  bottom: { padding: space.lg, width: '100%', maxWidth: 560, alignSelf: 'center' },
 });

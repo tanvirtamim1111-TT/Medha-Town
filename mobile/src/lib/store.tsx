@@ -24,6 +24,8 @@ const EMPTY: Saved = { profile: null, premium: false, quota: null, lastChapterId
 
 type AppState = Saved & {
   ready: boolean;
+  /** এখনকার সময়, প্রতি মিনিটে বদলায় */
+  now: Date;
   /** আজ আর কয়টা AI প্রশ্ন করা যাবে */
   remaining: number;
   saveProfile: (profile: Profile) => void;
@@ -126,6 +128,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       quota: currentQuota(saved.quota, now),
       remaining: remainingQuestions(saved.quota, now, saved.premium),
       ready,
+      now,
       saveProfile,
       spendQuestion,
       refund,

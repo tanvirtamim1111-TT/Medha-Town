@@ -5,13 +5,13 @@ import { colors, radius } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { T } from './Text';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'light';
+type Variant = 'primary' | 'tinted' | 'plain' | 'inverse';
 
-const LOOK: Record<Variant, { bg: string; fg: string; border: string; pressed: string }> = {
-  primary: { bg: colors.primary, fg: colors.onPrimary, border: colors.primary, pressed: colors.primaryDark },
-  secondary: { bg: colors.white, fg: colors.primary, border: colors.line, pressed: colors.surface },
-  ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent', pressed: colors.surfaceAlt },
-  light: { bg: colors.white, fg: colors.primaryDark, border: colors.white, pressed: colors.surfaceAlt },
+const LOOK: Record<Variant, { bg: string; fg: string; pressed: string }> = {
+  primary: { bg: colors.primary, fg: colors.onPrimary, pressed: colors.primaryPressed },
+  tinted: { bg: colors.primaryTint, fg: colors.primary, pressed: '#DCEBE3' },
+  plain: { bg: 'transparent', fg: colors.primary, pressed: colors.fill },
+  inverse: { bg: colors.white, fg: colors.primary, pressed: '#E6EFEA' },
 };
 
 export function Button({
@@ -19,49 +19,47 @@ export function Button({
   onPress,
   variant = 'primary',
   icon,
-  iconAfter,
   disabled,
   loading,
-  compact,
+  small,
+  color,
   style,
-  accessibilityHint,
 }: {
   label: string;
   onPress?: () => void;
   variant?: Variant;
   icon?: IconName;
-  iconAfter?: IconName;
   disabled?: boolean;
   loading?: boolean;
-  compact?: boolean;
+  small?: boolean;
+  /** লেখার রং বদলাতে (যেমন মুছে ফেলার লাল) */
+  color?: string;
   style?: StyleProp<ViewStyle>;
-  accessibilityHint?: string;
 }) {
   const look = LOOK[variant];
+  const fg = color ?? look.fg;
   const inactive = disabled || loading;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!inactive }}
       onPress={inactive ? undefined : onPress}
       style={({ pressed }) => [
         styles.base,
-        compact ? styles.compact : null,
-        { backgroundColor: pressed && !inactive ? look.pressed : look.bg, borderColor: look.border },
+        small ? styles.small : null,
+        { backgroundColor: pressed && !inactive ? look.pressed : look.bg },
         inactive ? styles.inactive : null,
         style,
       ]}>
       {loading ? (
-        <ActivityIndicator color={look.fg} />
+        <ActivityIndicator color={fg} />
       ) : (
         <View style={styles.row}>
-          {icon ? <Icon name={icon} size={19} color={look.fg} /> : null}
-          <T variant="label" color={look.fg}>
+          {icon ? <Icon name={icon} size={18} color={fg} strokeWidth={2.1} /> : null}
+          <T variant={small ? 'subhead' : 'bodyStrong'} color={fg} style={small ? styles.smallText : null}>
             {label}
           </T>
-          {iconAfter ? <Icon name={iconAfter} size={19} color={look.fg} /> : null}
         </View>
       )}
     </Pressable>
@@ -70,14 +68,14 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 52,
+    minHeight: 50,
     borderRadius: radius.md,
-    borderWidth: 1.5,
     paddingHorizontal: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  compact: { minHeight: 42, paddingHorizontal: 14, borderRadius: radius.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  inactive: { opacity: 0.5 },
+  small: { minHeight: 38, paddingHorizontal: 12, borderRadius: radius.sm },
+  smallText: { fontFamily: 'HindSiliguri_600SemiBold' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  inactive: { opacity: 0.4 },
 });

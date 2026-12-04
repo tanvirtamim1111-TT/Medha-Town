@@ -8,19 +8,22 @@ import { colors, space } from '@/theme';
 import { Icon } from './Icon';
 import { T } from './Text';
 
-/** প্রতিটা পাতার কাঠামো: নিরাপদ এলাকা, সাদা পটভূমি, দরকার হলে স্ক্রল। */
+/** প্রতিটা পাতার কাঠামো: নিরাপদ এলাকা, পটভূমি, দরকার হলে স্ক্রল, নিচে স্থির বোতাম। */
 export function Screen({
   children,
   scroll = true,
   edges = ['top'],
   contentStyle,
+  top,
   footer,
-  background = colors.white,
+  background = colors.bg,
 }: {
   children: ReactNode;
   scroll?: boolean;
   edges?: Edge[];
   contentStyle?: StyleProp<ViewStyle>;
+  /** স্ক্রলের বাইরে, ওপরে স্থির (যেমন TopBar) */
+  top?: ReactNode;
   footer?: ReactNode;
   background?: string;
 }) {
@@ -29,6 +32,7 @@ export function Screen({
       edges={footer && !edges.includes('bottom') ? [...edges, 'bottom'] : edges}
       style={[styles.safe, { backgroundColor: background }]}>
       <View style={styles.frame}>
+        {top}
         {scroll ? (
           <ScrollView
             contentContainerStyle={[styles.content, contentStyle]}
@@ -39,37 +43,37 @@ export function Screen({
         ) : (
           <View style={[styles.fill, contentStyle]}>{children}</View>
         )}
-        {footer ? <View style={styles.footer}>{footer}</View> : null}
+        {footer ? <View style={[styles.footer, { backgroundColor: background }]}>{footer}</View> : null}
       </View>
     </SafeAreaView>
   );
 }
 
-/** ফিরে যাওয়ার বোতামসহ মাথার সারি */
-export function Header({ title, subtitle, right }: { title?: string; subtitle?: string; right?: ReactNode }) {
+/** ওপরের সারি: ফেরার বোতাম, শিরোনাম, ডানে কিছু */
+export function TopBar({
+  title,
+  right,
+  close,
+}: {
+  title?: string;
+  right?: ReactNode;
+  /** ফেরার তীরের বদলে বন্ধের চিহ্ন (মডাল পাতায়) */
+  close?: boolean;
+}) {
   return (
-    <View style={styles.header}>
+    <View style={styles.bar}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="ফিরে যাও"
-        hitSlop={12}
+        accessibilityLabel={close ? 'বন্ধ করো' : 'ফিরে যাও'}
+        hitSlop={8}
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        style={({ pressed }) => [styles.back, pressed ? { backgroundColor: colors.surfaceAlt } : null]}>
-        <Icon name="back" size={24} color={colors.ink} />
+        style={({ pressed }) => [styles.barButton, pressed ? { backgroundColor: colors.fill } : null]}>
+        <Icon name={close ? 'close' : 'back'} size={24} color={colors.ink} />
       </Pressable>
-      <View style={styles.headerText}>
-        {title ? (
-          <T variant="heading" numberOfLines={1}>
-            {title}
-          </T>
-        ) : null}
-        {subtitle ? (
-          <T variant="caption" color={colors.inkMuted} numberOfLines={1}>
-            {subtitle}
-          </T>
-        ) : null}
-      </View>
-      {right}
+      <T variant="headline" numberOfLines={1} style={styles.barTitle}>
+        {title ?? ''}
+      </T>
+      <View style={styles.barRight}>{right}</View>
     </View>
   );
 }
@@ -78,10 +82,11 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   // বড় পর্দায় (ট্যাবলেট, ব্রাউজার) লেখা খুব চওড়া না হয়
   frame: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  content: { paddingHorizontal: space.page, paddingBottom: 40, gap: space.lg },
+  content: { paddingHorizontal: space.page, paddingBottom: space.xxl },
   fill: { flex: 1, paddingHorizontal: space.page },
-  footer: { paddingHorizontal: space.page, paddingTop: space.md, paddingBottom: space.lg, backgroundColor: colors.white },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 56, marginHorizontal: -8 },
-  back: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  headerText: { flex: 1 },
+  footer: { paddingHorizontal: space.page, paddingTop: space.sm, paddingBottom: space.md },
+  bar: { flexDirection: 'row', alignItems: 'center', height: 52, paddingHorizontal: 4 },
+  barButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  barTitle: { flex: 1, marginLeft: 4 },
+  barRight: { minWidth: 44, alignItems: 'flex-end', paddingRight: space.sm },
 });

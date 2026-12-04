@@ -1,26 +1,25 @@
-// মেধা টাউনের রং, ফন্ট আর মাপ। ডিজাইন ক্যানভাসের সাথে মিলিয়ে রাখা।
+// মেধা টাউনের রং, ফন্ট আর মাপ।
+// নিয়ম: সবুজ শুধু মূল কাজ আর বাছাই করা জিনিসে। বাকি সব সাদা, ধূসর আর কালি।
 
 export const colors = {
   primary: '#1E6145',
-  primaryDark: '#163D2C',
-  primaryDeep: '#12261C',
-  ink: '#12261C',
-  inkSoft: '#3E5A4A',
-  inkMuted: '#4F6659',
-  line: '#CFE6D9',
-  lineSoft: '#E2EEE7',
-  surface: '#F3FAF6',
-  surfaceAlt: '#E8F5EE',
-  white: '#FFFFFF',
+  primaryPressed: '#174D37',
+  primaryTint: '#EAF3EE',
   onPrimary: '#FFFFFF',
-  onPrimaryMuted: '#CDEBDA',
-  gold: '#C27C0E',
-  goldInk: '#7A4A00',
-  goldSoft: '#FDF3E1',
-  danger: '#A3322A',
-  dangerSoft: '#FBE7E5',
-  sky: '#DCEAF2',
-  skyInk: '#24506B',
+  onPrimaryMuted: '#BFDCCB',
+
+  ink: '#111A15',
+  ink2: '#56635C',
+  ink3: '#8B968F',
+
+  bg: '#FFFFFF',
+  bgGrouped: '#F3F5F4',
+  fill: '#EFF2F0',
+  line: '#E3E8E5',
+  border: '#D3DAD6',
+  white: '#FFFFFF',
+
+  danger: '#B42318',
 } as const;
 
 // প্রতিটা ওজনের জন্য আলাদা ফন্ট নাম লাগে (Android-এ fontWeight কাজ করে না)।
@@ -37,30 +36,28 @@ export const space = {
   sm: 8,
   md: 12,
   lg: 16,
-  xl: 20,
-  xxl: 28,
-  page: 20,
+  xl: 24,
+  xxl: 32,
+  page: 16,
 } as const;
 
 export const radius = {
-  sm: 10,
-  md: 14,
-  lg: 18,
-  xl: 24,
+  sm: 8,
+  md: 12,
+  lg: 16,
   pill: 999,
 } as const;
 
 // বাংলা অক্ষরের মাথার রেখা আর নিচের কার ঠিকমতো দেখাতে লাইনের উচ্চতা বেশি রাখা হয়েছে।
 export const type = {
-  display: { fontFamily: fonts.headingBold, fontSize: 30, lineHeight: 42 },
-  title: { fontFamily: fonts.heading, fontSize: 23, lineHeight: 34 },
-  heading: { fontFamily: fonts.heading, fontSize: 18, lineHeight: 28 },
+  largeTitle: { fontFamily: fonts.heading, fontSize: 28, lineHeight: 40 },
+  title: { fontFamily: fonts.heading, fontSize: 22, lineHeight: 33 },
+  headline: { fontFamily: fonts.bodySemi, fontSize: 17, lineHeight: 26 },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 26 },
-  bodyMedium: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 26 },
-  label: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 23 },
-  small: { fontFamily: fonts.body, fontSize: 14, lineHeight: 22 },
-  smallMedium: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 22 },
-  caption: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 19 },
+  bodyStrong: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 25 },
+  subhead: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23 },
+  footnote: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20 },
+  caption: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 17 },
 } as const;
 
 export type TypeVariant = keyof typeof type;

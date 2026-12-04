@@ -2,9 +2,8 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { Badge, BookCover, Card } from '@/components/bits';
-import { Icon } from '@/components/Icon';
-import { Header, Screen } from '@/components/Screen';
+import { BookCover, Group, Row, SectionHeader } from '@/components/bits';
+import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { chaptersFor, getSubject, qasFor } from '@/content';
 import { bnDigits } from '@/lib/bn';
@@ -23,67 +22,54 @@ export default function SubjectScreen() {
   const chapters = chaptersFor(subject.id, bookLevel(profile.classId));
 
   return (
-    <Screen>
-      <Header />
-      <View style={styles.top}>
-        <BookCover cover={subject.cover} tone={subject.tone} size="lg" />
+    <Screen top={<TopBar />}>
+      <View style={styles.head}>
+        <BookCover cover={subject.cover} tone={subject.tone} width={72} />
         <View style={{ flex: 1, gap: 2 }}>
           <T variant="title">{subject.name}</T>
-          <T variant="small" color={colors.inkMuted}>
-            {CLASS_LABELS[profile.classId]}, NCTB পাঠ্যবই
+          <T variant="footnote" color={colors.ink2}>
+            {CLASS_LABELS[profile.classId]}
+            {chapters.length ? `, ${bnDigits(chapters.length)}টি অধ্যায়` : ''}
           </T>
         </View>
       </View>
 
-      <T variant="heading">অধ্যায়</T>
-
       {chapters.length === 0 ? (
-        <Card tone="soft">
-          <T variant="label">এই বইয়ের উত্তর এখনো যোগ হয়নি</T>
-          <T variant="small" color={colors.inkMuted}>
-            শিক্ষকের যাচাই শেষ হলেই অধ্যায়গুলো এখানে আসবে।
-            {hasTutor(profile.classId) ? ' ততক্ষণ মেধা স্যারকে প্রশ্ন করতে পারো।' : ''}
+        <View style={styles.empty}>
+          <T variant="subhead" color={colors.ink2} align="center">
+            এই বইয়ের উত্তর শিগগির আসছে
           </T>
           {hasTutor(profile.classId) ? (
-            <Button label="স্যারকে প্রশ্ন করি" variant="secondary" compact onPress={() => router.navigate('/ask')} />
+            <Button label="প্রশ্ন করো" variant="tinted" small onPress={() => router.navigate('/ask')} />
           ) : null}
-        </Card>
+        </View>
       ) : (
-        chapters.map((c) => (
-          <Card key={c.id} onPress={() => router.push(`/chapter/${c.id}`)} accessibilityLabel={c.title}>
-            <View style={styles.row}>
-              <View style={styles.no}>
-                <T variant="label" color={colors.primary}>
-                  {bnDigits(c.no)}
-                </T>
-              </View>
-              <View style={{ flex: 1, gap: 2 }}>
-                <T variant="label">{c.title}</T>
-                <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-                  <T variant="caption" color={colors.inkMuted}>
-                    {bnDigits(qasFor(c.id).length)}টা প্রশ্নের উত্তর
+        <>
+          <SectionHeader title="অধ্যায়" />
+          <Group plain>
+            {chapters.map((c) => (
+              <Row
+                key={c.id}
+                plain
+                left={
+                  <T variant="subhead" color={colors.ink3} style={styles.no}>
+                    {bnDigits(c.no)}
                   </T>
-                  {c.sample ? <Badge label="নমুনা" tone="gold" /> : null}
-                </View>
-              </View>
-              <Icon name="forward" color={colors.inkMuted} />
-            </View>
-          </Card>
-        ))
+                }
+                title={c.title}
+                value={`${bnDigits(qasFor(c.id).length)}টি প্রশ্ন`}
+                onPress={() => router.push(`/chapter/${c.id}`)}
+              />
+            ))}
+          </Group>
+        </>
       )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  no: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.surfaceAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.lg, paddingTop: space.sm },
+  no: { width: 24 },
+  empty: { alignItems: 'center', gap: space.md, paddingVertical: 56 },
 });

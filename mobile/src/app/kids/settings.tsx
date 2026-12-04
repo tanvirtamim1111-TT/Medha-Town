@@ -1,10 +1,10 @@
 import { ProfilePanel } from '@/components/ProfilePanel';
-import { Header, Screen } from '@/components/Screen';
+import { Screen, TopBar } from '@/components/Screen';
+import { colors } from '@/theme';
 
 export default function KidsSettings() {
   return (
-    <Screen>
-      <Header title="অভিভাবকের পাতা" />
+    <Screen background={colors.bgGrouped} top={<TopBar title="অভিভাবক" />}>
       <ProfilePanel />
     </Screen>
   );

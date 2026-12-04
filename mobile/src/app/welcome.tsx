@@ -1,86 +1,48 @@
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { Icon, type IconName } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
-import { colors, fonts, radius, space } from '@/theme';
-
-const POINTS: { icon: IconName; title: string; body: string }[] = [
-  {
-    icon: 'bookOpen',
-    title: 'বইয়ের প্রশ্নের রেডি উত্তর',
-    body: 'নার্সারি থেকে দশম, NCTB বইয়ের উত্তর। শিক্ষকের যাচাই করা, সবসময় ফ্রি।',
-  },
-  {
-    icon: 'chat',
-    title: 'পঞ্চম থেকে AI শিক্ষক মেধা স্যার',
-    body: 'না বুঝলে প্রশ্ন করো, ধাপে ধাপে বুঝিয়ে দেবেন।',
-  },
-  {
-    icon: 'shield',
-    title: 'ছোটদের অংশে কোনো বিজ্ঞাপন নেই',
-    body: 'নার্সারি থেকে চতুর্থ শ্রেণি পুরো ফ্রি আর নিরাপদ।',
-  },
-];
+import { colors, fonts, space } from '@/theme';
 
 export default function Welcome() {
   return (
     <Screen
+      scroll={false}
       edges={['top', 'bottom']}
-      footer={<Button label="শুরু করি" iconAfter="forward" onPress={() => router.push('/signup')} />}>
-      <View style={styles.hero}>
+      background={colors.primary}
+      footer={<Button label="শুরু করো" variant="inverse" onPress={() => router.push('/signup')} />}>
+      <StatusBar style="light" />
+      <View style={styles.center}>
         <View style={styles.mark}>
-          <T style={styles.markText} color={colors.onPrimary}>
+          <T style={styles.markText} color={colors.primary}>
             মে
           </T>
         </View>
-        <T variant="display">মেধা টাউন</T>
-        <T variant="bodyMedium" color={colors.inkMuted}>
-          নার্সারি থেকে দশম শ্রেণি, তোমার পড়ার সাথী
+        <T style={styles.name} color={colors.onPrimary}>
+          মেধা টাউন
         </T>
-      </View>
-
-      <View style={styles.points}>
-        {POINTS.map((p) => (
-          <View key={p.title} style={styles.point}>
-            <View style={styles.pointIcon}>
-              <Icon name={p.icon} size={22} color={colors.primary} />
-            </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <T variant="label">{p.title}</T>
-              <T variant="small" color={colors.inkMuted}>
-                {p.body}
-              </T>
-            </View>
-          </View>
-        ))}
+        <T variant="body" color={colors.onPrimaryMuted}>
+          নার্সারি থেকে দশম শ্রেণির পড়া
+        </T>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { paddingTop: 48, gap: space.xs },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingBottom: space.xxl },
   mark: {
-    width: 72,
-    height: 72,
-    borderRadius: radius.xl,
-    backgroundColor: colors.primary,
+    width: 76,
+    height: 76,
+    borderRadius: 20,
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: space.lg,
   },
-  markText: { fontFamily: fonts.headingBold, fontSize: 32, lineHeight: 44 },
-  points: { gap: space.lg, marginTop: space.xxl },
-  point: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
-  pointIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  markText: { fontFamily: fonts.headingBold, fontSize: 34, lineHeight: 46 },
+  name: { fontFamily: fonts.headingBold, fontSize: 32, lineHeight: 44 },
 });

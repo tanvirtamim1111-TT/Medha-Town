@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { Badge, Notice } from '@/components/bits';
+import { SectionHeader } from '@/components/bits';
 import { Icon } from '@/components/Icon';
-import { Header, Screen } from '@/components/Screen';
+import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { getChapter, getSubject, qasFor, type QA } from '@/content';
 import { bnDigits } from '@/lib/bn';
@@ -13,12 +13,12 @@ import { hasTutor } from '@/lib/classes';
 import { useApp } from '@/lib/store';
 import { colors, radius, space } from '@/theme';
 
-const KIND_LABEL: Record<QA['kind'], string> = {
-  exercise: 'অনুশীলনী',
-  short: 'সংক্ষিপ্ত প্রশ্ন',
-  creative: 'সৃজনশীল প্রশ্ন',
-  mcq: 'বহুনির্বাচনি',
-};
+const KINDS: { kind: QA['kind']; label: string }[] = [
+  { kind: 'exercise', label: 'অনুশীলনী' },
+  { kind: 'short', label: 'সংক্ষিপ্ত প্রশ্ন' },
+  { kind: 'creative', label: 'সৃজনশীল প্রশ্ন' },
+  { kind: 'mcq', label: 'বহুনির্বাচনি' },
+];
 
 export default function ChapterScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -43,48 +43,52 @@ export default function ChapterScreen() {
   }
 
   return (
-    <Screen>
-      <Header title={chapter.title} subtitle={`${subject?.name ?? ''}, অধ্যায় ${bnDigits(chapter.no)}`} />
+    <Screen top={<TopBar />}>
+      <View style={{ gap: 2, paddingTop: space.xs }}>
+        <T variant="footnote" color={colors.ink2}>
+          {subject?.name}, অধ্যায় {bnDigits(chapter.no)}
+        </T>
+        <T variant="title">{chapter.title}</T>
+      </View>
 
-      {chapter.sample ? (
-        <Notice icon="info" tone="gold">
-          এগুলো নমুনা প্রশ্ন, অ্যাপ দেখানোর জন্য। আসল বইয়ের উত্তর শিক্ষকের যাচাইয়ের পর আসবে।
-        </Notice>
-      ) : null}
-
-      {qas.map((qa) => {
-        const isOpen = open === qa.id;
+      {KINDS.map(({ kind, label }) => {
+        const items = qas.filter((q) => q.kind === kind);
+        if (!items.length) return null;
         return (
-          <View key={qa.id} style={[styles.item, isOpen ? styles.itemOpen : null]}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: isOpen }}
-              accessibilityLabel={qa.q}
-              onPress={() => setOpen(isOpen ? null : qa.id)}
-              style={styles.qRow}>
-              <View style={{ flex: 1, gap: 4 }}>
-                <T variant="caption" color={colors.inkMuted}>
-                  {KIND_LABEL[qa.kind]}, প্রশ্ন {bnDigits(qa.no)}
-                </T>
-                <T variant="label">{qa.q}</T>
-              </View>
-              <Icon name={isOpen ? 'up' : 'down'} color={colors.inkMuted} />
-            </Pressable>
+          <View key={kind}>
+            <SectionHeader title={label} />
+            {items.map((qa, i) => {
+              const isOpen = open === qa.id;
+              return (
+                <View key={qa.id} style={[styles.item, i === 0 ? styles.first : null]}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: isOpen }}
+                    accessibilityLabel={qa.q}
+                    onPress={() => setOpen(isOpen ? null : qa.id)}
+                    style={styles.q}>
+                    <T variant="body" color={colors.ink3} style={styles.no}>
+                      {bnDigits(qa.no)}.
+                    </T>
+                    <T variant="body" style={{ flex: 1 }}>
+                      {qa.q}
+                    </T>
+                    <Icon name={isOpen ? 'up' : 'down'} size={18} color={colors.ink3} />
+                  </Pressable>
 
-            {isOpen ? (
-              <View style={{ gap: space.md }}>
-                <View style={styles.answer}>
-                  <T variant="body">{qa.a}</T>
+                  {isOpen ? (
+                    <View style={styles.open}>
+                      <View style={styles.answer}>
+                        <T variant="body">{qa.a}</T>
+                      </View>
+                      {tutor ? (
+                        <Button label="বুঝিনি" icon="chat" variant="plain" small style={styles.ask} onPress={() => askAbout(qa)} />
+                      ) : null}
+                    </View>
+                  ) : null}
                 </View>
-                <View style={{ flexDirection: 'row', gap: 6 }}>
-                  {qa.verified ? <Badge label="শিক্ষকের যাচাই করা" icon="check" /> : null}
-                  {qa.sample ? <Badge label="নমুনা" tone="gold" /> : null}
-                </View>
-                {tutor ? (
-                  <Button label="বুঝিনি, স্যারকে জিজ্ঞেস করি" icon="chat" variant="secondary" compact onPress={() => askAbout(qa)} />
-                ) : null}
-              </View>
-            ) : null}
+              );
+            })}
           </View>
         );
       })}
@@ -93,15 +97,11 @@ export default function ChapterScreen() {
 }
 
 const styles = StyleSheet.create({
-  item: {
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.lg,
-    gap: space.md,
-    backgroundColor: colors.white,
-  },
-  itemOpen: { backgroundColor: colors.surface, borderColor: colors.lineSoft },
-  qRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  answer: { backgroundColor: colors.white, borderRadius: radius.md, padding: space.lg },
+  item: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  first: { borderTopWidth: StyleSheet.hairlineWidth },
+  q: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, paddingVertical: 14 },
+  no: { width: 26 },
+  open: { paddingLeft: 34, paddingBottom: space.md, gap: space.xs },
+  answer: { backgroundColor: colors.bgGrouped, borderRadius: radius.md, padding: 14 },
+  ask: { alignSelf: 'flex-start', marginLeft: -12 },
 });

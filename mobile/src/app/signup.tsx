@@ -1,23 +1,27 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { Chip, Field, Notice } from '@/components/bits';
-import { Header, Screen } from '@/components/Screen';
-import { T } from '@/components/Text';
+import { ChoiceGrid, Field, LargeTitle, SectionHeader } from '@/components/bits';
+import { Screen, TopBar } from '@/components/Screen';
 import {
   CLASS_IDS,
-  CLASS_LABELS,
+  CLASS_SHORT,
   GROUP_IDS,
-  GROUP_LABELS,
   isKidsClass,
   needsGroup,
   type ClassId,
   type GroupId,
 } from '@/lib/classes';
 import { useApp } from '@/lib/store';
-import { colors, space } from '@/theme';
+import { space } from '@/theme';
+
+const CLASS_OPTIONS = CLASS_IDS.map((id) => ({ id, label: CLASS_SHORT[id] }));
+const GROUP_OPTIONS: { id: GroupId; label: string }[] = GROUP_IDS.map((id) => ({
+  id,
+  label: { science: 'বিজ্ঞান', humanities: 'মানবিক', business: 'ব্যবসায়' }[id],
+}));
 
 export default function Signup() {
   const { profile, saveProfile } = useApp();
@@ -33,74 +37,38 @@ export default function Signup() {
   function save() {
     if (!canSave || !classId) return;
     saveProfile({ name: name.trim(), classId, group: needsGroup(classId) ? group : null });
-    router.replace(isKidsClass(classId) ? '/kids' : '/home');
+    if (editing) router.back();
+    else router.replace(isKidsClass(classId) ? '/kids' : '/home');
   }
 
   return (
     <Screen
       edges={['top', 'bottom']}
-      footer={
-        <Button
-          label={editing ? 'বদল জমা দাও' : 'পড়া শুরু করি'}
-          disabled={!canSave}
-          onPress={save}
-          accessibilityHint={canSave ? undefined : 'নাম আর শ্রেণি দিলে চালু হবে'}
+      top={<TopBar />}
+      footer={<Button label={editing ? 'সেভ করো' : 'চালিয়ে যাও'} disabled={!canSave} onPress={save} />}>
+      <LargeTitle title={editing ? 'নাম ও শ্রেণি' : 'তোমার নাম ও শ্রেণি'} />
+
+      <View style={{ marginTop: space.lg }}>
+        <Field
+          label="নাম"
+          placeholder="পুরো নাম"
+          value={name}
+          onChangeText={setName}
+          autoCapitalize="words"
+          returnKeyType="done"
+          maxLength={40}
         />
-      }>
-      <Header />
-      <View style={{ gap: space.xs }}>
-        <T variant="title">{editing ? 'তথ্য বদলাও' : 'তোমার পরিচয়'}</T>
-        <T variant="small" color={colors.inkMuted}>
-          শ্রেণি দেখে তোমার পাঠ্যবইগুলো আসবে। পরে বদলানো যাবে।
-        </T>
       </View>
 
-      <Field
-        label="নাম"
-        placeholder="যেমন: নুসরাত জাহান"
-        value={name}
-        onChangeText={setName}
-        autoCapitalize="words"
-        returnKeyType="done"
-        maxLength={40}
-      />
-
-      <View style={styles.block}>
-        <T variant="label">শ্রেণি</T>
-        <View style={styles.wrap} accessibilityRole="radiogroup">
-          {CLASS_IDS.map((id) => (
-            <Chip key={id} label={CLASS_LABELS[id]} selected={classId === id} onPress={() => setClassId(id)} />
-          ))}
-        </View>
-      </View>
+      <SectionHeader title="শ্রেণি" />
+      <ChoiceGrid options={CLASS_OPTIONS} value={classId} onChange={setClassId} columns={4} />
 
       {classId && needsGroup(classId) ? (
-        <View style={styles.block}>
-          <T variant="label">বিভাগ</T>
-          <View style={styles.wrap} accessibilityRole="radiogroup">
-            {GROUP_IDS.map((id) => (
-              <Chip key={id} label={GROUP_LABELS[id]} selected={group === id} onPress={() => setGroup(id)} />
-            ))}
-          </View>
-        </View>
-      ) : null}
-
-      {classId && isKidsClass(classId) ? (
-        <Notice icon="shield">
-          ছোটদের অংশ পুরো ফ্রি। এখানে কোনো বিজ্ঞাপন নেই, AI-এর সাথে কথা বলারও কিছু নেই। অভিভাবক পাশে থেকে তথ্য দিন।
-        </Notice>
-      ) : null}
-
-      {classId && !isKidsClass(classId) ? (
-        <Notice icon="info">
-          বইয়ের রেডি উত্তর সবসময় ফ্রি। AI শিক্ষককে দিনে ৩টা প্রশ্ন ফ্রি, প্রতিটার আগে একটা ছোট বিজ্ঞাপন।
-        </Notice>
+        <>
+          <SectionHeader title="বিভাগ" />
+          <ChoiceGrid options={GROUP_OPTIONS} value={group} onChange={setGroup} columns={3} />
+        </>
       ) : null}
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  block: { gap: space.sm },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-});

@@ -17,12 +17,10 @@ export type TutorReply = {
 
 export const TUTOR_CONNECTED = false;
 
-export async function askTutor(req: TutorRequest): Promise<TutorReply> {
+export async function askTutor(_req: TutorRequest): Promise<TutorReply> {
   await new Promise((resolve) => setTimeout(resolve, 900));
   return {
     placeholder: true,
-    text:
-      'এটা পরীক্ষামূলক সংস্করণ, তাই AI শিক্ষক এখনো যুক্ত হয়নি। পরের ধাপে Claude যুক্ত হলে এখানে তোমার প্রশ্নের আসল উত্তর আসবে, ধাপে ধাপে বুঝিয়ে।\n\n' +
-      `তোমার প্রশ্ন ছিল: “${req.question.trim()}”`,
+    text: 'AI শিক্ষক এখনো চালু হয়নি। শিগগির চালু হবে।',
   };
 }

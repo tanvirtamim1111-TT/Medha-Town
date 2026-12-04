@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { TONES } from '@/components/bits';
-import { Header, Screen } from '@/components/Screen';
+import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { getDeck, getSubject } from '@/content';
 import { bnDigits } from '@/lib/bn';
@@ -25,26 +25,23 @@ export default function Deck() {
   return (
     <Screen
       edges={['top', 'bottom']}
+      top={<TopBar title={deck.title} />}
       footer={
         <View style={styles.nav}>
           <Button
             label="আগেরটা"
-            icon="back"
-            variant="secondary"
+            variant="tinted"
             style={{ flex: 1 }}
             disabled={index === 0}
             onPress={() => setIndex((i) => Math.max(0, i - 1))}
           />
           <Button
             label={last ? 'আবার শুরু' : 'পরেরটা'}
-            iconAfter={last ? 'refresh' : 'forward'}
             style={{ flex: 1 }}
             onPress={() => setIndex((i) => (last ? 0 : i + 1))}
           />
         </View>
       }>
-      <Header title={deck.title} subtitle={subject?.name} />
-
       <View style={[styles.card, { backgroundColor: tone.soft }]} accessibilityLabel={`${card.big}, ${card.word}`}>
         <T style={[styles.big, { color: tone.bg }]}>{card.big}</T>
         <T style={styles.picture}>{card.picture}</T>
@@ -59,7 +56,7 @@ export default function Deck() {
             accessibilityLabel={`${bnDigits(i + 1)} নম্বর কার্ড`}
             onPress={() => setIndex(i)}
             hitSlop={6}
-            style={[styles.dot, { backgroundColor: i === index ? tone.bg : colors.line }]}
+            style={[styles.dot, { backgroundColor: i === index ? tone.bg : colors.border }]}
           />
         ))}
       </View>
@@ -69,7 +66,8 @@ export default function Deck() {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: radius.xl,
+    marginTop: space.sm,
+    borderRadius: radius.lg,
     minHeight: 380,
     alignItems: 'center',
     justifyContent: 'center',
@@ -79,7 +77,7 @@ const styles = StyleSheet.create({
   big: { fontFamily: fonts.headingBold, fontSize: 120, lineHeight: 160 },
   picture: { fontSize: 54, lineHeight: 70, textAlign: 'center' },
   word: { fontFamily: fonts.headingBold, fontSize: 36, lineHeight: 52, color: colors.ink },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: 10 },
-  dot: { width: 14, height: 14, borderRadius: 7 },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: space.xl },
+  dot: { width: 10, height: 10, borderRadius: 5 },
   nav: { flexDirection: 'row', gap: space.md },
 });

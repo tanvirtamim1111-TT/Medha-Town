@@ -1,13 +1,12 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Card, TONES } from '@/components/bits';
-import { Icon } from '@/components/Icon';
-import { Header, Screen } from '@/components/Screen';
+import { Group, Row, TONES } from '@/components/bits';
+import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { decksFor, getSubject } from '@/content';
 import { bnDigits } from '@/lib/bn';
-import { colors, fonts, space } from '@/theme';
+import { fonts, space } from '@/theme';
 
 export default function KidsSubject() {
   const { subjectId } = useLocalSearchParams<{ subjectId: string }>();
@@ -18,30 +17,31 @@ export default function KidsSubject() {
   const tone = TONES[subject.tone];
 
   return (
-    <Screen>
-      <Header title={subject.name} />
-      {decks.map((d) => (
-        <Card key={d.id} onPress={() => router.push(`/kids/deck/${d.id}`)} accessibilityLabel={d.title}>
-          <View style={styles.row}>
-            <View style={[styles.preview, { backgroundColor: tone.soft }]}>
-              <T style={[styles.big, { color: tone.bg }]}>{d.cards[0]?.big}</T>
-            </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <T variant="heading">{d.title}</T>
-              <T variant="caption" color={colors.inkMuted}>
-                {bnDigits(d.cards.length)}টা ছবি-কার্ড
-              </T>
-            </View>
-            <Icon name="play" color={colors.primary} filled />
-          </View>
-        </Card>
-      ))}
+    <Screen top={<TopBar />}>
+      <T variant="title" style={{ paddingTop: space.xs, paddingBottom: space.lg }}>
+        {subject.name}
+      </T>
+      <Group plain>
+        {decks.map((d) => (
+          <Row
+            key={d.id}
+            plain
+            left={
+              <View style={[styles.preview, { backgroundColor: tone.soft }]}>
+                <T style={[styles.big, { color: tone.bg }]}>{d.cards[0]?.big}</T>
+              </View>
+            }
+            title={d.title}
+            subtitle={`${bnDigits(d.cards.length)}টি কার্ড`}
+            onPress={() => router.push(`/kids/deck/${d.id}`)}
+          />
+        ))}
+      </Group>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  preview: { width: 64, height: 64, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  big: { fontFamily: fonts.headingBold, fontSize: 30, lineHeight: 44 },
+  preview: { width: 56, height: 56, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginVertical: 4 },
+  big: { fontFamily: fonts.headingBold, fontSize: 26, lineHeight: 38 },
 });
