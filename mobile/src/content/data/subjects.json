@@ -1,0 +1,22 @@
+[
+  {"id": "bn-letters", "name": "বাংলা বর্ণ", "cover": "অ আ", "levels": ["nursery", "kg"], "tone": "green", "kidCards": true},
+  {"id": "en-letters", "name": "ইংরেজি বর্ণ", "cover": "A B", "levels": ["nursery", "kg"], "tone": "sky", "kidCards": true},
+  {"id": "numbers", "name": "সংখ্যা", "cover": "১ ২", "levels": ["nursery", "kg"], "tone": "gold", "kidCards": true},
+  {"id": "bangla", "name": "বাংলা", "cover": "বাংলা", "levels": ["1", "2", "3", "4", "5", "6", "7", "8", "9-10"], "tone": "green"},
+  {"id": "english", "name": "English", "cover": "English", "levels": ["1", "2", "3", "4", "5", "6", "7", "8", "9-10"], "tone": "sky"},
+  {"id": "math", "name": "গণিত", "cover": "গণিত", "levels": ["1", "2", "3", "4", "5", "6", "7", "8", "9-10"], "tone": "gold"},
+  {"id": "science", "name": "বিজ্ঞান", "cover": "বিজ্ঞান", "levels": ["3", "4", "5", "6", "7", "8"], "tone": "rose"},
+  {"id": "bgs", "name": "বাংলাদেশ ও বিশ্বপরিচয়", "cover": "বাওবি", "levels": ["3", "4", "5", "6", "7", "8", "9-10"], "tone": "slate"},
+  {"id": "religion", "name": "ধর্ম ও নৈতিক শিক্ষা", "cover": "ধর্ম", "levels": ["3", "4", "5", "6", "7", "8", "9-10"], "tone": "green"},
+  {"id": "ict", "name": "তথ্য ও যোগাযোগ প্রযুক্তি", "cover": "ICT", "levels": ["6", "7", "8", "9-10"], "tone": "sky"},
+  {"id": "physics", "name": "পদার্থবিজ্ঞান", "cover": "পদার্থ", "levels": ["9-10"], "groups": ["science"], "tone": "slate"},
+  {"id": "chemistry", "name": "রসায়ন", "cover": "রসায়ন", "levels": ["9-10"], "groups": ["science"], "tone": "rose"},
+  {"id": "biology", "name": "জীববিজ্ঞান", "cover": "জীব", "levels": ["9-10"], "groups": ["science"], "tone": "green"},
+  {"id": "higher-math", "name": "উচ্চতর গণিত", "cover": "উচ্চতর", "levels": ["9-10"], "groups": ["science"], "tone": "gold"},
+  {"id": "history", "name": "ইতিহাস ও বিশ্বসভ্যতা", "cover": "ইতিহাস", "levels": ["9-10"], "groups": ["humanities"], "tone": "gold"},
+  {"id": "geography", "name": "ভূগোল ও পরিবেশ", "cover": "ভূগোল", "levels": ["9-10"], "groups": ["humanities"], "tone": "green"},
+  {"id": "civics", "name": "পৌরনীতি ও নাগরিকতা", "cover": "পৌরনীতি", "levels": ["9-10"], "groups": ["humanities"], "tone": "slate"},
+  {"id": "accounting", "name": "হিসাববিজ্ঞান", "cover": "হিসাব", "levels": ["9-10"], "groups": ["business"], "tone": "gold"},
+  {"id": "business-ent", "name": "ব্যবসায় উদ্যোগ", "cover": "ব্যবসায়", "levels": ["9-10"], "groups": ["business"], "tone": "rose"},
+  {"id": "finance", "name": "ফিন্যান্স ও ব্যাংকিং", "cover": "ফিন্যান্স", "levels": ["9-10"], "groups": ["business"], "tone": "sky"}
+]
