@@ -1,4 +1,4 @@
-// মেধা টাউনের রং, ফন্ট আর মাপ। "মেধা টাউন UI ডিজাইন" ক্যানভাস থেকে নেওয়া।
+// মেধা টাউনের রং, ফন্ট আর মাপ। নতুন ডিজাইন সিস্টেম (Stitch) থেকে নেওয়া।
 // গাঢ় সবুজ কার্ড = শিক্ষকের কথা। হালকা সবুজ = এখন যা পড়ছ। বাকি সব সাদা।
 
 export const colors = {
@@ -28,10 +28,15 @@ export const colors = {
 
   bg: '#FFFFFF',
   white: '#FFFFFF',
+  /** খুব হালকা সবুজাভ সাদা: তথ্যের বাক্স */
+  surfaceSubtle: '#F6FAF8',
 
   amber: '#C27C0E',
+  amberSoft: '#FFEEDE',
+  onAmberSoft: '#663E00',
   danger: '#A3261C',
   dangerLine: '#F0C9C6',
+  dangerSoft: '#FFEDEA',
 } as const;
 
 // প্রতিটা ওজনের জন্য আলাদা ফন্ট নাম লাগে (Android-এ fontWeight কাজ করে না)।
@@ -54,8 +59,8 @@ export const space = {
 } as const;
 
 export const radius = {
-  sm: 10,
-  md: 12,
+  sm: 12,
+  md: 14,
   lg: 16,
   xl: 18,
   pill: 999,
@@ -64,10 +69,12 @@ export const radius = {
 // বাংলা অক্ষরের মাথার রেখা আর নিচের কার ঠিকমতো দেখাতে লাইনের উচ্চতা একটু বেশি।
 export const type = {
   hero: { fontFamily: fonts.headingBold, fontSize: 44, lineHeight: 54 },
-  h1: { fontFamily: fonts.headingBold, fontSize: 27, lineHeight: 36 },
-  h2: { fontFamily: fonts.heading, fontSize: 21, lineHeight: 30 },
+  display: { fontFamily: fonts.headingBold, fontSize: 32, lineHeight: 40 },
+  h1: { fontFamily: fonts.headingBold, fontSize: 26, lineHeight: 34 },
+  h2: { fontFamily: fonts.heading, fontSize: 22, lineHeight: 30 },
   h3: { fontFamily: fonts.heading, fontSize: 18, lineHeight: 26 },
-  button: { fontFamily: fonts.heading, fontSize: 18, lineHeight: 26 },
+  button: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 24 },
+  bodyLarge: { fontFamily: fonts.body, fontSize: 18, lineHeight: 28 },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 25 },
   bodyMedium: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 24 },
   label: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 22 },

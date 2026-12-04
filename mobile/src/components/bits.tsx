@@ -21,10 +21,10 @@ import { T } from './Text';
 // বইয়ের মলাটের রং: মাটির মতো নরম, চোখে লাগে না
 export const TONES: Record<Tone, { bg: string; soft: string }> = {
   green: { bg: '#1E6145', soft: '#E8F5EE' },
-  gold: { bg: '#5A5F2A', soft: '#F1F2E4' },
-  sky: { bg: '#1F5866', soft: '#E4F0F2' },
-  rose: { bg: '#7A3E36', soft: '#F6EAE7' },
-  slate: { bg: '#3B4A5C', soft: '#E9EDF2' },
+  gold: { bg: '#4A5D36', soft: '#EEF2E8' },
+  sky: { bg: '#1D5B63', soft: '#E4F0F2' },
+  rose: { bg: '#7D3B32', soft: '#F6EAE7' },
+  slate: { bg: '#3D4E5E', soft: '#E9EDF2' },
 };
 
 /** পাতার শিরোনাম, নিচে ছোট লেখা */

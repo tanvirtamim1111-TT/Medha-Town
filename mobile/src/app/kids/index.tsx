@@ -172,7 +172,7 @@ function Books({ subjects }: { subjects: Subject[] }) {
 
       <DeepCard style={styles.hello}>
         <View style={styles.mark}>
-          <Logo width={30} />
+          <Logo width={30} color={colors.onDeepSoft} accent={colors.onDeepSoft} />
         </View>
         <T style={styles.helloText} color={colors.onDeep}>
           আজ কী পড়বে, {firstName}?

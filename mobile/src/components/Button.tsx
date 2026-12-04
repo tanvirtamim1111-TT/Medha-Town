@@ -101,8 +101,8 @@ export function Pill({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 54,
-    borderRadius: radius.md,
+    minHeight: 52,
+    borderRadius: radius.sm,
     paddingHorizontal: 20,
     alignItems: 'center',
     justifyContent: 'center',

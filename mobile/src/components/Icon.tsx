@@ -103,22 +103,32 @@ export function Icon({
 }
 
 /** মেধা টাউনের চিহ্ন: খোলা বই, মাঝে অসীম */
-export function Logo({ width = 58, color = colors.onDeepSoft }: { width?: number; color?: string }) {
+export function Logo({
+  width = 48,
+  color = colors.deep,
+  accent = colors.primary,
+}: {
+  width?: number;
+  color?: string;
+  accent?: string;
+}) {
   return (
-    <Svg
-      width={width}
-      height={(width * 40) / 48}
-      viewBox="0 0 48 40"
-      fill="none"
-      stroke={color}
-      strokeWidth={2.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      accessibilityLabel="মেধা টাউন">
-      <Path d="M6 6v24c7 0 13 2 18 7" />
-      <Path d="M42 6v24c-7 0-13 2-18 7" />
-      <Path d="M6 6c4 0 7 .8 9.5 2.4M42 6c-4 0-7 .8-9.5 2.4" strokeWidth={2} />
-      <Path d="M24 19c-3-4.6-10-4.6-10 0s7 4.6 10 0 10-4.6 10 0-7 4.6-10 0Z" />
+    <Svg width={width} height={width} viewBox="0 0 32 32" fill="none" strokeWidth={2} accessibilityLabel="মেধা টাউন">
+      <Path
+        d="M3.5 8C3.5 6.9 4.4 6 5.5 6H13.5C14.9 6 16 7.1 16 8.5V25.5C16 24.4 15.1 23.5 14 23.5H5.5C4.4 23.5 3.5 22.6 3.5 21.5V8Z"
+        stroke={color}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M28.5 8C28.5 6.9 27.6 6 26.5 6H18.5C17.1 6 16 7.1 16 8.5V25.5C16 24.4 16.9 23.5 18 23.5H26.5C27.6 23.5 28.5 22.6 28.5 21.5V8Z"
+        stroke={color}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M11 14.8C11 13.3 12.1 12.2 13.5 12.2C14.8 12.2 15.5 13.5 16 14.8C16.5 16.1 17.2 17.4 18.5 17.4C19.9 17.4 21 16.3 21 14.8C21 13.3 19.9 12.2 18.5 12.2C17.2 12.2 16.5 13.5 16 14.8C15.5 16.1 14.8 17.4 13.5 17.4C12.1 17.4 11 16.3 11 14.8Z"
+        stroke={accent}
+        strokeLinecap="round"
+      />
     </Svg>
   );
 }
