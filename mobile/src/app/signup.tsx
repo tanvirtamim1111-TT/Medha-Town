@@ -3,25 +3,24 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { ChoiceGrid, Field, LargeTitle, SectionHeader } from '@/components/bits';
+import { Chips, Field, FieldLabel, Segmented } from '@/components/bits';
 import { Screen, TopBar } from '@/components/Screen';
+import { T } from '@/components/Text';
 import {
   CLASS_IDS,
   CLASS_SHORT,
   GROUP_IDS,
+  GROUP_LABELS,
   isKidsClass,
   needsGroup,
   type ClassId,
   type GroupId,
 } from '@/lib/classes';
 import { useApp } from '@/lib/store';
-import { space } from '@/theme';
+import { colors, space } from '@/theme';
 
 const CLASS_OPTIONS = CLASS_IDS.map((id) => ({ id, label: CLASS_SHORT[id] }));
-const GROUP_OPTIONS: { id: GroupId; label: string }[] = GROUP_IDS.map((id) => ({
-  id,
-  label: { science: 'বিজ্ঞান', humanities: 'মানবিক', business: 'ব্যবসায়' }[id],
-}));
+const GROUP_OPTIONS = GROUP_IDS.map((id) => ({ id, label: GROUP_LABELS[id] }));
 
 export default function Signup() {
   const { profile, saveProfile } = useApp();
@@ -45,30 +44,39 @@ export default function Signup() {
     <Screen
       edges={['top', 'bottom']}
       top={<TopBar />}
-      footer={<Button label={editing ? 'সেভ করো' : 'চালিয়ে যাও'} disabled={!canSave} onPress={save} />}>
-      <LargeTitle title={editing ? 'নাম ও শ্রেণি' : 'তোমার নাম ও শ্রেণি'} />
+      footer={<Button label={editing ? 'সেভ করো' : 'শুরু করো'} disabled={!canSave} onPress={save} />}>
+      <View style={{ gap: 6 }}>
+        <T variant="h1" style={{ fontSize: 30, lineHeight: 40 }}>
+          {editing ? 'তথ্য বদলাও' : 'তোমার পরিচয়'}
+        </T>
+        <T variant="sub" color={colors.ink2}>
+          শ্রেণি দেখে তোমার পাঠ্যবইগুলো আসবে।
+        </T>
+      </View>
 
-      <View style={{ marginTop: space.lg }}>
+      <View style={{ gap: 20, marginTop: space.xl }}>
         <Field
           label="নাম"
-          placeholder="পুরো নাম"
+          placeholder="যেমন: নুসরাত জাহান"
           value={name}
           onChangeText={setName}
           autoCapitalize="words"
           returnKeyType="done"
           maxLength={40}
         />
+
+        <View style={{ gap: space.sm }}>
+          <FieldLabel>শ্রেণি</FieldLabel>
+          <Chips options={CLASS_OPTIONS} value={classId} onChange={setClassId} />
+        </View>
+
+        {classId && needsGroup(classId) ? (
+          <View style={{ gap: space.sm }}>
+            <FieldLabel>বিভাগ</FieldLabel>
+            <Segmented options={GROUP_OPTIONS} value={group} onChange={setGroup} />
+          </View>
+        ) : null}
       </View>
-
-      <SectionHeader title="শ্রেণি" />
-      <ChoiceGrid options={CLASS_OPTIONS} value={classId} onChange={setClassId} columns={4} />
-
-      {classId && needsGroup(classId) ? (
-        <>
-          <SectionHeader title="বিভাগ" />
-          <ChoiceGrid options={GROUP_OPTIONS} value={group} onChange={setGroup} columns={3} />
-        </>
-      ) : null}
     </Screen>
   );
 }

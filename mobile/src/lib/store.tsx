@@ -17,10 +17,12 @@ type Saved = {
   premium: boolean;
   quota: QuotaState | null;
   lastChapterId: string | null;
+  /** যেসব অধ্যায় খোলা হয়েছে */
+  seen: string[];
 };
 
 const STORAGE_KEY = 'medha-town/v1';
-const EMPTY: Saved = { profile: null, premium: false, quota: null, lastChapterId: null };
+const EMPTY: Saved = { profile: null, premium: false, quota: null, lastChapterId: null, seen: [] };
 
 type AppState = Saved & {
   ready: boolean;
@@ -55,6 +57,7 @@ function parseSaved(raw: string | null): Saved {
       premium: data.premium === true,
       quota: data.quota && typeof data.quota.day === 'string' ? data.quota : null,
       lastChapterId: typeof data.lastChapterId === 'string' ? data.lastChapterId : null,
+      seen: Array.isArray(data.seen) ? data.seen.filter((x): x is string => typeof x === 'string') : [],
     };
   } catch {
     return EMPTY;
@@ -111,7 +114,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setLastChapter = useCallback(
     (chapterId: string) => {
       const cur = savedRef.current;
-      if (cur.lastChapterId !== chapterId) commit({ ...cur, lastChapterId: chapterId });
+      if (cur.lastChapterId === chapterId) return;
+      const seen = cur.seen.includes(chapterId) ? cur.seen : [...cur.seen, chapterId].slice(-1000);
+      commit({ ...cur, lastChapterId: chapterId, seen });
     },
     [commit],
   );

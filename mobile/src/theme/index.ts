@@ -1,25 +1,37 @@
-// মেধা টাউনের রং, ফন্ট আর মাপ।
-// নিয়ম: সবুজ শুধু মূল কাজ আর বাছাই করা জিনিসে। বাকি সব সাদা, ধূসর আর কালি।
+// মেধা টাউনের রং, ফন্ট আর মাপ। "মেধা টাউন UI ডিজাইন" ক্যানভাস থেকে নেওয়া।
+// গাঢ় সবুজ কার্ড = শিক্ষকের কথা। হালকা সবুজ = এখন যা পড়ছ। বাকি সব সাদা।
 
 export const colors = {
   primary: '#1E6145',
   primaryPressed: '#174D37',
-  primaryTint: '#EAF3EE',
   onPrimary: '#FFFFFF',
-  onPrimaryMuted: '#BFDCCB',
 
-  ink: '#111A15',
-  ink2: '#56635C',
-  ink3: '#8B968F',
+  // শিক্ষকের গাঢ় কার্ড
+  deep: '#163D2C',
+  deepEdge: '#2A5B43',
+  deepLine: '#6E9C83',
+  onDeep: '#F3FAF6',
+  onDeepMuted: '#B9D6C6',
+  onDeepSoft: '#CDEBDA',
+
+  // হালকা সবুজ
+  mint: '#E8F5EE',
+  mintStrong: '#D5EEDF',
+
+  ink: '#12261C',
+  ink2: '#4F6659',
+  inkSoft: '#3E5A4A',
+  placeholder: '#7A8F82',
+
+  line: '#CFE6D9',
+  hairline: '#E2EEE7',
 
   bg: '#FFFFFF',
-  bgGrouped: '#F3F5F4',
-  fill: '#EFF2F0',
-  line: '#E3E8E5',
-  border: '#D3DAD6',
   white: '#FFFFFF',
 
-  danger: '#B42318',
+  amber: '#C27C0E',
+  danger: '#A3261C',
+  dangerLine: '#F0C9C6',
 } as const;
 
 // প্রতিটা ওজনের জন্য আলাদা ফন্ট নাম লাগে (Android-এ fontWeight কাজ করে না)।
@@ -38,26 +50,31 @@ export const space = {
   lg: 16,
   xl: 24,
   xxl: 32,
-  page: 16,
+  page: 20,
 } as const;
 
 export const radius = {
-  sm: 8,
+  sm: 10,
   md: 12,
   lg: 16,
+  xl: 18,
   pill: 999,
 } as const;
 
-// বাংলা অক্ষরের মাথার রেখা আর নিচের কার ঠিকমতো দেখাতে লাইনের উচ্চতা বেশি রাখা হয়েছে।
+// বাংলা অক্ষরের মাথার রেখা আর নিচের কার ঠিকমতো দেখাতে লাইনের উচ্চতা একটু বেশি।
 export const type = {
-  largeTitle: { fontFamily: fonts.heading, fontSize: 28, lineHeight: 40 },
-  title: { fontFamily: fonts.heading, fontSize: 22, lineHeight: 33 },
-  headline: { fontFamily: fonts.bodySemi, fontSize: 17, lineHeight: 26 },
-  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 26 },
-  bodyStrong: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 25 },
-  subhead: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23 },
-  footnote: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20 },
-  caption: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 17 },
+  hero: { fontFamily: fonts.headingBold, fontSize: 44, lineHeight: 54 },
+  h1: { fontFamily: fonts.headingBold, fontSize: 27, lineHeight: 36 },
+  h2: { fontFamily: fonts.heading, fontSize: 21, lineHeight: 30 },
+  h3: { fontFamily: fonts.heading, fontSize: 18, lineHeight: 26 },
+  button: { fontFamily: fonts.heading, fontSize: 18, lineHeight: 26 },
+  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 25 },
+  bodyMedium: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 24 },
+  label: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 22 },
+  sub: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
+  small: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
+  smallMedium: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20 },
+  caption: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18 },
 } as const;
 
 export type TypeVariant = keyof typeof type;

@@ -1,75 +1,94 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { bnDigits } from '@/lib/bn';
 import { CLASS_LABELS, GROUP_LABELS, hasTutor } from '@/lib/classes';
+import { FREE_DAILY_QUESTIONS, PREMIUM_DAILY_QUESTIONS } from '@/lib/quota';
 import { useApp, useProfile } from '@/lib/store';
-import { colors, radius, space } from '@/theme';
+import { colors, space } from '@/theme';
 
-import { Avatar, Group, Row } from './bits';
+import { Avatar, ListRow } from './bits';
 import { Button } from './Button';
 import { T } from './Text';
 
-/** "আমি" পাতা: শিক্ষার্থী আর শিশু দুই অংশেই একই */
+/** প্রোফাইল: শিক্ষার্থী আর শিশু (অভিভাবকের পাতা) দুই অংশেই একই */
 export function ProfilePanel() {
   const profile = useProfile();
-  const { premium, resetAll } = useApp();
+  const { premium, remaining, resetAll } = useApp();
   const [confirming, setConfirming] = useState(false);
   const tutor = hasTutor(profile.classId);
+  const daily = premium ? PREMIUM_DAILY_QUESTIONS : FREE_DAILY_QUESTIONS;
 
   return (
-    <View style={styles.wrap}>
-      <Group>
-        <Row
-          left={<Avatar name={profile.name} size={44} />}
-          title={profile.name}
-          subtitle={`${CLASS_LABELS[profile.classId]}${profile.group ? `, ${GROUP_LABELS[profile.group]}` : ''}`}
-          onPress={() => router.push({ pathname: '/signup', params: { edit: '1' } })}
-          accessibilityLabel="নাম ও শ্রেণি বদলাও"
-        />
-      </Group>
-
-      <Group>
-        <Row
-          title="প্ল্যান"
-          value={premium ? 'মেধা প্লাস' : 'ফ্রি'}
-          onPress={tutor && !premium ? () => router.push('/plan') : undefined}
-        />
-      </Group>
-
-      {confirming ? (
-        <View style={styles.confirm}>
-          <T variant="subhead" align="center">
-            নাম, শ্রেণি আর সব তথ্য মুছে যাবে।
+    <View>
+      <View style={styles.head}>
+        <Avatar name={profile.name} size={64} dark />
+        <View style={{ flex: 1, gap: 1 }}>
+          <T variant="h1" style={{ fontSize: 24, lineHeight: 32 }} numberOfLines={1}>
+            {profile.name}
           </T>
-          <View style={styles.pair}>
-            <Button label="বাতিল" variant="tinted" small style={{ flex: 1 }} onPress={() => setConfirming(false)} />
-            <Button
-              label="মুছে ফেলো"
-              small
-              style={{ flex: 1, backgroundColor: colors.danger }}
-              onPress={async () => {
-                await resetAll();
-                router.replace('/welcome');
-              }}
-            />
-          </View>
+          <T variant="sub" color={colors.ink2}>
+            {CLASS_LABELS[profile.classId]}
+            {profile.group ? `, ${GROUP_LABELS[profile.group]}` : ''}
+          </T>
+          <Pressable
+            accessibilityRole="link"
+            hitSlop={8}
+            onPress={() => router.push({ pathname: '/signup', params: { edit: '1' } })}>
+            <T variant="label" color={colors.primary} style={{ paddingTop: 2 }}>
+              তথ্য বদলাও
+            </T>
+          </Pressable>
         </View>
-      ) : (
-        <Group>
-          <Row title="সব তথ্য মুছে ফেলো" titleColor={colors.danger} chevron={false} onPress={() => setConfirming(true)} />
-        </Group>
-      )}
+      </View>
 
-      <T variant="caption" color={colors.ink3} align="center">
-        মেধা টাউন ০.১
+      {tutor ? (
+        <>
+          <T variant="label" color={colors.inkSoft} style={styles.group}>
+            পড়া
+          </T>
+          <ListRow title="প্ল্যান" value={premium ? 'মেধা প্লাস' : 'ফ্রি'} onPress={premium ? undefined : () => router.push('/plan')} />
+          <ListRow title="আজকের প্রশ্ন" value={`${bnDigits(daily)}টির ${bnDigits(remaining)}টি বাকি`} />
+        </>
+      ) : null}
+
+      <T variant="label" color={colors.inkSoft} style={styles.group}>
+        অ্যাপ
       </T>
+      <ListRow title="সংস্করণ" value="০.১" last />
+
+      <View style={{ marginTop: space.xl }}>
+        {confirming ? (
+          <View style={styles.confirm}>
+            <T variant="sub" align="center">
+              এই ফোন থেকে নাম, শ্রেণি আর সব তথ্য মুছে যাবে।
+            </T>
+            <View style={styles.pair}>
+              <Button label="থাক" variant="outline" small style={{ flex: 1 }} onPress={() => setConfirming(false)} />
+              <Button
+                label="বের হও"
+                variant="danger"
+                small
+                style={{ flex: 1 }}
+                onPress={async () => {
+                  await resetAll();
+                  router.replace('/welcome');
+                }}
+              />
+            </View>
+          </View>
+        ) : (
+          <Button label="বের হও" variant="danger" small onPress={() => setConfirming(true)} />
+        )}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.xl, paddingTop: space.sm },
-  confirm: { backgroundColor: colors.white, borderRadius: radius.md, padding: space.lg, gap: space.md },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  group: { marginTop: 22, marginBottom: 2, fontSize: 14.5 },
+  confirm: { gap: space.md },
   pair: { flexDirection: 'row', gap: space.sm },
 });

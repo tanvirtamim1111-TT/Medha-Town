@@ -55,30 +55,30 @@ export function AdsProvider({ children }: { children: ReactNode }) {
         <SafeAreaView style={styles.ad} accessibilityViewIsModal>
           <View style={styles.top}>
             <Pressable accessibilityRole="button" accessibilityLabel="বাতিল" hitSlop={10} onPress={() => finish(false)}>
-              <Icon name="close" size={24} color={colors.white} />
+              <Icon name="close" size={24} color={colors.onDeep} />
             </Pressable>
             <View style={styles.timer}>
               {left > 0 ? (
-                <T variant="footnote" color={colors.white}>
+                <T variant="label" color={colors.onDeep}>
                   {bnDigits(left)}
                 </T>
               ) : (
-                <Icon name="check" size={16} color={colors.white} strokeWidth={2.4} />
+                <Icon name="check" size={18} color={colors.onDeep} strokeWidth={2.4} />
               )}
             </View>
           </View>
           <View style={styles.body}>
-            <T variant="caption" color="#9AA59F">
+            <T variant="small" color={colors.onDeepMuted}>
               বিজ্ঞাপন
             </T>
-            <T variant="title" color={colors.white}>
+            <T variant="h2" color={colors.onDeep}>
               নমুনা বিজ্ঞাপন
             </T>
           </View>
           <View style={styles.bottom}>
             <Button
               label={left > 0 ? `${bnDigits(left)} সেকেন্ড` : 'প্রশ্ন পাঠাও'}
-              variant="inverse"
+              variant="light"
               disabled={left > 0}
               onPress={() => finish(true)}
             />
@@ -96,14 +96,14 @@ export function useAds(): AdsApi {
 }
 
 const styles = StyleSheet.create({
-  ad: { flex: 1, backgroundColor: '#0E1511' },
+  ad: { flex: 1, backgroundColor: colors.deep },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space.lg },
   timer: {
-    minWidth: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.5)',
+    borderColor: colors.deepLine,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -74,3 +74,8 @@ export function needsGroup(classId: ClassId): boolean {
 export function bookLevel(classId: ClassId): BookLevel {
   return classId === '9' || classId === '10' ? '9-10' : classId;
 }
+
+/** বইয়ের মলাটে লেখার জন্য: নবম-দশমের বই একই */
+export function levelLabel(classId: ClassId): string {
+  return needsGroup(classId) ? 'নবম-দশম' : CLASS_LABELS[classId];
+}

@@ -1,17 +1,17 @@
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radius } from '@/theme';
+import { colors, fonts, radius } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { T } from './Text';
 
-type Variant = 'primary' | 'tinted' | 'plain' | 'inverse';
+type Variant = 'primary' | 'outline' | 'light' | 'danger';
 
-const LOOK: Record<Variant, { bg: string; fg: string; pressed: string }> = {
+const LOOK: Record<Variant, { bg: string; fg: string; pressed: string; border?: string }> = {
   primary: { bg: colors.primary, fg: colors.onPrimary, pressed: colors.primaryPressed },
-  tinted: { bg: colors.primaryTint, fg: colors.primary, pressed: '#DCEBE3' },
-  plain: { bg: 'transparent', fg: colors.primary, pressed: colors.fill },
-  inverse: { bg: colors.white, fg: colors.primary, pressed: '#E6EFEA' },
+  outline: { bg: colors.white, fg: colors.ink, pressed: colors.mint, border: colors.line },
+  light: { bg: colors.onDeep, fg: colors.deep, pressed: colors.mintStrong },
+  danger: { bg: colors.white, fg: colors.danger, pressed: '#FBEDEC', border: colors.dangerLine },
 };
 
 export function Button({
@@ -22,7 +22,6 @@ export function Button({
   disabled,
   loading,
   small,
-  color,
   style,
 }: {
   label: string;
@@ -32,12 +31,9 @@ export function Button({
   disabled?: boolean;
   loading?: boolean;
   small?: boolean;
-  /** লেখার রং বদলাতে (যেমন মুছে ফেলার লাল) */
-  color?: string;
   style?: StyleProp<ViewStyle>;
 }) {
   const look = LOOK[variant];
-  const fg = color ?? look.fg;
   const inactive = disabled || loading;
   return (
     <Pressable
@@ -49,15 +45,16 @@ export function Button({
         styles.base,
         small ? styles.small : null,
         { backgroundColor: pressed && !inactive ? look.pressed : look.bg },
+        look.border ? { borderWidth: 1.5, borderColor: look.border } : null,
         inactive ? styles.inactive : null,
         style,
       ]}>
       {loading ? (
-        <ActivityIndicator color={fg} />
+        <ActivityIndicator color={look.fg} />
       ) : (
         <View style={styles.row}>
-          {icon ? <Icon name={icon} size={18} color={fg} strokeWidth={2.1} /> : null}
-          <T variant={small ? 'subhead' : 'bodyStrong'} color={fg} style={small ? styles.smallText : null}>
+          {icon ? <Icon name={icon} size={small ? 17 : 20} color={look.fg} /> : null}
+          <T variant={small ? 'label' : 'button'} color={look.fg} style={small ? styles.smallText : null}>
             {label}
           </T>
         </View>
@@ -66,16 +63,66 @@ export function Button({
   );
 }
 
+/** গোল ছোট বোতাম-পিল: ইঙ্গিত, পরামর্শ, "স্যারকে জিজ্ঞেস করো" */
+export function Pill({
+  label,
+  onPress,
+  icon,
+  disabled,
+  tone = 'outline',
+}: {
+  label: string;
+  onPress?: () => void;
+  icon?: IconName;
+  disabled?: boolean;
+  tone?: 'outline' | 'mint';
+}) {
+  const mint = tone === 'mint';
+  const fg = mint ? colors.inkSoft : colors.primary;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
+      onPress={disabled ? undefined : onPress}
+      style={({ pressed }) => [
+        styles.pill,
+        mint ? styles.pillMint : null,
+        pressed && !disabled ? { backgroundColor: mint ? colors.mintStrong : colors.mint } : null,
+        disabled ? styles.inactive : null,
+      ]}>
+      {icon ? <Icon name={icon} size={16} color={fg} /> : null}
+      <T variant="smallMedium" color={fg} numberOfLines={1} style={{ flexShrink: 1 }}>
+        {label}
+      </T>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   base: {
-    minHeight: 50,
+    minHeight: 54,
     borderRadius: radius.md,
     paddingHorizontal: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  small: { minHeight: 38, paddingHorizontal: 12, borderRadius: radius.sm },
-  smallText: { fontFamily: 'HindSiliguri_600SemiBold' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  inactive: { opacity: 0.4 },
+  small: { minHeight: 44, paddingHorizontal: 14, borderRadius: radius.sm },
+  smallText: { fontFamily: fonts.bodySemi },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  inactive: { opacity: 0.45 },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 36,
+    paddingHorizontal: 12,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+  },
+  pillMint: { borderWidth: 0, borderRadius: 8, backgroundColor: colors.mint, paddingHorizontal: 10 },
 });

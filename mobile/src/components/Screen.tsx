@@ -49,17 +49,8 @@ export function Screen({
   );
 }
 
-/** ওপরের সারি: ফেরার বোতাম, শিরোনাম, ডানে কিছু */
-export function TopBar({
-  title,
-  right,
-  close,
-}: {
-  title?: string;
-  right?: ReactNode;
-  /** ফেরার তীরের বদলে বন্ধের চিহ্ন (মডাল পাতায়) */
-  close?: boolean;
-}) {
+/** ওপরের সারি: ফেরার তীর, পাশে ছোট করে কোথায় আছ, ডানে কিছু */
+export function TopBar({ label, right, close }: { label?: string; right?: ReactNode; close?: boolean }) {
   return (
     <View style={styles.bar}>
       <Pressable
@@ -67,13 +58,13 @@ export function TopBar({
         accessibilityLabel={close ? 'বন্ধ করো' : 'ফিরে যাও'}
         hitSlop={8}
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        style={({ pressed }) => [styles.barButton, pressed ? { backgroundColor: colors.fill } : null]}>
-        <Icon name={close ? 'close' : 'back'} size={24} color={colors.ink} />
+        style={({ pressed }) => [styles.barButton, pressed ? { backgroundColor: colors.mint } : null]}>
+        <Icon name={close ? 'close' : 'back'} size={close ? 24 : 26} color={colors.ink} />
       </Pressable>
-      <T variant="headline" numberOfLines={1} style={styles.barTitle}>
-        {title ?? ''}
+      <T variant="bodyMedium" color={colors.ink2} numberOfLines={1} style={styles.barLabel}>
+        {label ?? ''}
       </T>
-      <View style={styles.barRight}>{right}</View>
+      {right}
     </View>
   );
 }
@@ -84,9 +75,8 @@ const styles = StyleSheet.create({
   frame: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
   content: { paddingHorizontal: space.page, paddingBottom: space.xxl },
   fill: { flex: 1, paddingHorizontal: space.page },
-  footer: { paddingHorizontal: space.page, paddingTop: space.sm, paddingBottom: space.md },
-  bar: { flexDirection: 'row', alignItems: 'center', height: 52, paddingHorizontal: 4 },
+  footer: { paddingHorizontal: space.page, paddingTop: space.sm, paddingBottom: space.lg },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 56, paddingHorizontal: 10, paddingTop: 4 },
   barButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  barTitle: { flex: 1, marginLeft: 4 },
-  barRight: { minWidth: 44, alignItems: 'flex-end', paddingRight: space.sm },
+  barLabel: { flex: 1 },
 });

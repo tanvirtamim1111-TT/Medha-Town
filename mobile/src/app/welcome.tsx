@@ -1,48 +1,51 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
-import { Screen } from '@/components/Screen';
+import { Logo } from '@/components/Icon';
 import { T } from '@/components/Text';
-import { colors, fonts, space } from '@/theme';
+import { colors, space } from '@/theme';
 
 export default function Welcome() {
   return (
-    <Screen
-      scroll={false}
-      edges={['top', 'bottom']}
-      background={colors.primary}
-      footer={<Button label="শুরু করো" variant="inverse" onPress={() => router.push('/signup')} />}>
+    <View style={styles.page}>
       <StatusBar style="light" />
-      <View style={styles.center}>
-        <View style={styles.mark}>
-          <T style={styles.markText} color={colors.primary}>
-            মে
+      <SafeAreaView edges={['top']} style={styles.hero}>
+        <View style={styles.inner}>
+          <Logo />
+          <T variant="hero" color={colors.onDeep}>
+            মেধা টাউন
+          </T>
+          <T style={styles.tagline} color="#D7EBDF">
+            নার্সারি থেকে দশম শ্রেণি। পাঠ্যবই ধরে পড়াবে তোমার নিজের শিক্ষক।
           </T>
         </View>
-        <T style={styles.name} color={colors.onPrimary}>
-          মেধা টাউন
-        </T>
-        <T variant="body" color={colors.onPrimaryMuted}>
-          নার্সারি থেকে দশম শ্রেণির পড়া
-        </T>
-      </View>
-    </Screen>
+      </SafeAreaView>
+
+      <SafeAreaView edges={['bottom']} style={styles.bottom}>
+        <View style={styles.inner}>
+          <Button label="শুরু করো" onPress={() => router.push('/signup')} />
+          <T variant="small" color={colors.ink2} align="center">
+            অভিভাবক হলেও এখান থেকেই শুরু করুন।
+          </T>
+        </View>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingBottom: space.xxl },
-  mark: {
-    width: 76,
-    height: 76,
-    borderRadius: 20,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: space.lg,
+  page: { flex: 1, backgroundColor: colors.white },
+  hero: {
+    flex: 1,
+    backgroundColor: colors.deep,
+    borderBottomWidth: 8,
+    borderBottomColor: colors.deepEdge,
+    justifyContent: 'flex-end',
   },
-  markText: { fontFamily: fonts.headingBold, fontSize: 34, lineHeight: 46 },
-  name: { fontFamily: fonts.headingBold, fontSize: 32, lineHeight: 44 },
+  inner: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 28, gap: 18 },
+  tagline: { fontSize: 19, lineHeight: 30, maxWidth: 320, paddingBottom: 40 },
+  bottom: { paddingTop: 32, paddingBottom: space.xl },
 });

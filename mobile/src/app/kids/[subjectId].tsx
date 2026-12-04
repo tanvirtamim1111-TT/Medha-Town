@@ -1,12 +1,12 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Group, Row, TONES } from '@/components/bits';
+import { TONES } from '@/components/bits';
 import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { decksFor, getSubject } from '@/content';
 import { bnDigits } from '@/lib/bn';
-import { fonts, space } from '@/theme';
+import { colors, fonts, space } from '@/theme';
 
 export default function KidsSubject() {
   const { subjectId } = useLocalSearchParams<{ subjectId: string }>();
@@ -18,30 +18,43 @@ export default function KidsSubject() {
 
   return (
     <Screen top={<TopBar />}>
-      <T variant="title" style={{ paddingTop: space.xs, paddingBottom: space.lg }}>
-        {subject.name}
-      </T>
-      <Group plain>
+      <T variant="h1">{subject.name}</T>
+      <View style={styles.grid}>
         {decks.map((d) => (
-          <Row
-            key={d.id}
-            plain
-            left={
-              <View style={[styles.preview, { backgroundColor: tone.soft }]}>
-                <T style={[styles.big, { color: tone.bg }]}>{d.cards[0]?.big}</T>
-              </View>
-            }
-            title={d.title}
-            subtitle={`${bnDigits(d.cards.length)}টি কার্ড`}
-            onPress={() => router.push(`/kids/deck/${d.id}`)}
-          />
+          <View key={d.id} style={styles.cell}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={d.title}
+              onPress={() => router.push(`/kids/deck/${d.id}`)}
+              style={({ pressed }) => [styles.tile, pressed ? { backgroundColor: colors.mint } : null]}>
+              <T style={[styles.glyph, { color: tone.bg }]}>{d.cards[0]?.big}</T>
+              <T style={styles.name} numberOfLines={2} align="center">
+                {d.title}
+              </T>
+              <T variant="small" color={colors.ink2}>
+                {bnDigits(d.cards.length)}টি কার্ড
+              </T>
+            </Pressable>
+          </View>
         ))}
-      </Group>
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  preview: { width: 56, height: 56, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginVertical: 4 },
-  big: { fontFamily: fonts.headingBold, fontSize: 26, lineHeight: 38 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -7, marginTop: space.md },
+  cell: { width: '50%', padding: 7 },
+  tile: {
+    minHeight: 170,
+    borderRadius: 26,
+    borderWidth: 2,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    padding: space.md,
+  },
+  glyph: { fontFamily: fonts.headingBold, fontSize: 48, lineHeight: 64 },
+  name: { fontFamily: fonts.heading, fontSize: 18, lineHeight: 25, color: colors.ink },
 });

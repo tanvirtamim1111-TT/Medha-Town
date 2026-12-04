@@ -1,13 +1,14 @@
-import { LargeTitle } from '@/components/bits';
+import { View } from 'react-native';
+
 import { ProfilePanel } from '@/components/ProfilePanel';
 import { Screen } from '@/components/Screen';
-import { colors } from '@/theme';
 
 export default function Me() {
   return (
-    <Screen background={colors.bgGrouped}>
-      <LargeTitle title="আমি" />
-      <ProfilePanel />
+    <Screen>
+      <View style={{ paddingTop: 22 }}>
+        <ProfilePanel />
+      </View>
     </Screen>
   );
 }

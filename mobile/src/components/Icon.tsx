@@ -2,49 +2,49 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { colors } from '@/theme';
 
-// নিজের আঁকা সরল রেখার আইকন। নতুন আইকন লাগলে এখানে যোগ করুন।
+// নিজের আঁকা সরল রেখার আইকন (ডিজাইন ক্যানভাসের আইকনগুলোই)। নতুন আইকন লাগলে এখানে যোগ করুন।
 const ICONS = {
-  home: <Path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
-  book: <Path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />,
-  bookOpen: <Path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" />,
-  chat: <Path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
+  desk: <Path d="M3 12h18M6 12v8M18 12v8M8 12V7h8v5" />,
+  book: (
+    <>
+      <Path d="M3 5c3.5 0 6.5.6 9 2.2C14.5 5.6 17.5 5 21 5v13c-3.5 0-6.5.6-9 2.2C9.5 18.6 6.5 18 3 18z" />
+      <Path d="M12 7.2v13" />
+    </>
+  ),
+  chat: <Path d="M4 5h16v11H9l-5 4z" />,
   user: (
     <>
       <Circle cx="12" cy="8" r="4" />
-      <Path d="M4 21a8 8 0 0 1 16 0" />
+      <Path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
     </>
   ),
-  back: <Path d="M15 18l-6-6 6-6" />,
-  forward: <Path d="M9 18l6-6-6-6" />,
+  camera: (
+    <>
+      <Path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <Circle cx="12" cy="13" r="3.5" />
+    </>
+  ),
+  bulb: <Path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z" />,
+  plus: <Path d="M12 5v14M5 12h14" />,
+  back: <Path d="M15 5l-7 7 7 7" />,
+  forward: <Path d="M9 5l7 7-7 7" />,
   down: <Path d="M6 9l6 6 6-6" />,
   up: <Path d="M18 15l-6-6-6 6" />,
   send: <Path d="M5 12h14M13 6l6 6-6 6" />,
-  check: <Path d="M20 6 9 17l-5-5" />,
-  close: <Path d="M18 6 6 18M6 6l12 12" />,
+  check: <Path d="M5 12l5 5 9-10" />,
+  close: <Path d="M6 6l12 12M18 6L6 18" />,
   lock: (
     <>
       <Rect x="5" y="11" width="14" height="10" rx="2" />
-      <Path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      <Path d="M8 11V8a4 4 0 0 1 8 0v3" />
     </>
   ),
-  play: <Path d="M8 5v14l11-7z" />,
-  spark: <Path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z" />,
-  screen: (
-    <>
-      <Rect x="3" y="4" width="18" height="13" rx="2" />
-      <Path d="M8 21h8M12 17v4" />
-    </>
-  ),
-  shield: <Path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />,
   info: (
     <>
       <Circle cx="12" cy="12" r="9" />
-      <Path d="M12 16v-5M12 8h.01" />
+      <Path d="M12 11v6M12 7.5v.5" />
     </>
   ),
-  refresh: <Path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 3v5h5M4 13a8 8 0 0 0 14.3 4.9L20 16M20 21v-5h-5" />,
-  edit: <Path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4" />,
-  star: <Path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />,
 } as const;
 
 export type IconName = keyof typeof ICONS;
@@ -53,26 +53,45 @@ export function Icon({
   name,
   size = 22,
   color = colors.ink,
-  strokeWidth = 1.9,
-  filled = false,
+  strokeWidth = 2,
 }: {
   name: IconName;
   size?: number;
   color?: string;
   strokeWidth?: number;
-  filled?: boolean;
 }) {
   return (
     <Svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill={filled ? color : 'none'}
+      fill="none"
       stroke={color}
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round">
       {ICONS[name]}
+    </Svg>
+  );
+}
+
+/** মেধা টাউনের চিহ্ন: খোলা বই, মাঝে অসীম */
+export function Logo({ width = 58, color = colors.onDeepSoft }: { width?: number; color?: string }) {
+  return (
+    <Svg
+      width={width}
+      height={(width * 40) / 48}
+      viewBox="0 0 48 40"
+      fill="none"
+      stroke={color}
+      strokeWidth={2.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      accessibilityLabel="মেধা টাউন">
+      <Path d="M6 6v24c7 0 13 2 18 7" />
+      <Path d="M42 6v24c-7 0-13 2-18 7" />
+      <Path d="M6 6c4 0 7 .8 9.5 2.4M42 6c-4 0-7 .8-9.5 2.4" strokeWidth={2} />
+      <Path d="M24 19c-3-4.6-10-4.6-10 0s7 4.6 10 0 10-4.6 10 0-7 4.6-10 0Z" />
     </Svg>
   );
 }

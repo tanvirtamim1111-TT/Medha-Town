@@ -1,5 +1,13 @@
-import { Children, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import {
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+  type StyleProp,
+  type TextInputProps,
+  type ViewStyle,
+} from 'react-native';
 
 import type { Tone } from '@/content';
 import { initial } from '@/lib/bn';
@@ -8,22 +16,23 @@ import { colors, fonts, radius, space } from '@/theme';
 import { Icon } from './Icon';
 import { T } from './Text';
 
-export const TONES: Record<Tone, { bg: string; ink: string; soft: string }> = {
-  green: { bg: '#1E6145', ink: '#FFFFFF', soft: '#E7F2EC' },
-  gold: { bg: '#A8670A', ink: '#FFFFFF', soft: '#FBF1E1' },
-  sky: { bg: '#245B7A', ink: '#FFFFFF', soft: '#E5F0F6' },
-  rose: { bg: '#8F3A3A', ink: '#FFFFFF', soft: '#F7E8E6' },
-  slate: { bg: '#3B4B43', ink: '#FFFFFF', soft: '#EBEFED' },
+// বইয়ের মলাটের রং: মাটির মতো নরম, চোখে লাগে না
+export const TONES: Record<Tone, { bg: string; soft: string }> = {
+  green: { bg: '#1E6145', soft: '#E8F5EE' },
+  gold: { bg: '#5A5F2A', soft: '#F1F2E4' },
+  sky: { bg: '#1F5866', soft: '#E4F0F2' },
+  rose: { bg: '#7A3E36', soft: '#F6EAE7' },
+  slate: { bg: '#3B4A5C', soft: '#E9EDF2' },
 };
 
-/** পাতার বড় শিরোনাম (ট্যাবের মূল পাতায়) */
-export function LargeTitle({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
+/** পাতার শিরোনাম, নিচে ছোট লেখা */
+export function PageTitle({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
   return (
-    <View style={styles.largeTitle}>
-      <View style={{ flex: 1 }}>
-        <T variant="largeTitle">{title}</T>
+    <View style={styles.pageTitle}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <T variant="h1">{title}</T>
         {subtitle ? (
-          <T variant="subhead" color={colors.ink2}>
+          <T variant="sub" color={colors.ink2}>
             {subtitle}
           </T>
         ) : null}
@@ -33,126 +42,140 @@ export function LargeTitle({ title, subtitle, right }: { title: string; subtitle
   );
 }
 
-/** তালিকার অংশের ছোট শিরোনাম */
-export function SectionHeader({ title, right }: { title: string; right?: ReactNode }) {
-  return (
-    <View style={styles.section}>
-      <T variant="footnote" color={colors.ink2} style={{ fontFamily: fonts.bodySemi }}>
-        {title}
-      </T>
-      {right}
-    </View>
-  );
-}
-
-/** সারির দল। grouped: ধূসর পটভূমির ওপর সাদা খোপ। plain: সাদা পাতায় শুধু দাগ। */
-export function Group({ children, plain, style }: { children: ReactNode; plain?: boolean; style?: StyleProp<ViewStyle> }) {
-  const items = Children.toArray(children).filter(Boolean);
-  return (
-    <View style={[plain ? styles.groupPlain : styles.group, style]}>
-      {items.map((child, i) => (
-        <View key={i}>
-          {i > 0 ? <View style={[styles.sep, plain ? { marginLeft: 0 } : null]} /> : null}
-          {child}
-        </View>
-      ))}
-    </View>
-  );
-}
-
-/** তালিকার এক সারি */
-export function Row({
+/** অংশের শিরোনাম, ডানে লিংক বা ছোট লেখা */
+export function SectionTitle({
   title,
-  subtitle,
-  value,
-  left,
-  onPress,
-  chevron,
-  titleColor = colors.ink,
-  plain,
-  accessibilityLabel,
+  right,
+  onRight,
+  style,
 }: {
   title: string;
-  subtitle?: string;
-  value?: string;
-  left?: ReactNode;
-  onPress?: () => void;
-  chevron?: boolean;
-  titleColor?: string;
-  /** সাদা পাতার তালিকা: দুই পাশে ফাঁকা নেই */
-  plain?: boolean;
-  accessibilityLabel?: string;
+  right?: string;
+  onRight?: () => void;
+  style?: StyleProp<ViewStyle>;
 }) {
-  const body = (
-    <>
-      {left}
-      <View style={{ flex: 1, gap: 1 }}>
-        <T variant="body" color={titleColor} numberOfLines={2}>
-          {title}
-        </T>
-        {subtitle ? (
-          <T variant="footnote" color={colors.ink2} numberOfLines={1}>
-            {subtitle}
-          </T>
-        ) : null}
-      </View>
-      {value ? (
-        <T variant="subhead" color={colors.ink3} style={{ flexShrink: 0 }}>
-          {value}
-        </T>
-      ) : null}
-      {(chevron ?? !!onPress) ? <Icon name="forward" size={18} color={colors.ink3} /> : null}
-    </>
-  );
-  const style = [styles.row, plain ? styles.rowPlain : null];
-  if (!onPress) return <View style={style}>{body}</View>;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? title}
-      onPress={onPress}
-      style={({ pressed }) => [...style, pressed ? { backgroundColor: colors.fill } : null]}>
-      {body}
-    </Pressable>
+    <View style={[styles.section, style]}>
+      <T variant="h2">{title}</T>
+      {right ? (
+        onRight ? (
+          <Pressable accessibilityRole="link" onPress={onRight} hitSlop={10}>
+            <T variant="label" color={colors.primary}>
+              {right}
+            </T>
+          </Pressable>
+        ) : (
+          <T variant="small" color={colors.ink2}>
+            {right}
+          </T>
+        )
+      ) : null}
+    </View>
   );
 }
 
-/** সমান মাপের খোপে বাছাই (শ্রেণি, বিভাগ) */
-export function ChoiceGrid<K extends string>({
+/** গাঢ় সবুজ কার্ড, নিচে মোটা দাগ। শিক্ষকের কথা আর মূল কাজের জন্য। */
+export function DeepCard({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.deep, style]}>{children}</View>;
+}
+
+/** মেধা স্যারের গোল ছবি */
+export function SirBadge({ size = 40, light }: { size?: number; light?: boolean }) {
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: light ? colors.deepEdge : colors.deep,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      <T color={colors.onDeep} style={{ fontFamily: fonts.heading, fontSize: size * 0.45, lineHeight: size * 0.66 }}>
+        স
+      </T>
+    </View>
+  );
+}
+
+/** পাশাপাশি বাছাই, হালকা সবুজ ঘরে সাদা নির্বাচিত অংশ */
+export function Segmented<K extends string>({
   options,
   value,
   onChange,
-  columns,
 }: {
   options: { id: K; label: string }[];
   value: K | null;
   onChange: (id: K) => void;
-  columns: number;
 }) {
   return (
-    <View style={styles.grid} accessibilityRole="radiogroup">
+    <View style={styles.seg} accessibilityRole="radiogroup">
       {options.map((o) => {
         const on = o.id === value;
         return (
-          <View key={o.id} style={{ width: `${100 / columns}%`, padding: 4 }}>
-            <Pressable
-              accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
-              accessibilityLabel={o.label}
-              onPress={() => onChange(o.id)}
-              style={({ pressed }) => [
-                styles.choice,
-                on ? styles.choiceOn : null,
-                pressed && !on ? { backgroundColor: colors.fill } : null,
-              ]}>
-              <T variant="subhead" numberOfLines={1} color={on ? colors.onPrimary : colors.ink} style={{ fontFamily: fonts.bodyMedium }}>
-                {o.label}
-              </T>
-            </Pressable>
-          </View>
+          <Pressable
+            key={o.id}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={o.label}
+            onPress={() => onChange(o.id)}
+            style={[styles.segItem, on ? styles.segOn : null]}>
+            <T variant="label" numberOfLines={1} color={on ? colors.deep : colors.ink2}>
+              {o.label}
+            </T>
+          </Pressable>
         );
       })}
     </View>
+  );
+}
+
+/** ছোট বাছাই-বোতামের সারি (শ্রেণি) */
+export function Chips<K extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { id: K; label: string }[];
+  value: K | null;
+  onChange: (id: K) => void;
+}) {
+  return (
+    <View style={styles.chips} accessibilityRole="radiogroup">
+      {options.map((o) => {
+        const on = o.id === value;
+        return (
+          <Pressable
+            key={o.id}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={o.label}
+            onPress={() => onChange(o.id)}
+            style={({ pressed }) => [
+              styles.chip,
+              on ? styles.chipOn : null,
+              pressed && !on ? { backgroundColor: colors.mint } : null,
+            ]}>
+            <T variant="sub" color={on ? colors.onPrimary : colors.ink} style={{ fontFamily: fonts.bodyMedium }}>
+              {o.label}
+            </T>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function FieldLabel({ children, note }: { children: string; note?: string }) {
+  return (
+    <T variant="label">
+      {children}
+      {note ? (
+        <T variant="sub" color={colors.ink2}>
+          {` ${note}`}
+        </T>
+      ) : null}
+    </T>
   );
 }
 
@@ -160,11 +183,9 @@ export function Field({ label, ...input }: TextInputProps & { label: string }) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 6 }}>
-      <T variant="footnote" color={colors.ink2} style={{ fontFamily: fonts.bodySemi }}>
-        {label}
-      </T>
+      <FieldLabel>{label}</FieldLabel>
       <TextInput
-        placeholderTextColor={colors.ink3}
+        placeholderTextColor={colors.placeholder}
         accessibilityLabel={label}
         {...input}
         onFocus={(e) => {
@@ -181,97 +202,195 @@ export function Field({ label, ...input }: TextInputProps & { label: string }) {
   );
 }
 
-export function Avatar({ name, size = 40, onPress }: { name: string; size?: number; onPress?: () => void }) {
+/** তালিকার এক সারি: নাম, ডানে মান, শেষে তীর */
+export function ListRow({
+  title,
+  value,
+  onPress,
+  last,
+}: {
+  title: string;
+  value?: string;
+  onPress?: () => void;
+  last?: boolean;
+}) {
   const body = (
-    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}>
-      <T color={colors.primary} style={{ fontFamily: fonts.heading, fontSize: size * 0.42, lineHeight: size * 0.62 }}>
+    <>
+      <T variant="body" style={{ flex: 1 }}>
+        {title}
+      </T>
+      {value ? (
+        <T variant="sub" color={colors.inkSoft}>
+          {value}
+        </T>
+      ) : null}
+      {onPress ? <Icon name="forward" size={18} color={colors.ink2} /> : null}
+    </>
+  );
+  const style = [styles.row, last ? { borderBottomWidth: 0 } : null];
+  if (!onPress) return <View style={style}>{body}</View>;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={({ pressed }) => [...style, pressed ? { opacity: 0.6 } : null]}>
+      {body}
+    </Pressable>
+  );
+}
+
+/** নামের প্রথম অক্ষরের গোল ছবি */
+export function Avatar({ name, size = 44, dark, onPress }: { name: string; size?: number; dark?: boolean; onPress?: () => void }) {
+  const body = (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: dark ? colors.deep : colors.mint,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      <T color={dark ? colors.onDeep : colors.deep} style={{ fontFamily: fonts.heading, fontSize: size * 0.43, lineHeight: size * 0.64 }}>
         {initial(name)}
       </T>
     </View>
   );
   if (!onPress) return body;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="আমার পাতা" onPress={onPress} hitSlop={8}>
+    <Pressable accessibilityRole="button" accessibilityLabel="প্রোফাইল" onPress={onPress} hitSlop={6}>
       {body}
     </Pressable>
   );
 }
 
-/** বইয়ের মলাট: রঙিন মলাটে বইয়ের নাম। সরু মলাটে ছোট নাম, খুব ছোট মলাটে শুধু প্রথম অক্ষর। */
-export function BookCover({ cover, title, tone, width }: { cover: string; title?: string; tone: Tone; width: number }) {
-  const t = TONES[tone];
-  const tiny = width < 56;
-  const full = !!title && width >= 90;
-  const f = tiny ? width * 0.4 : full ? Math.max(13, Math.round(width * 0.135)) : Math.max(12, width * 0.17);
+/** অধ্যায় বা প্রশ্নের নম্বরের গোল ঘর */
+export function NumberDot({ n, state = 'idle' }: { n: string; state?: 'idle' | 'seen' | 'now' }) {
   return (
     <View
       style={[
-        styles.cover,
-        { width, height: Math.round(width * 1.32), backgroundColor: t.bg },
-        tiny ? styles.coverTiny : full ? styles.coverFull : null,
+        styles.dot,
+        state === 'seen' ? { backgroundColor: colors.mint, borderWidth: 0 } : null,
+        state === 'now' ? { backgroundColor: colors.primary, borderWidth: 0 } : null,
       ]}>
-      <View style={styles.spine} />
-      <View style={styles.shine} />
       <T
-        color={t.ink}
-        numberOfLines={tiny ? 1 : 3}
-        style={{ fontFamily: fonts.heading, fontSize: f, lineHeight: f * 1.4 }}>
-        {tiny ? initial(cover) : full ? title : cover}
+        variant="label"
+        color={state === 'now' ? colors.onPrimary : state === 'seen' ? colors.primary : colors.ink2}
+        style={{ fontSize: 14.5 }}>
+        {n}
       </T>
-      {full ? <View style={styles.rule} /> : null}
+    </View>
+  );
+}
+
+/** বইয়ের মলাট: বাঁ পাশে বাঁধাইয়ের ছায়া, ওপরে নাম, নিচে শ্রেণি */
+export function BookCover({
+  title,
+  foot,
+  tone,
+  width,
+  height,
+}: {
+  title: string;
+  foot?: string;
+  tone: Tone;
+  width: number;
+  height?: number;
+}) {
+  const h = height ?? Math.round(width * 1.08);
+  // সবচেয়ে লম্বা শব্দ ("হিসাববিজ্ঞান") ১৮ পিক্সেলে প্রায় ৯৪ পিক্সেল চওড়া; শব্দ যেন মাঝখানে না ভাঙে
+  const f = Math.max(13, Math.min(18, Math.floor(((width - 26) / 94) * 18)));
+  return (
+    <View style={[styles.cover, { width, height: h, backgroundColor: TONES[tone].bg }]}>
+      <View style={styles.spine} />
+      <T color={colors.white} numberOfLines={3} style={{ fontFamily: fonts.heading, fontSize: f, lineHeight: f * 1.35 }}>
+        {title}
+      </T>
+      {foot ? (
+        <T variant="caption" color="rgba(255,255,255,0.88)" numberOfLines={1} style={{ fontFamily: fonts.body }}>
+          {foot}
+        </T>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  largeTitle: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.md, paddingBottom: space.sm },
+  pageTitle: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.lg },
   section: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'baseline',
     justifyContent: 'space-between',
-    marginTop: space.xl,
-    marginBottom: space.sm,
+    marginTop: 28,
+    marginBottom: space.md,
   },
-  group: { backgroundColor: colors.white, borderRadius: radius.md, overflow: 'hidden' },
-  groupPlain: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  sep: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginLeft: space.lg },
+  deep: {
+    backgroundColor: colors.deep,
+    borderRadius: radius.xl,
+    borderBottomWidth: 6,
+    borderBottomColor: colors.deepEdge,
+    padding: 18,
+  },
+  seg: { flexDirection: 'row', gap: 4, backgroundColor: colors.mint, padding: 4, borderRadius: radius.md },
+  segItem: { flex: 1, height: 40, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  segOn: {
+    backgroundColor: colors.white,
+    shadowColor: '#163D2C',
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chip: {
+    height: 40,
+    minWidth: 48,
+    paddingHorizontal: 12,
+    borderRadius: radius.sm,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  input: {
+    height: 50,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+    paddingHorizontal: 14,
+    fontFamily: fonts.body,
+    fontSize: 17,
+    color: colors.ink,
+  },
+  inputFocus: { borderColor: colors.primary },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.md,
-    minHeight: 54,
-    paddingHorizontal: space.lg,
-    paddingVertical: 10,
+    gap: 10,
+    minHeight: 50,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.hairline,
   },
-  rowPlain: { paddingHorizontal: 0 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -4 },
-  choice: {
-    height: 46,
-    borderRadius: radius.sm + 2,
-    borderWidth: 1,
-    borderColor: colors.border,
+  dot: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 6,
   },
-  choiceOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  input: {
-    minHeight: 50,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.fill,
-    backgroundColor: colors.fill,
-    paddingHorizontal: space.lg,
-    fontFamily: fonts.body,
-    fontSize: 16,
-    color: colors.ink,
+  cover: {
+    borderTopLeftRadius: 6,
+    borderBottomLeftRadius: 6,
+    borderTopRightRadius: 12,
+    borderBottomRightRadius: 12,
+    paddingTop: 12,
+    paddingBottom: 10,
+    paddingLeft: 16,
+    paddingRight: 10,
+    justifyContent: 'space-between',
+    overflow: 'hidden',
   },
-  inputFocus: { borderColor: colors.primary, backgroundColor: colors.white },
-  avatar: { backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' },
-  cover: { borderRadius: 6, padding: 8, paddingLeft: 12, justifyContent: 'flex-end', overflow: 'hidden' },
-  coverFull: { justifyContent: 'flex-start', paddingTop: 12, paddingRight: 10 },
-  rule: { position: 'absolute', left: 12, right: 12, bottom: 14, height: 2, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.35)' },
-  coverTiny: { justifyContent: 'center', alignItems: 'center', paddingLeft: 8, padding: 0, borderRadius: 4 },
-  spine: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 4, backgroundColor: 'rgba(0,0,0,0.16)' },
-  shine: { position: 'absolute', left: 4, top: 0, bottom: 0, width: 2, backgroundColor: 'rgba(255,255,255,0.18)' },
+  spine: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 6, backgroundColor: 'rgba(0,0,0,0.18)' },
 });
