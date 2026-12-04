@@ -1,8 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { AppState as RNAppState } from 'react-native';
 
 import { isClassId, type ClassId, type GroupId } from './classes';
-import { consumeQuestion, currentQuota, refundQuestion, remainingQuestions, type QuotaState } from './quota';
+import { DEFAULT_PREFS, parsePrefs, type Prefs } from './prefs';
+import { consumeQuestion, currentQuota, dayKey, refundQuestion, remainingQuestions, type QuotaState } from './quota';
+import { applyAnswer, parseReview, type ReviewItem } from './review';
+import { pruneUsage } from './week';
 
 // শিক্ষার্থীর তথ্য আপাতত শুধু ফোনেই থাকে। Supabase যুক্ত হলে (ধাপ ৩) সার্ভারে যাবে।
 
@@ -12,17 +16,34 @@ export type Profile = {
   group: GroupId | null;
 };
 
+export type TestRecord = { chapterId: string; right: number; total: number; day: string };
+
 type Saved = {
   profile: Profile | null;
+  prefs: Prefs;
   premium: boolean;
   quota: QuotaState | null;
   lastChapterId: string | null;
-  /** যেসব অধ্যায় খোলা হয়েছে */
-  seen: string[];
+  /** কোন অধ্যায় শেষ কবে খোলা হয়েছে (YYYY-MM-DD) */
+  seenOn: Record<string, string>;
+  review: ReviewItem[];
+  tests: TestRecord[];
+  /** দিনে কত মিনিট অ্যাপ খোলা ছিল */
+  usage: Record<string, number>;
 };
 
 const STORAGE_KEY = 'medha-town/v1';
-const EMPTY: Saved = { profile: null, premium: false, quota: null, lastChapterId: null, seen: [] };
+const EMPTY: Saved = {
+  profile: null,
+  prefs: DEFAULT_PREFS,
+  premium: false,
+  quota: null,
+  lastChapterId: null,
+  seenOn: {},
+  review: [],
+  tests: [],
+  usage: {},
+};
 
 type AppState = Saved & {
   ready: boolean;
@@ -30,11 +51,17 @@ type AppState = Saved & {
   now: Date;
   /** আজ আর কয়টা AI প্রশ্ন করা যাবে */
   remaining: number;
-  saveProfile: (profile: Profile) => void;
+  /** যেসব অধ্যায় খোলা হয়েছে */
+  seen: string[];
+  saveProfile: (profile: Profile, prefs?: Prefs) => void;
+  savePrefs: (prefs: Prefs) => void;
   /** একটা প্রশ্ন খরচ করে; সীমা শেষ হলে false */
   spendQuestion: () => boolean;
   refund: () => void;
   setLastChapter: (chapterId: string) => void;
+  /** পড়া ধরার একটা উত্তর: ভুল হলে "আবার দেখা দরকার" তালিকায় ওঠে */
+  recordAnswer: (qaId: string, right: boolean) => void;
+  recordTest: (record: Omit<TestRecord, 'day'>) => void;
   resetAll: () => Promise<void>;
   /** অন্য পাতা থেকে প্রশ্ন পাঠানোর জন্য (যেমন "বুঝিনি" বোতাম) */
   draft: string | null;
@@ -46,18 +73,34 @@ const AppContext = createContext<AppState | null>(null);
 function parseSaved(raw: string | null): Saved {
   if (!raw) return EMPTY;
   try {
-    const data = JSON.parse(raw) as Partial<Saved>;
+    const data = JSON.parse(raw) as Partial<Saved> & { seen?: unknown };
     const p = data.profile;
     const profile =
       p && typeof p.name === 'string' && isClassId(p.classId)
         ? { name: p.name, classId: p.classId, group: p.group ?? null }
         : null;
+    const seenOn: Record<string, string> = {};
+    if (data.seenOn && typeof data.seenOn === 'object') {
+      for (const [k, v] of Object.entries(data.seenOn)) if (typeof v === 'string') seenOn[k] = v;
+    }
+    // আগের সংস্করণে শুধু তালিকা ছিল, তারিখ ছিল না
+    if (Array.isArray(data.seen)) for (const id of data.seen) if (typeof id === 'string' && !seenOn[id]) seenOn[id] = '';
+    const usage: Record<string, number> = {};
+    if (data.usage && typeof data.usage === 'object') {
+      for (const [k, v] of Object.entries(data.usage)) if (typeof v === 'number') usage[k] = v;
+    }
     return {
       profile,
+      prefs: parsePrefs(data.prefs),
       premium: data.premium === true,
       quota: data.quota && typeof data.quota.day === 'string' ? data.quota : null,
       lastChapterId: typeof data.lastChapterId === 'string' ? data.lastChapterId : null,
-      seen: Array.isArray(data.seen) ? data.seen.filter((x): x is string => typeof x === 'string') : [],
+      seenOn,
+      review: parseReview(data.review),
+      tests: Array.isArray(data.tests)
+        ? data.tests.filter((t): t is TestRecord => !!t && typeof t.chapterId === 'string' && typeof t.day === 'string')
+        : [],
+      usage,
     };
   } catch {
     return EMPTY;
@@ -73,6 +116,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // দিন বদলালে হিসাব নতুন করে দেখাতে প্রতি মিনিটে সময় হালনাগাদ
   const [now, setNow] = useState(() => new Date());
 
+  const commit = useCallback((next: Saved) => {
+    savedRef.current = next;
+    setSaved(next);
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {
+      // জমা না হলেও অ্যাপ চলবে; পরের বার আবার চেষ্টা হবে
+    });
+  }, []);
+
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
       .then((raw) => {
@@ -82,22 +133,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => undefined)
       .finally(() => setReady(true));
-    const timer = setInterval(() => setNow(new Date()), 60_000);
+    const timer = setInterval(() => {
+      const t = new Date();
+      setNow(t);
+      // অ্যাপ সামনে খোলা থাকলে প্রতি মিনিটে পড়ার সময় এক মিনিট বাড়ে
+      const cur = savedRef.current;
+      if (cur.profile && RNAppState.currentState === 'active') {
+        const day = dayKey(t);
+        commit({ ...cur, usage: pruneUsage({ ...cur.usage, [day]: (cur.usage[day] ?? 0) + 1 }, t) });
+      }
+    }, 60_000);
     return () => clearInterval(timer);
-  }, []);
-
-  const commit = useCallback((next: Saved) => {
-    savedRef.current = next;
-    setSaved(next);
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {
-      // জমা না হলেও অ্যাপ চলবে; পরের বার আবার চেষ্টা হবে
-    });
-  }, []);
+  }, [commit]);
 
   const saveProfile = useCallback(
-    (profile: Profile) => commit({ ...savedRef.current, profile }),
+    (profile: Profile, prefs?: Prefs) => commit({ ...savedRef.current, profile, prefs: prefs ?? savedRef.current.prefs }),
     [commit],
   );
+
+  const savePrefs = useCallback((prefs: Prefs) => commit({ ...savedRef.current, prefs }), [commit]);
 
   const spendQuestion = useCallback(() => {
     const cur = savedRef.current;
@@ -114,9 +168,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setLastChapter = useCallback(
     (chapterId: string) => {
       const cur = savedRef.current;
-      if (cur.lastChapterId === chapterId) return;
-      const seen = cur.seen.includes(chapterId) ? cur.seen : [...cur.seen, chapterId].slice(-1000);
-      commit({ ...cur, lastChapterId: chapterId, seen });
+      const today = dayKey(new Date());
+      if (cur.lastChapterId === chapterId && cur.seenOn[chapterId] === today) return;
+      commit({ ...cur, lastChapterId: chapterId, seenOn: { ...cur.seenOn, [chapterId]: today } });
+    },
+    [commit],
+  );
+
+  const recordAnswer = useCallback(
+    (qaId: string, right: boolean) => {
+      const cur = savedRef.current;
+      commit({ ...cur, review: applyAnswer(cur.review, qaId, right, dayKey(new Date())) });
+    },
+    [commit],
+  );
+
+  const recordTest = useCallback(
+    (record: Omit<TestRecord, 'day'>) => {
+      const cur = savedRef.current;
+      commit({ ...cur, tests: [...cur.tests, { ...record, day: dayKey(new Date()) }].slice(-200) });
     },
     [commit],
   );
@@ -132,17 +202,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ...saved,
       quota: currentQuota(saved.quota, now),
       remaining: remainingQuestions(saved.quota, now, saved.premium),
+      seen: Object.keys(saved.seenOn),
       ready,
       now,
       saveProfile,
+      savePrefs,
       spendQuestion,
       refund,
       setLastChapter,
+      recordAnswer,
+      recordTest,
       resetAll,
       draft,
       setDraft,
     }),
-    [saved, now, ready, saveProfile, spendQuestion, refund, setLastChapter, resetAll, draft],
+    [saved, now, ready, saveProfile, savePrefs, spendQuestion, refund, setLastChapter, recordAnswer, recordTest, resetAll, draft],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

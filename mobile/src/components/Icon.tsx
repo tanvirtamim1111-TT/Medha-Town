@@ -18,6 +18,21 @@ const ICONS = {
       <Path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
     </>
   ),
+  people: (
+    <>
+      <Circle cx="9" cy="8" r="3.5" />
+      <Path d="M3 20c.8-3.5 3-5.5 6-5.5s5.2 2 6 5.5" />
+      <Circle cx="17.5" cy="10" r="2.5" />
+      <Path d="M16.5 15c2.4 0 4 1.5 4.7 4.5" />
+    </>
+  ),
+  settings: (
+    <>
+      <Path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+      <Circle cx="15" cy="7" r="2" />
+      <Circle cx="9" cy="17" r="2" />
+    </>
+  ),
   camera: (
     <>
       <Path d="M4 8h3l2-3h6l2 3h3v11H4z" />

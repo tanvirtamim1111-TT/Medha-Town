@@ -2,7 +2,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Pill } from '@/components/Button';
+import { Button, Pill } from '@/components/Button';
 import { NumberDot, Segmented } from '@/components/bits';
 import { Icon } from '@/components/Icon';
 import { Screen, TopBar } from '@/components/Screen';
@@ -10,6 +10,7 @@ import { T } from '@/components/Text';
 import { getChapter, getSubject, qasFor, type QA } from '@/content';
 import { bnDigits } from '@/lib/bn';
 import { hasTutor } from '@/lib/classes';
+import { TEACHERS } from '@/lib/prefs';
 import { useApp } from '@/lib/store';
 import { colors, radius, space } from '@/theme';
 
@@ -22,7 +23,7 @@ const KINDS: { id: QA['kind']; label: string }[] = [
 
 export default function ChapterScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { profile, setLastChapter, setDraft } = useApp();
+  const { profile, prefs, setLastChapter, setDraft } = useApp();
   const chapter = getChapter(String(id));
   const qas = chapter ? qasFor(chapter.id) : [];
   const kinds = KINDS.filter((k) => qas.some((q) => q.kind === k.id));
@@ -46,7 +47,9 @@ export default function ChapterScreen() {
   }
 
   return (
-    <Screen top={<TopBar label={subject?.name} />}>
+    <Screen
+      top={<TopBar label={subject?.name} />}
+      footer={qas.length ? <Button label="পড়া ধরো" onPress={() => router.push(`/test/${chapter.id}`)} /> : undefined}>
       <View style={{ gap: 2, paddingTop: space.xs }}>
         <T variant="smallMedium" color={colors.ink2}>
           অধ্যায় {bnDigits(chapter.no)}
@@ -92,7 +95,7 @@ export default function ChapterScreen() {
                   <View style={styles.answer}>
                     <T variant="body">{qa.a}</T>
                   </View>
-                  {tutor ? <Pill label="বুঝিনি, স্যারকে জিজ্ঞেস করি" icon="bulb" onPress={() => askAbout(qa)} /> : null}
+                  {tutor ? <Pill label={`বুঝিনি, ${TEACHERS[prefs.teacher].short}কে জিজ্ঞেস করি`} icon="bulb" onPress={() => askAbout(qa)} /> : null}
                 </View>
               ) : null}
             </View>

@@ -24,7 +24,7 @@ export default function KidsHome() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="অভিভাবক"
-          onPress={() => router.push('/kids/settings')}
+          onPress={() => router.push('/parent')}
           style={({ pressed }) => [styles.parent, pressed ? { backgroundColor: colors.mint } : null]}>
           <Icon name="lock" size={16} color={colors.ink2} />
           <T variant="smallMedium" color={colors.ink2}>

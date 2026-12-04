@@ -18,6 +18,7 @@ const CHAPTERS: Chapter[] = [...IMPORTED.chapters, ...sampleChapters];
 const QAS: QA[] = [...IMPORTED.qas, ...SAMPLE_CONTENT.qas.filter((q) => sampleChapterIds.has(q.chapterId))];
 
 const chapterById = new Map(CHAPTERS.map((c) => [c.id, c]));
+const qaById = new Map(QAS.map((q) => [q.id, q]));
 const subjectById = new Map(SUBJECTS.map((s) => [s.id, s]));
 
 export function subjectsFor(classId: ClassId, group: GroupId | null): Subject[] {
@@ -39,6 +40,10 @@ export function getChapter(id: string): Chapter | undefined {
 
 export function chaptersFor(subjectId: string, level: BookLevel): Chapter[] {
   return CHAPTERS.filter((c) => c.subjectId === subjectId && c.level === level).sort((a, b) => a.no - b.no);
+}
+
+export function getQA(id: string): QA | undefined {
+  return qaById.get(id);
 }
 
 export function qasFor(chapterId: string): QA[] {

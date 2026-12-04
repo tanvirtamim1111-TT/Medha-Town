@@ -9,11 +9,13 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { router } from 'expo-router';
+
 import type { Tone } from '@/content';
-import { initial } from '@/lib/bn';
+import { bnDigits, initial } from '@/lib/bn';
 import { colors, fonts, radius, space } from '@/theme';
 
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import { T } from './Text';
 
 // বইয়ের মলাটের রং: মাটির মতো নরম, চোখে লাগে না
@@ -79,8 +81,8 @@ export function DeepCard({ children, style }: { children: ReactNode; style?: Sty
   return <View style={[styles.deep, style]}>{children}</View>;
 }
 
-/** মেধা স্যারের গোল ছবি */
-export function SirBadge({ size = 40, light }: { size?: number; light?: boolean }) {
+/** শিক্ষকের গোল ছবি (মেধা স্যার "স", মেধা আপা "আ") */
+export function SirBadge({ size = 40, light, letter = 'স' }: { size?: number; light?: boolean; letter?: string }) {
   return (
     <View
       style={{
@@ -92,8 +94,99 @@ export function SirBadge({ size = 40, light }: { size?: number; light?: boolean 
         justifyContent: 'center',
       }}>
       <T color={colors.onDeep} style={{ fontFamily: fonts.heading, fontSize: size * 0.45, lineHeight: size * 0.66 }}>
-        স
+        {letter}
       </T>
+    </View>
+  );
+}
+
+/** অ্যাকাউন্ট খোলার ধাপ: ফেরার তীর, ধাপের দাগ, "ধাপ ২ / ৪" */
+export function StepHeader({ step, total }: { step: number; total: number }) {
+  return (
+    <View style={styles.steps}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="ফিরে যাও"
+        hitSlop={8}
+        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        style={({ pressed }) => [styles.stepBack, pressed ? { backgroundColor: colors.mint } : null]}>
+        <Icon name="back" size={26} color={colors.ink} />
+      </Pressable>
+      <View style={styles.stepBars}>
+        {Array.from({ length: total }, (_, i) => (
+          <View key={i} style={[styles.stepBar, { backgroundColor: i < step ? colors.primary : colors.line }]} />
+        ))}
+      </View>
+      <T variant="smallMedium" color={colors.ink2}>
+        ধাপ {bnDigits(step)} / {bnDigits(total)}
+      </T>
+    </View>
+  );
+}
+
+/** বড় বাছাই-কার্ড: বাঁয়ে গোল আইকন, নাম আর এক লাইন, ডানে গোল চিহ্ন */
+export function OptionCard({
+  title,
+  desc,
+  icon,
+  on,
+  onPress,
+}: {
+  title: string;
+  desc: string;
+  icon: IconName;
+  on: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected: on }}
+      accessibilityLabel={title}
+      onPress={onPress}
+      style={[styles.option, on ? styles.optionOn : null]}>
+      <View style={styles.optionIcon}>
+        <Icon name={icon} size={24} color={colors.mint} />
+      </View>
+      <View style={{ flex: 1, gap: 4 }}>
+        <T variant="h2">{title}</T>
+        <T variant="sub" color={colors.ink2}>
+          {desc}
+        </T>
+      </View>
+      <View style={[styles.radio, on ? styles.radioOn : null]} />
+    </Pressable>
+  );
+}
+
+/** একাধিক বাছাই করা যায় এমন গোল পিল */
+export function MultiPills({
+  options,
+  value,
+  onChange,
+}: {
+  options: { id: string; label: string }[];
+  value: string[];
+  onChange: (next: string[]) => void;
+}) {
+  return (
+    <View style={styles.chips}>
+      {options.map((o) => {
+        const on = value.includes(o.id);
+        return (
+          <Pressable
+            key={o.id}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: on }}
+            accessibilityLabel={o.label}
+            onPress={() => onChange(on ? value.filter((x) => x !== o.id) : [...value, o.id])}
+            style={[styles.multi, on ? styles.chipOn : null]}>
+            <T variant="sub" color={on ? colors.onPrimary : colors.ink} style={{ fontFamily: fonts.bodyMedium }}>
+              {o.label}
+            </T>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -391,6 +484,35 @@ const styles = StyleSheet.create({
     paddingRight: 10,
     justifyContent: 'space-between',
     overflow: 'hidden',
+  },
+  steps: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 56, paddingTop: 4 },
+  stepBack: { width: 44, height: 44, borderRadius: 22, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
+  stepBars: { flex: 1, flexDirection: 'row', gap: 6 },
+  stepBar: { flex: 1, height: 5, borderRadius: 3 },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 16,
+    paddingVertical: 20,
+    paddingHorizontal: 18,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+  },
+  optionOn: { borderWidth: 2, borderColor: colors.primary, backgroundColor: '#F3FAF6' },
+  optionIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.deep, alignItems: 'center', justifyContent: 'center' },
+  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: '#9DBBA9', marginTop: 2 },
+  radioOn: { borderWidth: 7, borderColor: colors.primary },
+  multi: {
+    height: 40,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   spine: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 6, backgroundColor: 'rgba(0,0,0,0.18)' },
 });

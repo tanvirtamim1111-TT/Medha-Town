@@ -26,7 +26,7 @@ export default function Welcome() {
 
       <SafeAreaView edges={['bottom']} style={styles.bottom}>
         <View style={styles.inner}>
-          <Button label="শুরু করো" onPress={() => router.push('/signup')} />
+          <Button label="শুরু করো" onPress={() => router.push('/start/role')} />
           <T variant="small" color={colors.ink2} align="center">
             অভিভাবক হলেও এখান থেকেই শুরু করুন।
           </T>

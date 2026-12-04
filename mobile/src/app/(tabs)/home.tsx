@@ -6,7 +6,7 @@ import { Avatar, BookCover, DeepCard, SectionTitle } from '@/components/bits';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
-import { chaptersFor, getChapter, getSubject, qasFor, subjectsFor, type Chapter } from '@/content';
+import { chaptersFor, getChapter, getQA, getSubject, qasFor, subjectsFor, type Chapter } from '@/content';
 import { bnDigits, greeting } from '@/lib/bn';
 import { bookLevel, CLASS_LABELS, GROUP_LABELS, levelLabel } from '@/lib/classes';
 import { useApp, useProfile } from '@/lib/store';
@@ -14,9 +14,12 @@ import { colors, radius, space } from '@/theme';
 
 export default function Home() {
   const profile = useProfile();
-  const { lastChapterId, now } = useApp();
+  const { lastChapterId, now, prefs, review } = useApp();
   const level = bookLevel(profile.classId);
-  const subjects = subjectsFor(profile.classId, profile.group);
+  // কঠিন লাগা বিষয়গুলো আগে
+  const hard = new Set(prefs.hard);
+  const all = subjectsFor(profile.classId, profile.group);
+  const subjects = [...all.filter((s) => hard.has(s.id)), ...all.filter((s) => !hard.has(s.id))];
   const firstName = profile.name.split(' ')[0];
 
   // শেষ যেখানে ছিল; নতুন হলে প্রথম বইয়ের প্রথম অধ্যায়
@@ -29,6 +32,15 @@ export default function Home() {
     }
   }
   const currentSubject = current ? getSubject(current.subjectId) : undefined;
+
+  const weak = review
+    .map((r) => {
+      const qa = getQA(r.qaId);
+      const chapter = qa ? getChapter(qa.chapterId) : undefined;
+      const subject = chapter ? getSubject(chapter.subjectId) : undefined;
+      return qa ? { id: r.qaId, q: qa.q, sub: `${subject?.name ?? ''}, পড়া ধরায় ${bnDigits(r.misses)} বার ভুল` } : null;
+    })
+    .filter((x): x is { id: string; q: string; sub: string } => !!x);
 
   return (
     <Screen>
@@ -92,6 +104,31 @@ export default function Home() {
         </>
       ) : null}
 
+      {weak.length ? (
+        <>
+          <SectionTitle title="আবার দেখা দরকার" right={`${bnDigits(weak.length)}টি`} />
+          <View style={styles.weak}>
+            <T variant="small" color={colors.ink2}>
+              পরপর দুবার ঠিক হলে তালিকা থেকে সরে যাবে।
+            </T>
+            {weak.slice(0, 3).map((w) => (
+              <View key={w.id} style={styles.weakRow}>
+                <View style={styles.dot} />
+                <View style={{ flex: 1, gap: 1 }}>
+                  <T variant="bodyMedium" numberOfLines={2}>
+                    {w.q}
+                  </T>
+                  <T variant="small" color={colors.ink2}>
+                    {w.sub}
+                  </T>
+                </View>
+              </View>
+            ))}
+            <Button label="আবার দেখো" variant="outline" small onPress={() => router.push('/test/review')} />
+          </View>
+        </>
+      ) : null}
+
       <SectionTitle title="আমার বই" right="সব বই" onRight={() => router.navigate('/books')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.shelf} contentContainerStyle={styles.shelfIn}>
         {subjects.map((s) => {
@@ -136,6 +173,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   now: { backgroundColor: colors.mint, borderRadius: radius.lg, padding: 18, gap: 14 },
+  weak: { borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.lg, padding: 16, gap: 10 },
+  weakRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.amber, marginTop: 9, marginHorizontal: 2 },
   shelf: { marginHorizontal: -space.page },
   shelfIn: { paddingHorizontal: space.page, gap: space.md },
   book: { width: 118, gap: space.sm },

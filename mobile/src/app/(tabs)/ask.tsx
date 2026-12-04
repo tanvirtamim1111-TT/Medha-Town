@@ -21,6 +21,7 @@ import { getSubject, qasForLevel, type QA } from '@/content';
 import { useAds } from '@/lib/ads';
 import { bnDigits } from '@/lib/bn';
 import { adsAllowed, bookLevel } from '@/lib/classes';
+import { TEACHERS } from '@/lib/prefs';
 import { FREE_DAILY_QUESTIONS } from '@/lib/quota';
 import { bestMatch } from '@/lib/search';
 import { useApp, useProfile } from '@/lib/store';
@@ -38,7 +39,8 @@ let nextId = 1;
 
 export default function Ask() {
   const profile = useProfile();
-  const { remaining, premium, spendQuestion, refund, draft, setDraft } = useApp();
+  const { remaining, premium, spendQuestion, refund, draft, setDraft, prefs } = useApp();
+  const teacher = TEACHERS[prefs.teacher];
   const { showRewarded } = useAds();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -92,7 +94,13 @@ export default function Ask() {
       const typingId = nextId++;
       push({ id: typingId, kind: 'typing' });
       try {
-        const reply = await askTutor({ question, classId: profile.classId });
+        const reply = await askTutor({
+          question,
+          classId: profile.classId,
+          teacher: prefs.teacher,
+          speed: prefs.speed,
+          terms: prefs.terms,
+        });
         replace(typingId, { id: typingId, kind: 'tutor', text: reply.text });
       } catch {
         refund();
@@ -101,7 +109,7 @@ export default function Ask() {
         setBusy(false);
       }
     },
-    [premium, profile.classId, push, refund, remaining, replace, showAds, showRewarded, spendQuestion],
+    [premium, prefs, profile.classId, push, refund, remaining, replace, showAds, showRewarded, spendQuestion],
   );
 
   const submit = useCallback(async () => {
@@ -146,10 +154,10 @@ export default function Ask() {
       <KeyboardAvoidingView behavior="padding" style={styles.flex}>
         <View style={styles.frame}>
           <View style={styles.header}>
-            <SirBadge size={40} />
+            <SirBadge size={40} letter={teacher.initial} />
             <View style={{ flex: 1 }}>
               <T variant="h3" style={{ fontSize: 19 }}>
-                মেধা স্যার
+                {teacher.name}
               </T>
               <T variant="small" color={colors.ink2}>
                 আজ {bnDigits(remaining)}টি প্রশ্ন বাকি
@@ -185,7 +193,7 @@ export default function Ask() {
                     <Pill key={s} label={s} onPress={() => setInput(s)} />
                   ))}
                   <T variant="caption" color={colors.ink2} style={{ marginTop: 2 }}>
-                    মেধা স্যার AI শিক্ষক, উত্তরে ভুল থাকতে পারে।
+                    {teacher.name} AI শিক্ষক, উত্তরে ভুল থাকতে পারে।
                   </T>
                 </>
               ) : null}
@@ -231,7 +239,12 @@ export default function Ask() {
                       </View>
                       <Pill tone="mint" icon="book" label={m.where} onPress={() => router.push(`/chapter/${m.qa.chapterId}`)} />
                       {!m.escalated ? (
-                        <Pill label="বুঝিনি, স্যারকে জিজ্ঞেস করি" icon="bulb" disabled={busy} onPress={() => escalate(m)} />
+                        <Pill
+                          label={`বুঝিনি, ${teacher.short}কে জিজ্ঞেস করি`}
+                          icon="bulb"
+                          disabled={busy}
+                          onPress={() => escalate(m)}
+                        />
                       ) : null}
                     </View>
                   );

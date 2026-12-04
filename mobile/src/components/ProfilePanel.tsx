@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { bnDigits } from '@/lib/bn';
 import { CLASS_LABELS, GROUP_LABELS, hasTutor } from '@/lib/classes';
+import { TEACHERS } from '@/lib/prefs';
 import { FREE_DAILY_QUESTIONS, PREMIUM_DAILY_QUESTIONS } from '@/lib/quota';
 import { useApp, useProfile } from '@/lib/store';
 import { colors, space } from '@/theme';
@@ -15,7 +16,7 @@ import { T } from './Text';
 /** প্রোফাইল: শিক্ষার্থী আর শিশু (অভিভাবকের পাতা) দুই অংশেই একই */
 export function ProfilePanel() {
   const profile = useProfile();
-  const { premium, remaining, resetAll } = useApp();
+  const { premium, remaining, resetAll, prefs } = useApp();
   const [confirming, setConfirming] = useState(false);
   const tutor = hasTutor(profile.classId);
   const daily = premium ? PREMIUM_DAILY_QUESTIONS : FREE_DAILY_QUESTIONS;
@@ -35,7 +36,7 @@ export function ProfilePanel() {
           <Pressable
             accessibilityRole="link"
             hitSlop={8}
-            onPress={() => router.push({ pathname: '/signup', params: { edit: '1' } })}>
+            onPress={() => router.push({ pathname: '/start/student', params: { edit: '1' } })}>
             <T variant="label" color={colors.primary} style={{ paddingTop: 2 }}>
               তথ্য বদলাও
             </T>
@@ -50,6 +51,12 @@ export function ProfilePanel() {
           </T>
           <ListRow title="প্ল্যান" value={premium ? 'মেধা প্লাস' : 'ফ্রি'} onPress={premium ? undefined : () => router.push('/plan')} />
           <ListRow title="আজকের প্রশ্ন" value={`${bnDigits(daily)}টির ${bnDigits(remaining)}টি বাকি`} />
+          <ListRow
+            title="শিক্ষক"
+            value={TEACHERS[prefs.teacher].name}
+            onPress={() => router.push({ pathname: '/start/teacher', params: { edit: '1' } })}
+          />
+          <ListRow title="অভিভাবকের পাতা" onPress={() => router.push('/parent')} last />
         </>
       ) : null}
 

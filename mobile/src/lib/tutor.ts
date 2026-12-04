@@ -1,4 +1,5 @@
 import type { ClassId } from './classes';
+import type { Speed, TeacherId, Terms } from './prefs';
 
 // AI শিক্ষক "মেধা স্যার"।
 // ধাপ ৪-এ এখানে Supabase-এর সার্ভার-কোড ডাকা হবে, সেটা Claude Haiku-কে প্রশ্ন পাঠাবে।
@@ -7,6 +8,10 @@ import type { ClassId } from './classes';
 export type TutorRequest = {
   question: string;
   classId: ClassId;
+  teacher?: TeacherId;
+  speed?: Speed;
+  /** পরিভাষার পাশে ইংরেজি দেবে কি না */
+  terms?: Terms;
 };
 
 export type TutorReply = {
