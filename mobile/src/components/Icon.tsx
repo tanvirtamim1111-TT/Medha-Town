@@ -54,6 +54,18 @@ const ICONS = {
       <Path d="M8 11V8a4 4 0 0 1 8 0v3" />
     </>
   ),
+  speaker: (
+    <>
+      <Path d="M4 9v6h4l5 4V5L8 9z" />
+      <Path d="M16.5 9a4 4 0 0 1 0 6" />
+    </>
+  ),
+  sound: (
+    <>
+      <Path d="M4 9v6h4l5 4V5L8 9z" />
+      <Path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11" />
+    </>
+  ),
   info: (
     <>
       <Circle cx="12" cy="12" r="9" />

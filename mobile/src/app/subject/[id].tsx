@@ -18,7 +18,7 @@ export default function SubjectScreen() {
   if (!profile) return <Redirect href="/welcome" />;
   const subject = getSubject(String(id));
   if (!subject) return <Redirect href="/" />;
-  if (subject.kidCards) return <Redirect href={`/kids/${subject.id}`} />;
+  if (subject.kidCards) return <Redirect href="/kids" />;
 
   const chapters = chaptersFor(subject.id, bookLevel(profile.classId));
   const opened = chapters.filter((c) => seen.includes(c.id)).length;

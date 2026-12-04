@@ -13,6 +13,9 @@ export const SAMPLE_CONTENT: ContentBundle = {
     { id: '5-math-s1', subjectId: 'math', level: '5', no: 1, title: 'ভগ্নাংশ', sample: true },
     { id: '5-math-s2', subjectId: 'math', level: '5', no: 2, title: 'গ.সা.গু ও ল.সা.গু', sample: true },
     { id: '3-math-s1', subjectId: 'math', level: '3', no: 1, title: 'গুণ', sample: true },
+    { id: '1-math-s1', subjectId: 'math', level: '1', no: 1, title: 'যোগ', sample: true },
+    { id: '2-math-s1', subjectId: 'math', level: '2', no: 1, title: 'বিয়োগ', sample: true },
+    { id: '4-math-s1', subjectId: 'math', level: '4', no: 1, title: 'ভাগ', sample: true },
   ],
   qas: [
     {
@@ -99,6 +102,51 @@ export const SAMPLE_CONTENT: ContentBundle = {
       id: '3-math-s1-2', chapterId: '3-math-s1', no: 2, kind: 'exercise', verified: false, sample: true,
       q: 'একটি খাতার দাম 12 টাকা। 5টি খাতার দাম কত?',
       a: '1টি খাতার দাম 12 টাকা\n5টি খাতার দাম = 12 × 5 = 60 টাকা\n\nউত্তর: 60 টাকা',
+    },
+    {
+      id: '1-math-s1-1', chapterId: '1-math-s1', no: 1, kind: 'exercise', verified: false, sample: true,
+      q: '3 + 2 = কত?',
+      a: '3 + 2 = 5\n\nউত্তর: 5',
+    },
+    {
+      id: '1-math-s1-2', chapterId: '1-math-s1', no: 2, kind: 'exercise', verified: false, sample: true,
+      q: 'রানার কাছে 4টি আম আছে। মা আরও 3টি আম দিলেন। এখন রানার কাছে কয়টি আম?',
+      a: '4 + 3 = 7\n\nউত্তর: 7টি আম',
+    },
+    {
+      id: '1-math-s1-3', chapterId: '1-math-s1', no: 3, kind: 'exercise', verified: false, sample: true,
+      q: '5 + 4 = কত?',
+      a: '5 + 4 = 9\n\nউত্তর: 9',
+    },
+    {
+      id: '2-math-s1-1', chapterId: '2-math-s1', no: 1, kind: 'exercise', verified: false, sample: true,
+      q: '15 − 7 = কত?',
+      a: '15 − 7 = 8\n\nউত্তর: 8',
+    },
+    {
+      id: '2-math-s1-2', chapterId: '2-math-s1', no: 2, kind: 'exercise', verified: false, sample: true,
+      q: 'একটি গাছে 20টি পাখি ছিল। 8টি পাখি উড়ে গেল। এখন গাছে কয়টি পাখি আছে?',
+      a: '20 − 8 = 12\n\nউত্তর: 12টি পাখি',
+    },
+    {
+      id: '2-math-s1-3', chapterId: '2-math-s1', no: 3, kind: 'exercise', verified: false, sample: true,
+      q: '45 থেকে 23 বিয়োগ করো।',
+      a: '45 − 23 = 22\n\nউত্তর: 22',
+    },
+    {
+      id: '4-math-s1-1', chapterId: '4-math-s1', no: 1, kind: 'exercise', verified: false, sample: true,
+      q: '84 ÷ 4 = কত?',
+      a: '84 ÷ 4 = 21\n\nউত্তর: 21',
+    },
+    {
+      id: '4-math-s1-2', chapterId: '4-math-s1', no: 2, kind: 'exercise', verified: false, sample: true,
+      q: '96টি কলম 8 জন শিক্ষার্থীর মধ্যে সমান ভাগে দিলে প্রত্যেকে কয়টি কলম পাবে?',
+      a: '96 ÷ 8 = 12\n\nউত্তর: প্রত্যেকে 12টি কলম পাবে।',
+    },
+    {
+      id: '4-math-s1-3', chapterId: '4-math-s1', no: 3, kind: 'exercise', verified: false, sample: true,
+      q: '125 কে 5 দিয়ে ভাগ করলে ভাগফল কত?',
+      a: '125 ÷ 5 = 25\n\nউত্তর: 25',
     },
   ],
 };

@@ -64,10 +64,6 @@ export function decksFor(subjectId: string): KidDeck[] {
   return KID_DECKS.filter((d) => d.subjectId === subjectId);
 }
 
-export function getDeck(id: string): KidDeck | undefined {
-  return KID_DECKS.find((d) => d.id === id);
-}
-
 export function hasRealContent(): boolean {
   return IMPORTED.chapters.length > 0;
 }

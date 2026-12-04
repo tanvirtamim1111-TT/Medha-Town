@@ -30,6 +30,8 @@ type Saved = {
   tests: TestRecord[];
   /** দিনে কত মিনিট অ্যাপ খোলা ছিল */
   usage: Record<string, number>;
+  /** ছোটদের অংশ: কোন বিষয়ের কত নম্বর কার্ডে আছে */
+  kidPos: Record<string, number>;
 };
 
 const STORAGE_KEY = 'medha-town/v1';
@@ -43,6 +45,7 @@ const EMPTY: Saved = {
   review: [],
   tests: [],
   usage: {},
+  kidPos: {},
 };
 
 type AppState = Saved & {
@@ -62,6 +65,7 @@ type AppState = Saved & {
   /** পড়া ধরার একটা উত্তর: ভুল হলে "আবার দেখা দরকার" তালিকায় ওঠে */
   recordAnswer: (qaId: string, right: boolean) => void;
   recordTest: (record: Omit<TestRecord, 'day'>) => void;
+  setKidPos: (subjectId: string, index: number) => void;
   resetAll: () => Promise<void>;
   /** অন্য পাতা থেকে প্রশ্ন পাঠানোর জন্য (যেমন "বুঝিনি" বোতাম) */
   draft: string | null;
@@ -89,6 +93,10 @@ function parseSaved(raw: string | null): Saved {
     if (data.usage && typeof data.usage === 'object') {
       for (const [k, v] of Object.entries(data.usage)) if (typeof v === 'number') usage[k] = v;
     }
+    const kidPos: Record<string, number> = {};
+    if (data.kidPos && typeof data.kidPos === 'object') {
+      for (const [k, v] of Object.entries(data.kidPos)) if (typeof v === 'number' && v >= 0) kidPos[k] = Math.floor(v);
+    }
     return {
       profile,
       prefs: parsePrefs(data.prefs),
@@ -101,6 +109,7 @@ function parseSaved(raw: string | null): Saved {
         ? data.tests.filter((t): t is TestRecord => !!t && typeof t.chapterId === 'string' && typeof t.day === 'string')
         : [],
       usage,
+      kidPos,
     };
   } catch {
     return EMPTY;
@@ -191,6 +200,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [commit],
   );
 
+  const setKidPos = useCallback(
+    (subjectId: string, index: number) => {
+      const cur = savedRef.current;
+      if (cur.kidPos[subjectId] === index) return;
+      commit({ ...cur, kidPos: { ...cur.kidPos, [subjectId]: index } });
+    },
+    [commit],
+  );
+
   const resetAll = useCallback(async () => {
     savedRef.current = EMPTY;
     setSaved(EMPTY);
@@ -212,11 +230,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setLastChapter,
       recordAnswer,
       recordTest,
+      setKidPos,
       resetAll,
       draft,
       setDraft,
     }),
-    [saved, now, ready, saveProfile, savePrefs, spendQuestion, refund, setLastChapter, recordAnswer, recordTest, resetAll, draft],
+    [saved, now, ready, saveProfile, savePrefs, spendQuestion, refund, setLastChapter, recordAnswer, recordTest, setKidPos, resetAll, draft],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
