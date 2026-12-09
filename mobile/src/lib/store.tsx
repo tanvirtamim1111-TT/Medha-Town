@@ -2,6 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState as RNAppState } from 'react-native';
 
+import { applyServerBundle } from '@/content';
+import { loadCachedContent, refreshContent } from '@/content/server';
+
 import { isClassId, type ClassId, type GroupId } from './classes';
 import { isLang, STRINGS, type Lang, type Strings } from './i18n';
 import { DEFAULT_PREFS, parsePrefs, type Prefs } from './prefs';
@@ -98,9 +101,7 @@ function parseSaved(raw: string | null): Saved {
     const data = JSON.parse(raw) as Partial<Saved> & { seen?: unknown };
     const p = data.profile;
     const profile =
-      p && typeof p.name === 'string' && isClassId(p.classId)
-        ? { name: p.name, classId: p.classId, group: p.group ?? null }
-        : null;
+      p && typeof p.name === 'string' && isClassId(p.classId) ? { name: p.name, classId: p.classId, group: p.group ?? null } : null;
     const seenOn: Record<string, string> = {};
     if (data.seenOn && typeof data.seenOn === 'object') {
       for (const [k, v] of Object.entries(data.seenOn)) if (typeof v === 'string') seenOn[k] = v;
@@ -164,14 +165,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((raw) => {
+    // নিজের তথ্য আর প্যানেলের কন্টেন্টের শেষ কপি, দুটোই পাতা আঁকার আগে
+    Promise.all([AsyncStorage.getItem(STORAGE_KEY), loadCachedContent()])
+      .then(([raw, bundle]) => {
+        if (bundle) applyServerBundle(bundle);
         const data = parseSaved(raw);
         savedRef.current = data;
         setSaved(data);
       })
       .catch(() => undefined)
-      .finally(() => setReady(true));
+      .finally(() => {
+        setReady(true);
+        // নতুন কপি পেছনে নামে, দেখায় পরের বার খুললে
+        void refreshContent();
+      });
+    const appState = RNAppState.addEventListener('change', (state) => {
+      if (state === 'active') void refreshContent();
+    });
     const timer = setInterval(() => {
       const t = new Date();
       setNow(t);
@@ -182,7 +192,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         commit({ ...cur, usage: pruneUsage({ ...cur.usage, [day]: (cur.usage[day] ?? 0) + 1 }, t) });
       }
     }, 60_000);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      appState.remove();
+    };
   }, [commit]);
 
   const setLang = useCallback((lang: Lang) => commit({ ...savedRef.current, lang }), [commit]);
@@ -281,7 +294,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
       draft,
       setDraft,
     }),
-    [saved, now, ready, setLang, saveProfile, savePrefs, spendQuestion, refund, setLastChapter, recordAnswer, recordTest, setKidPos, addStars, setPin, resetAll, draft],
+    [
+      saved,
+      now,
+      ready,
+      setLang,
+      saveProfile,
+      savePrefs,
+      spendQuestion,
+      refund,
+      setLastChapter,
+      recordAnswer,
+      recordTest,
+      setKidPos,
+      addStars,
+      setPin,
+      resetAll,
+      draft,
+    ],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

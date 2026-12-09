@@ -9,21 +9,38 @@ export type { Chapter, KidCard, KidDeck, QA, Subject, Tone } from './types';
 
 const IMPORTED = imported as ContentBundle;
 
-// যে বিষয়-স্তরের আসল উত্তর এসেছে, সেখানে নমুনা আর দেখানো হয় না।
-const realKeys = new Set(IMPORTED.chapters.map((c) => `${c.level}|${c.subjectId}`));
-const sampleChapters = SAMPLE_CONTENT.chapters.filter((c) => !realKeys.has(`${c.level}|${c.subjectId}`));
-const sampleChapterIds = new Set(sampleChapters.map((c) => c.id));
+// "আসল" কন্টেন্ট: প্যানেল থেকে আসা ফোনে রাখা কপি, না থাকলে অ্যাপের ভেতরে আনা imported.json।
+// যে বিষয়-স্তরের আসল কন্টেন্ট আছে, সেখানে নমুনা আর দেখানো হয় না; বাকি জায়গায় নমুনা থাকে।
+let REAL: ContentBundle = IMPORTED;
+let CHAPTERS: Chapter[] = [];
+let QAS: QA[] = [];
+let DECKS: KidDeck[] = [];
+let chapterById = new Map<string, Chapter>();
+let qaById = new Map<string, QA>();
 
-const CHAPTERS: Chapter[] = [...IMPORTED.chapters, ...sampleChapters];
-const QAS: QA[] = [...IMPORTED.qas, ...SAMPLE_CONTENT.qas.filter((q) => sampleChapterIds.has(q.chapterId))];
+function build(real: ContentBundle) {
+  REAL = real;
+  const realKeys = new Set(real.chapters.map((c) => `${c.level}|${c.subjectId}`));
+  const sampleChapters = SAMPLE_CONTENT.chapters.filter((c) => !realKeys.has(`${c.level}|${c.subjectId}`));
+  const sampleChapterIds = new Set(sampleChapters.map((c) => c.id));
+  CHAPTERS = [...real.chapters, ...sampleChapters];
+  QAS = [...real.qas, ...SAMPLE_CONTENT.qas.filter((q) => sampleChapterIds.has(q.chapterId))];
 
-// শিশুদের পাঠেও একই নিয়ম: যে বই-স্তরের আসল কার্ড এসেছে, সেখানে নমুনা কার্ড আর না।
-const importedDecks = IMPORTED.decks ?? [];
-const realDeckKeys = new Set(importedDecks.map((d) => `${d.level}|${d.subjectId}`));
-const DECKS: KidDeck[] = [...importedDecks, ...KID_DECKS.filter((d) => !realDeckKeys.has(`${d.level}|${d.subjectId}`))];
+  const realDecks = real.decks ?? [];
+  const realDeckKeys = new Set(realDecks.map((d) => `${d.level}|${d.subjectId}`));
+  DECKS = [...realDecks, ...KID_DECKS.filter((d) => !realDeckKeys.has(`${d.level}|${d.subjectId}`))];
 
-const chapterById = new Map(CHAPTERS.map((c) => [c.id, c]));
-const qaById = new Map(QAS.map((q) => [q.id, q]));
+  chapterById = new Map(CHAPTERS.map((c) => [c.id, c]));
+  qaById = new Map(QAS.map((q) => [q.id, q]));
+}
+
+build(IMPORTED);
+
+/** প্যানেল থেকে আসা কন্টেন্ট বসায়। অ্যাপ খোলার সময়, পাতা আঁকার আগে একবার ডাকা হয়। */
+export function applyServerBundle(bundle: ContentBundle) {
+  build(bundle);
+}
+
 const subjectById = new Map(SUBJECTS.map((s) => [s.id, s]));
 
 export function subjectsFor(classId: ClassId, group: GroupId | null): Subject[] {
@@ -81,5 +98,5 @@ export function getDeck(id: string): KidDeck | undefined {
 }
 
 export function hasRealContent(): boolean {
-  return IMPORTED.chapters.length > 0;
+  return REAL.chapters.length > 0;
 }
