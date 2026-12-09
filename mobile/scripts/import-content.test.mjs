@@ -35,3 +35,22 @@ test('rejects unknown subjects, doubtful answers and duplicates', () => {
   assert.equal(bundle.qas.length, 1);
   assert.equal(problems.length, 3);
 });
+
+test('imports nursery cards and repeats one picture for numbers', () => {
+  const text = readFileSync(new URL('../content-kit/template-kids.csv', import.meta.url), 'utf8');
+  const { bundle, problems, skippedUnverified } = importRows([{ name: 'template-kids.csv', text }]);
+  assert.deepEqual(problems, []);
+  assert.equal(skippedUnverified, 1);
+  assert.equal(bundle.decks.length, 2);
+  const vowels = bundle.decks.find((d) => d.id === 'nursery-bn-letters-1');
+  assert.equal(vowels.titleEn, 'Vowels');
+  assert.deepEqual(vowels.cards.map((c) => c.big), ['অ', 'আ']);
+  const numbers = bundle.decks.find((d) => d.id === 'nursery-numbers-1');
+  assert.equal(numbers.cards[0].picture, '🍎🍎🍎');
+});
+
+test('keeps line breaks inside questions', () => {
+  const text = [HEAD, 'পঞ্চম,গণিত,১,গুণ,১,বহুনির্বাচনি,২ × ৩ = কত?<br>ক) ৫<br>খ) ৬,খ) ৬,হ্যাঁ'].join('\n');
+  const { bundle } = importRows([{ name: 'm.csv', text }]);
+  assert.equal(bundle.qas[0].q, '২ × ৩ = কত?\nক) ৫\nখ) ৬');
+});

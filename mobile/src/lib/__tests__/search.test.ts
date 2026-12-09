@@ -1,9 +1,11 @@
-import { qasForLevel } from '@/content';
+import { SAMPLE_CONTENT } from '@/content/sample';
 
 import { bestMatch, normalizeText, similarity } from '../search';
 
 describe('ready-answer search', () => {
-  const nineTen = qasForLevel('9-10');
+  // নমুনা প্রশ্নের ওপর চলে, যাতে আসল পড়া তোলার পরেও টেস্ট না বদলায়
+  const chapterLevel = new Map(SAMPLE_CONTENT.chapters.map((c) => [c.id, c.level]));
+  const nineTen = SAMPLE_CONTENT.qas.filter((q) => chapterLevel.get(q.chapterId) === '9-10');
 
   it('normalises Bengali digits and punctuation', () => {
     expect(normalizeText('২ kg ভর।  কত?')).toBe('2kg ভর কত');

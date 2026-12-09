@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// শিক্ষকের যাচাই করা উত্তরের টেবিল (CSV) থেকে অ্যাপের উত্তর বানায়।
+// শিক্ষকের যাচাই করা টেবিল (CSV) থেকে অ্যাপের পড়া বানায়। দুই রকম টেবিল চেনে:
+//   প্রশ্ন-উত্তর (প্রথম থেকে দশম)      "প্রশ্ন নং" কলাম থাকে
+//   শিশুদের কার্ড (নার্সারি-কেজি)      "কার্ড নং" কলাম থাকে
 //
 // ব্যবহার:
 //   npm run import-content                 content-kit/csv/ ফোল্ডারের সব .csv পড়ে
@@ -7,6 +9,7 @@
 //   --check                                শুধু যাচাই করে, কিছু লেখে না
 //
 // শুধু যেসব সারির "যাচাই" কলামে "হ্যাঁ" লেখা, সেগুলোই অ্যাপে যায়।
+// কমান্ডটা শুধু মোট সংখ্যা আর সমস্যার তালিকা দেখায়, পুরো লেখা না।
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -26,6 +29,20 @@ const COLUMNS = {
   kind: 'প্রশ্নের ধরন',
   q: 'প্রশ্ন',
   a: 'উত্তর',
+  verified: 'যাচাই',
+};
+
+const KID_COLUMNS = {
+  level: 'শ্রেণি',
+  subject: 'বই',
+  lessonNo: 'পাঠ নং',
+  lessonTitle: 'পাঠের নাম',
+  lessonTitleEn: 'পাঠের নাম ইংরেজিতে',
+  cardNo: 'কার্ড নং',
+  big: 'অক্ষর',
+  word: 'শব্দ',
+  en: 'ইংরেজি মানে',
+  picture: 'ছবি',
   verified: 'যাচাই',
 };
 
@@ -89,8 +106,21 @@ export function parseCsv(text) {
 
 function findSubject(raw) {
   const v = clean(raw);
-  return SUBJECTS.find((s) => s.name === v || s.id === v.toLowerCase()) ?? null;
+  const low = v.toLowerCase();
+  return SUBJECTS.find((s) => s.name === v || s.id === low || s.nameEn.toLowerCase() === low) ?? null;
 }
+
+/** প্রশ্নে `<br>` দিয়ে লাইন ভাঙা চলে (বহুনির্বাচনির অপশন, সৃজনশীলের অংশ) */
+function toQuestion(raw) {
+  return raw
+    .replace(/<br\s*\/?>/gi, '\n')
+    .split('\n')
+    .map(clean)
+    .filter(Boolean)
+    .join('\n');
+}
+
+const graphemes = (s) => [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(s)].length;
 
 function toAnswer(raw) {
   return raw
@@ -105,6 +135,7 @@ function toAnswer(raw) {
 export function importRows(files) {
   const chapters = new Map();
   const qas = new Map();
+  const decks = new Map();
   const problems = [];
   let skippedUnverified = 0;
 
@@ -112,6 +143,10 @@ export function importRows(files) {
     const rows = parseCsv(text);
     if (rows.length === 0) { problems.push(`${name}: ফাইল খালি`); continue; }
     const header = rows[0].map(clean);
+    if (header.includes(KID_COLUMNS.cardNo)) {
+      skippedUnverified += importKidRows(name, header, rows, decks, problems);
+      continue;
+    }
     const idx = {};
     for (const [key, col] of Object.entries(COLUMNS)) {
       idx[key] = header.indexOf(col);
@@ -129,7 +164,7 @@ export function importRows(files) {
       const chapterNo = Number(ascii(clean(get('chapterNo'))));
       const qNo = Number(ascii(clean(get('qNo'))));
       const kind = KINDS[clean(get('kind'))] ?? 'exercise';
-      const q = clean(get('q'));
+      const q = toQuestion(get('q'));
       const a = toAnswer(get('a'));
 
       if (!level) return problems.push(`${at}: শ্রেণি "${get('level')}" চেনা যায়নি`);
@@ -152,7 +187,63 @@ export function importRows(files) {
     });
   }
 
-  return { bundle: { chapters: [...chapters.values()], qas: [...qas.values()] }, problems, skippedUnverified };
+  const deckList = [...decks.values()]
+    .sort((a, b) => (a.subjectId + a.level).localeCompare(b.subjectId + b.level) || a.no - b.no)
+    .map(({ no, ...d }) => ({ ...d, cards: [...d.cards.values()].sort((x, y) => x.no - y.no).map(({ no: _n, ...c }) => c) }));
+  return { bundle: { chapters: [...chapters.values()], qas: [...qas.values()], decks: deckList }, problems, skippedUnverified };
+}
+
+/** নার্সারি-কেজির কার্ড: প্রতিটা সারি একটা বর্ণ বা সংখ্যা। ফেরত দেয় যাচাই বাকি কয়টা সারি। */
+function importKidRows(name, header, rows, decks, problems) {
+  let skipped = 0;
+  const idx = {};
+  for (const [key, col] of Object.entries(KID_COLUMNS)) {
+    idx[key] = header.indexOf(col);
+    if (idx[key] === -1 && key !== 'en' && key !== 'lessonTitleEn') problems.push(`${name}: "${col}" কলাম পাওয়া যায়নি`);
+  }
+  if (Object.entries(idx).some(([k, i]) => i === -1 && k !== 'en' && k !== 'lessonTitleEn')) return 0;
+
+  rows.slice(1).forEach((r, n) => {
+    const at = `${name}, সারি ${n + 2}`;
+    const get = (k) => (idx[k] === -1 ? '' : (r[idx[k]] ?? '').trim());
+    if (clean(get('verified')) !== 'হ্যাঁ') { skipped++; return; }
+
+    const level = parseLevel(get('level'));
+    const subject = findSubject(get('subject'));
+    const lessonNo = Number(ascii(clean(get('lessonNo'))));
+    const cardNo = Number(ascii(clean(get('cardNo'))));
+    const big = clean(get('big'));
+    const word = clean(get('word'));
+    const en = clean(get('en'));
+    let picture = clean(get('picture')).replace(/\s/g, '');
+
+    if (!level) return problems.push(`${at}: শ্রেণি "${get('level')}" চেনা যায়নি`);
+    if (!subject || !subject.kidCards) return problems.push(`${at}: বই "${get('subject')}" শিশুদের বইয়ের তালিকায় নেই`);
+    if (!subject.levels.includes(level)) return problems.push(`${at}: ${subject.name} এই শ্রেণিতে নেই`);
+    if (!Number.isInteger(lessonNo) || lessonNo < 1) return problems.push(`${at}: পাঠ নং ঠিক নেই`);
+    if (!Number.isInteger(cardNo) || cardNo < 1) return problems.push(`${at}: কার্ড নং ঠিক নেই`);
+    if (!big || !word || !picture) return problems.push(`${at}: অক্ষর, শব্দ বা ছবি খালি`);
+    if (r.some((f) => /\[সন্দেহ\]/.test(f))) return problems.push(`${at}: [সন্দেহ] লেখা আছে, শিক্ষককে আবার দেখতে বলুন`);
+
+    // সংখ্যার কার্ডে একটা ছবি দিলে সংখ্যা অনুযায়ী (১০ পর্যন্ত) বারবার দেখানো হয়
+    const value = Number(ascii(big));
+    if (subject.id === 'numbers' && graphemes(picture) === 1 && Number.isInteger(value) && value >= 2 && value <= 10) {
+      picture = picture.repeat(value);
+    }
+
+    const deckId = `${level}-${subject.id}-${lessonNo}`;
+    const title = clean(get('lessonTitle')) || `পাঠ ${lessonNo}`;
+    const titleEn = clean(get('lessonTitleEn')) || title;
+    let deck = decks.get(deckId);
+    if (deck && deck.title !== title) return problems.push(`${at}: একই পাঠের দুই রকম নাম ("${deck.title}" আর "${title}")`);
+    if (!deck) {
+      deck = { id: deckId, subjectId: subject.id, level, no: lessonNo, title, titleEn, cards: new Map() };
+      decks.set(deckId, deck);
+    }
+    if (deck.cards.has(cardNo)) return problems.push(`${at}: কার্ড নং ${cardNo} একই পাঠে দুইবার`);
+    deck.cards.set(cardNo, { no: cardNo, big, word, ...(en ? { en } : {}), picture });
+  });
+  return skipped;
 }
 
 function main() {
@@ -174,7 +265,10 @@ function main() {
   const files = paths.map((p) => ({ name: p.split(/[\\/]/).pop(), text: readFileSync(p, 'utf8') }));
   const { bundle, problems, skippedUnverified } = importRows(files);
 
-  console.log(`অধ্যায়: ${bundle.chapters.length}, যাচাই করা উত্তর: ${bundle.qas.length}, যাচাই বাকি তাই বাদ: ${skippedUnverified}`);
+  const cards = bundle.decks.reduce((n, d) => n + d.cards.length, 0);
+  console.log(`অধ্যায়: ${bundle.chapters.length}, যাচাই করা উত্তর: ${bundle.qas.length}`);
+  console.log(`শিশুদের পাঠ: ${bundle.decks.length}, কার্ড: ${cards}`);
+  console.log(`যাচাই বাকি তাই বাদ: ${skippedUnverified}`);
   if (problems.length) {
     console.log(`\nসমস্যা (${problems.length}টা), এই সারিগুলো বাদ গেছে:`);
     for (const p of problems) console.log(`  - ${p}`);

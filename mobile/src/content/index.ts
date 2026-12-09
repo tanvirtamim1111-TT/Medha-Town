@@ -17,6 +17,11 @@ const sampleChapterIds = new Set(sampleChapters.map((c) => c.id));
 const CHAPTERS: Chapter[] = [...IMPORTED.chapters, ...sampleChapters];
 const QAS: QA[] = [...IMPORTED.qas, ...SAMPLE_CONTENT.qas.filter((q) => sampleChapterIds.has(q.chapterId))];
 
+// শিশুদের পাঠেও একই নিয়ম: যে বই-স্তরের আসল কার্ড এসেছে, সেখানে নমুনা কার্ড আর না।
+const importedDecks = IMPORTED.decks ?? [];
+const realDeckKeys = new Set(importedDecks.map((d) => `${d.level}|${d.subjectId}`));
+const DECKS: KidDeck[] = [...importedDecks, ...KID_DECKS.filter((d) => !realDeckKeys.has(`${d.level}|${d.subjectId}`))];
+
 const chapterById = new Map(CHAPTERS.map((c) => [c.id, c]));
 const qaById = new Map(QAS.map((q) => [q.id, q]));
 const subjectById = new Map(SUBJECTS.map((s) => [s.id, s]));
@@ -61,7 +66,7 @@ export function qasForLevel(level: BookLevel): (QA & { chapter: Chapter })[] {
 }
 
 export function decksFor(subjectId: string): KidDeck[] {
-  return KID_DECKS.filter((d) => d.subjectId === subjectId);
+  return DECKS.filter((d) => d.subjectId === subjectId);
 }
 
 /** এই স্তরের পাঠ; না থাকলে বিষয়ের সব পাঠ */
@@ -72,7 +77,7 @@ export function decksForLevel(subjectId: string, level: BookLevel): KidDeck[] {
 }
 
 export function getDeck(id: string): KidDeck | undefined {
-  return KID_DECKS.find((d) => d.id === id);
+  return DECKS.find((d) => d.id === id);
 }
 
 export function hasRealContent(): boolean {

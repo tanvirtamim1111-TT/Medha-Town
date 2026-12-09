@@ -62,4 +62,6 @@ export type KidDeck = {
 export type ContentBundle = {
   chapters: Chapter[];
   qas: QA[];
+  /** নার্সারি-কেজির পাঠ */
+  decks?: KidDeck[];
 };
