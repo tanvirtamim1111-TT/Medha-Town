@@ -264,7 +264,6 @@ const en = {
     next: 'Next',
     again: 'Start again',
     lesson: 'In this lesson',
-    read: (first: string) => `What will you read today, ${first}?`,
     /** পাঠে কয়টা কার্ড: সংখ্যার বইয়ে সংখ্যা, বাকিগুলোতে বর্ণ */
     cards: (n: number, numbers: boolean) => (numbers ? plural(n, 'number', 'numbers') : plural(n, 'letter', 'letters')),
     progress: (n: number, total: number) => `${n} of ${total}`,
@@ -522,7 +521,6 @@ const bn: Strings = {
     next: 'পরেরটা',
     again: 'আবার শুরু',
     lesson: 'এই পাঠে আছে',
-    read: (first) => `আজ কী পড়বে, ${first}?`,
     cards: (n, numbers) => `${d(n)}টি ${numbers ? 'সংখ্যা' : 'বর্ণ'}`,
     progress: (n, total) => `${d(total)}টির মধ্যে ${d(n)}`,
   },
@@ -550,6 +548,12 @@ export function subjectName(subject: Subject, lang: Lang): string {
 
 export function subjectCover(subject: Subject, lang: Lang): string {
   return lang === 'en' ? subject.coverEn : subject.cover;
+}
+
+/** মলাটের কোণের বড় অক্ষর: মলাটের লেখার প্রথম বর্ণ, কার-চিহ্নসহ ("বা", "অ", "M") */
+export function subjectMark(subject: Subject, lang: Lang): string {
+  const cover = subjectCover(subject, lang).trim();
+  return cover.match(/^.[\u0981-\u0983\u09BC\u09BE-\u09CD\u09D7]*/u)?.[0] ?? '';
 }
 
 export function deckTitle(deck: KidDeck, lang: Lang): string {

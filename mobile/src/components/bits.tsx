@@ -383,18 +383,29 @@ export function BookCover({
   tone,
   width,
   height,
+  art,
 }: {
   title: string;
   foot?: string;
   tone: Tone;
   width: number;
   height?: number;
+  /** মলাটের কোণে বড় হালকা অক্ষর, যেমন "অ" বা "M" */
+  art?: string;
 }) {
   const h = height ?? Math.round(width * 1.08);
+  const artSize = Math.round(Math.min(h * 0.78, width * 0.72));
   // সবচেয়ে লম্বা শব্দ ("হিসাববিজ্ঞান") ১৮ পিক্সেলে প্রায় ৯৪ পিক্সেল চওড়া; শব্দ যেন মাঝখানে না ভাঙে
   const f = Math.max(13, Math.min(18, Math.floor(((width - 26) / 94) * 18)));
   return (
     <View style={[styles.cover, { width, height: h, backgroundColor: TONES[tone].bg }]}>
+      {art ? (
+        <T
+          accessible={false}
+          style={[styles.art, { fontSize: artSize, lineHeight: Math.round(artSize * 1.3), right: -artSize * 0.08, bottom: -artSize * 0.36 }]}>
+          {art}
+        </T>
+      ) : null}
       <View style={styles.spine} />
       <T color={colors.white} numberOfLines={3} style={{ fontFamily: fonts.heading, fontSize: f, lineHeight: f * 1.35 }}>
         {title}
@@ -518,4 +529,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   spine: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 6, backgroundColor: 'rgba(0,0,0,0.18)' },
+  art: { position: 'absolute', fontFamily: fonts.headingBold, color: 'rgba(255,255,255,0.14)' },
 });

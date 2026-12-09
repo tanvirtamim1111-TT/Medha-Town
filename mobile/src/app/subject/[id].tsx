@@ -8,7 +8,7 @@ import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { chaptersFor, decksForLevel, getSubject, qasFor } from '@/content';
 import { bookLevel, hasTutor } from '@/lib/classes';
-import { deckTitle, levelName, subjectCover, subjectName } from '@/lib/i18n';
+import { deckTitle, levelName, subjectCover, subjectMark, subjectName } from '@/lib/i18n';
 import { useApp, useStrings } from '@/lib/store';
 import { colors, radius, space } from '@/theme';
 
@@ -46,7 +46,7 @@ export default function SubjectScreen() {
   return (
     <Screen top={<TopBar label={s.myBooks} />}>
       <View style={styles.head}>
-        <BookCover title={subjectCover(subject, lang)} tone={subject.tone} width={80} height={104} />
+        <BookCover title={subjectCover(subject, lang)} tone={subject.tone} width={80} height={104} art={subjectMark(subject, lang)} />
         <View style={{ flex: 1, gap: 4 }}>
           <T variant="h1" style={{ fontSize: 28, lineHeight: 36 }}>
             {subjectName(subject, lang)}

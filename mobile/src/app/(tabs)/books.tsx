@@ -6,7 +6,7 @@ import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { chaptersFor, subjectsFor } from '@/content';
 import { bookLevel } from '@/lib/classes';
-import { levelName, subjectName } from '@/lib/i18n';
+import { levelName, subjectMark, subjectName } from '@/lib/i18n';
 import { useProfile, useStrings } from '@/lib/store';
 import { colors, space } from '@/theme';
 
@@ -35,7 +35,7 @@ export default function Books() {
               accessibilityLabel={name}
               onPress={() => router.push(`/subject/${sub.id}`)}
               style={({ pressed }) => [{ width: cell, gap: space.sm }, pressed ? { opacity: 0.8 } : null]}>
-              <BookCover title={name} foot={levelName(s, profile.classId)} tone={sub.tone} width={cell} height={Math.round(cell * 1.15)} />
+              <BookCover title={name} foot={levelName(s, profile.classId)} tone={sub.tone} width={cell} height={Math.round(cell * 1.15)} art={subjectMark(sub, lang)} />
               <T variant="small" color={colors.ink2}>
                 {count ? s.chapters(count) : s.comingSoon}
               </T>
