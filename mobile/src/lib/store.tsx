@@ -37,6 +37,10 @@ type Saved = {
   kidPos: Record<string, number>;
   /** ছোটদের অংশে শেষ খোলা পাঠ */
   lastDeckId: string | null;
+  /** ছোটদের পাঠে পাওয়া তারা (পাঠ শেষ করলে ১, খেলায় ৩ পর্যন্ত); প্রতিটা পাঠের সেরাটা থাকে */
+  stars: Record<string, number>;
+  /** অভিভাবকের তালার ৪ অঙ্কের পিন; বাচ্চারা যেন ভুলে সব মুছে না ফেলে */
+  pin: string | null;
 };
 
 const STORAGE_KEY = 'medha-town/v1';
@@ -53,6 +57,8 @@ const EMPTY: Saved = {
   usage: {},
   kidPos: {},
   lastDeckId: null,
+  stars: {},
+  pin: null,
 };
 
 type AppState = Saved & {
@@ -75,6 +81,9 @@ type AppState = Saved & {
   recordTest: (record: Omit<TestRecord, 'day'>) => void;
   /** পাঠের কার্ড বদলায়, আর এটাকে শেষ খোলা পাঠ ধরে */
   setKidPos: (deckId: string, index: number) => void;
+  /** পাঠের তারা: আগের চেয়ে বেশি হলে তবেই বদলায় */
+  addStars: (deckId: string, stars: number) => void;
+  setPin: (pin: string | null) => void;
   resetAll: () => Promise<void>;
   /** অন্য পাতা থেকে প্রশ্ন পাঠানোর জন্য (যেমন "বুঝিনি" বোতাম) */
   draft: string | null;
@@ -121,10 +130,20 @@ function parseSaved(raw: string | null): Saved {
       usage,
       kidPos,
       lastDeckId: typeof data.lastDeckId === 'string' ? data.lastDeckId : null,
+      stars: parseStars(data.stars),
+      pin: typeof data.pin === 'string' && /^\d{4}$/.test(data.pin) ? data.pin : null,
     };
   } catch {
     return EMPTY;
   }
+}
+
+function parseStars(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (raw && typeof raw === 'object') {
+    for (const [k, v] of Object.entries(raw)) if (typeof v === 'number' && v > 0) out[k] = Math.min(3, Math.floor(v));
+  }
+  return out;
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -222,6 +241,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [commit],
   );
 
+  const addStars = useCallback(
+    (deckId: string, stars: number) => {
+      const cur = savedRef.current;
+      const n = Math.max(0, Math.min(3, Math.floor(stars)));
+      if ((cur.stars[deckId] ?? 0) >= n) return;
+      commit({ ...cur, stars: { ...cur.stars, [deckId]: n } });
+    },
+    [commit],
+  );
+
+  const setPin = useCallback((pin: string | null) => commit({ ...savedRef.current, pin }), [commit]);
+
   const resetAll = useCallback(async () => {
     // ভাষা ছাড়া সব মুছে যায়
     commit({ ...EMPTY, lang: savedRef.current.lang });
@@ -244,11 +275,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       recordAnswer,
       recordTest,
       setKidPos,
+      addStars,
+      setPin,
       resetAll,
       draft,
       setDraft,
     }),
-    [saved, now, ready, setLang, saveProfile, savePrefs, spendQuestion, refund, setLastChapter, recordAnswer, recordTest, setKidPos, resetAll, draft],
+    [saved, now, ready, setLang, saveProfile, savePrefs, spendQuestion, refund, setLastChapter, recordAnswer, recordTest, setKidPos, addStars, setPin, resetAll, draft],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

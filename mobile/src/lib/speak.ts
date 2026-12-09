@@ -54,3 +54,11 @@ export function kidLine(subjectId: string, card: KidCard, lang: Lang, name?: str
   }
   return { text: `${name ? `শোনো ${name}, ` : ''}${speech}`, speech, lang: 'bn' as const };
 }
+
+/** খেলায় যা শোনানো হবে: বর্ণ বা সংখ্যার নাম, সাথে চেনা শব্দ। পর্দায় বর্ণটা লেখা থাকে না। */
+export function kidQuizLine(subjectId: string, card: KidCard, lang: Lang): { speech: string; lang: 'bn' | 'en' } {
+  const big = kidBig(subjectId, card, lang);
+  if (subjectId === 'en-letters') return { speech: `${big}. ${big} for ${card.word}.`, lang: 'en' };
+  if (subjectId === 'numbers') return lang === 'en' ? { speech: card.en ?? big, lang: 'en' } : { speech: card.word, lang: 'bn' };
+  return { speech: `${big}। ${big}-তে ${card.word}।`, lang: 'bn' };
+}

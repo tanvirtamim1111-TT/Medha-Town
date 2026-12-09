@@ -233,6 +233,7 @@ const en = {
     goalShort: 'Study goal',
     parentShort: 'For parents',
     parentSub: 'See progress',
+    stars: 'Stars',
     plusLine: '20 questions a day, no ads. 199 Tk a month.',
     seePlan: 'See plan',
     study: 'Study',
@@ -245,7 +246,6 @@ const en = {
     goal: 'Study goal and time',
     review: 'Needs another look',
     saved: 'Saved answers',
-    offline: 'Download books for offline',
     parent: 'Parent',
     parentPage: 'Parent page',
     parentLock: 'Parent lock (PIN)',
@@ -316,6 +316,129 @@ const en = {
     /** পাঠে কয়টা কার্ড: সংখ্যার বইয়ে সংখ্যা, বাকিগুলোতে বর্ণ */
     cards: (n: number, numbers: boolean) => (numbers ? plural(n, 'number', 'numbers') : plural(n, 'letter', 'letters')),
     progress: (n: number, total: number) => `${n} of ${total}`,
+    finish: 'Finish',
+    done: (name: string) => `Well done, ${name}!`,
+    learned: (cards: string) => `You learned ${cards}.`,
+    play: 'Play a game',
+    learnAgain: 'Learn again',
+    quizTitle: 'Listen and find it',
+    quizHint: 'Tap the speaker to hear it again.',
+    question: (n: number, total: number) => `${n} of ${total}`,
+    sayRight: 'Very good!',
+    sayWrong: 'Try again.',
+    score: (right: number, total: number) => `You got ${right} of ${total} right the first time.`,
+    playAgain: 'Play again',
+    backToLesson: 'Back to the lesson',
+  },
+
+  pin: {
+    enter: 'Enter the parent PIN',
+    choose: 'Choose a 4-digit PIN',
+    again: 'Enter the same PIN again',
+    note: 'A parent needs this PIN to log out, change details or open the parent page.',
+    wrong: 'Wrong PIN. Try again.',
+    mismatch: "The PINs didn't match. Choose again.",
+    forgot: 'Forgot PIN?',
+    question: (a: number, b: number) => `For parents: what is ${a} × ${b}?`,
+    wrongAnswer: 'Not right. Try this one.',
+    off: 'The parent lock is now off.',
+    ok: 'OK',
+    cancel: 'Cancel',
+    delete: 'Delete',
+    on: 'On',
+    offShort: 'Off',
+  },
+
+  legal: {
+    updated: 'Last updated: 9 December 2026',
+    privacyTitle: 'Privacy policy',
+    privacy: [
+      {
+        h: 'In short',
+        p: [
+          'Medha Town is a study app for students in Bangladesh, from Nursery to Class 10. We keep as little as we can. This page says what the app keeps and where it goes.',
+        ],
+      },
+      {
+        h: 'What stays on the phone',
+        p: [
+          'The student’s name, class and group, the study settings, the parent PIN, and study progress: lessons opened, test results, study time and stars.',
+          'All of this stays on the phone. There are no online accounts yet.',
+        ],
+      },
+      {
+        h: 'Nursery to Class 4',
+        p: ['Nothing leaves the phone. There are no ads and no AI in these classes.'],
+      },
+      {
+        h: 'Questions to Medha Sir and Medha Apa (Class 5 to 10)',
+        p: [
+          'When you ask the AI teacher, the question, the class and the study settings are sent to our server to make the answer. An AI service (Claude, made by Anthropic) writes the answer. The student’s name is not sent.',
+          'Please do not type personal details, like a phone number or home address, in a question.',
+        ],
+      },
+      {
+        h: 'Ads (Class 5 to 10, free plan)',
+        p: [
+          'On the free plan, a short ad plays before each AI question. Ads come from Google AdMob, set up for children and families, and are not based on personal information. Medha Plus has no ads.',
+        ],
+      },
+      {
+        h: 'Reading aloud',
+        p: ['Lessons are read aloud with the phone’s own voice.'],
+      },
+      {
+        h: 'Removing your data',
+        p: ['Log out removes the name, class and all progress from this phone.'],
+      },
+      {
+        h: 'For parents',
+        p: [
+          'Young children should use the app with a parent. A parent can set a PIN in Profile, so only they can log out, change details or open the parent page.',
+        ],
+      },
+      {
+        h: 'Changes',
+        p: ['If this policy changes, we will update this page and the date at the top.'],
+      },
+    ],
+    termsTitle: 'Terms of use',
+    terms: [
+      {
+        h: 'What the app is',
+        p: ['Medha Town helps students study their NCTB textbooks. It does not replace school or a teacher.'],
+      },
+      {
+        h: 'Answers',
+        p: [
+          'A teacher checks the textbook answers in the app.',
+          'Medha Sir and Medha Apa are AI teachers. They explain in simple words, but they can make mistakes. Check important answers with your textbook or teacher.',
+        ],
+      },
+      {
+        h: 'Free and Medha Plus',
+        p: [
+          'Nursery to Class 4 is free, with no ads.',
+          'From Class 5 to 10, the free plan gives 3 AI questions a day, each after a short ad. Medha Plus costs 199 Tk a month and gives 20 questions a day with no ads.',
+        ],
+      },
+      {
+        h: 'Using the app well',
+        p: ['Ask about your studies. Do not use the app to bully anyone, to cheat in an exam, or to ask for harmful things.'],
+      },
+      {
+        h: 'Textbooks',
+        p: ['The textbooks belong to the National Curriculum and Textbook Board (NCTB). Medha Town uses them to help students learn.'],
+      },
+      {
+        h: 'Parents',
+        p: ['Parents are responsible for how young children use the app.'],
+      },
+      {
+        h: 'Changes',
+        p: ['We may change these terms as the app grows. The date at the top shows the last change.'],
+      },
+    ],
   },
 };
 
@@ -539,6 +662,7 @@ const bn: Strings = {
     goalShort: 'পড়ার লক্ষ্য',
     parentShort: 'অভিভাবক',
     parentSub: 'অগ্রগতি দেখো',
+    stars: 'তারা',
     plusLine: 'দিনে ২০টি প্রশ্ন, কোনো বিজ্ঞাপন নেই। মাসে ১৯৯ টাকা।',
     seePlan: 'প্ল্যান দেখো',
     study: 'পড়া',
@@ -551,7 +675,6 @@ const bn: Strings = {
     goal: 'পড়ার লক্ষ্য আর সময়',
     review: 'আবার দেখা দরকার',
     saved: 'সেভ করা উত্তর',
-    offline: 'ইন্টারনেট ছাড়া পড়ার জন্য বই নামাও',
     parent: 'অভিভাবক',
     parentPage: 'অভিভাবকের পাতা',
     parentLock: 'অভিভাবকের তালা (পিন)',
@@ -620,6 +743,129 @@ const bn: Strings = {
     lesson: 'এই পাঠে আছে',
     cards: (n, numbers) => `${d(n)}টি ${numbers ? 'সংখ্যা' : 'বর্ণ'}`,
     progress: (n, total) => `${d(total)}টির মধ্যে ${d(n)}`,
+    finish: 'শেষ',
+    done: (name) => `শাবাশ, ${name}!`,
+    learned: (cards) => `তুমি ${cards} শিখেছ।`,
+    play: 'খেলা খেলি',
+    learnAgain: 'আবার শিখি',
+    quizTitle: 'শুনে খুঁজে বের করো',
+    quizHint: 'আবার শুনতে স্পিকারে চাপ দাও।',
+    question: (n, total) => `${d(total)}টির মধ্যে ${d(n)}`,
+    sayRight: 'খুব ভালো!',
+    sayWrong: 'আবার চেষ্টা করো।',
+    score: (right, total) => `প্রথমবারেই ${d(total)}টির মধ্যে ${d(right)}টি ঠিক।`,
+    playAgain: 'আবার খেলি',
+    backToLesson: 'পাঠে ফিরে যাই',
+  },
+
+  pin: {
+    enter: 'অভিভাবকের পিন দিন',
+    choose: '৪ অঙ্কের একটা পিন বেছে নিন',
+    again: 'একই পিন আবার দিন',
+    note: 'বের হতে, তথ্য বদলাতে বা অভিভাবকের পাতা খুলতে এই পিন লাগবে।',
+    wrong: 'পিন ভুল। আবার চেষ্টা করুন।',
+    mismatch: 'দুই পিন মেলেনি। আবার বেছে নিন।',
+    forgot: 'পিন ভুলে গেছেন?',
+    question: (a, b) => `অভিভাবকের জন্য: ${d(a)} × ${d(b)} = কত?`,
+    wrongAnswer: 'ঠিক হয়নি। এটা চেষ্টা করুন।',
+    off: 'অভিভাবকের তালা এখন বন্ধ।',
+    ok: 'ঠিক আছে',
+    cancel: 'বাদ দাও',
+    delete: 'মুছুন',
+    on: 'চালু',
+    offShort: 'বন্ধ',
+  },
+
+  legal: {
+    updated: 'সর্বশেষ হালনাগাদ: ৯ ডিসেম্বর ২০২৬',
+    privacyTitle: 'গোপনীয়তা নীতি',
+    privacy: [
+      {
+        h: 'সংক্ষেপে',
+        p: [
+          'মেধা টাউন বাংলাদেশের নার্সারি থেকে দশম শ্রেণির শিক্ষার্থীদের পড়ার অ্যাপ। আমরা যত কম সম্ভব তথ্য রাখি। অ্যাপ কী রাখে আর তা কোথায় যায়, এই পাতায় লেখা আছে।',
+        ],
+      },
+      {
+        h: 'ফোনে যা থাকে',
+        p: [
+          'শিক্ষার্থীর নাম, শ্রেণি আর বিভাগ, পড়ার পছন্দ, অভিভাবকের পিন, আর পড়ার হিসাব: কোন পাঠ খোলা হয়েছে, পড়া ধরার ফল, পড়ার সময় আর তারা।',
+          'এসব শুধু ফোনেই থাকে। এখনো কোনো অনলাইন অ্যাকাউন্ট নেই।',
+        ],
+      },
+      {
+        h: 'নার্সারি থেকে চতুর্থ শ্রেণি',
+        p: ['কোনো তথ্য ফোনের বাইরে যায় না। এই শ্রেণিগুলোতে কোনো বিজ্ঞাপন বা AI নেই।'],
+      },
+      {
+        h: 'মেধা স্যার আর মেধা আপাকে প্রশ্ন (পঞ্চম থেকে দশম)',
+        p: [
+          'AI শিক্ষককে প্রশ্ন করলে প্রশ্নটা, শ্রেণি আর পড়ার পছন্দ উত্তর বানাতে আমাদের সার্ভারে যায়। উত্তর লেখে একটা AI সেবা (Anthropic-এর তৈরি Claude)। শিক্ষার্থীর নাম পাঠানো হয় না।',
+          'প্রশ্নে ফোন নম্বর বা বাসার ঠিকানার মতো ব্যক্তিগত তথ্য লিখবেন না।',
+        ],
+      },
+      {
+        h: 'বিজ্ঞাপন (পঞ্চম থেকে দশম, ফ্রি প্ল্যান)',
+        p: [
+          'ফ্রি প্ল্যানে প্রতিটা AI প্রশ্নের আগে একটা ছোট বিজ্ঞাপন চলে। বিজ্ঞাপন আসে Google AdMob থেকে, শিশু আর পরিবারের জন্য ঠিক করা, ব্যক্তিগত তথ্যের ভিত্তিতে নয়। মেধা প্লাসে কোনো বিজ্ঞাপন নেই।',
+        ],
+      },
+      {
+        h: 'পড়ে শোনানো',
+        p: ['পাঠ পড়ে শোনানো হয় ফোনের নিজের কণ্ঠে।'],
+      },
+      {
+        h: 'তথ্য মুছে ফেলা',
+        p: ['"বের হও" চাপলে এই ফোন থেকে নাম, শ্রেণি আর পড়ার সব হিসাব মুছে যায়।'],
+      },
+      {
+        h: 'অভিভাবকদের জন্য',
+        p: [
+          'ছোট শিশুরা অভিভাবকের সাথে অ্যাপ ব্যবহার করবে। প্রোফাইলে অভিভাবক একটা পিন দিতে পারেন, তখন শুধু তিনিই বের হতে, তথ্য বদলাতে বা অভিভাবকের পাতা খুলতে পারবেন।',
+        ],
+      },
+      {
+        h: 'বদল',
+        p: ['এই নীতি বদলালে এই পাতা আর ওপরের তারিখ হালনাগাদ করা হবে।'],
+      },
+    ],
+    termsTitle: 'ব্যবহারের শর্ত',
+    terms: [
+      {
+        h: 'অ্যাপটা কী',
+        p: ['মেধা টাউন শিক্ষার্থীদের এনসিটিবি পাঠ্যবই পড়তে সাহায্য করে। এটা স্কুল বা শিক্ষকের বদলে নয়।'],
+      },
+      {
+        h: 'উত্তর',
+        p: [
+          'অ্যাপের পাঠ্যবইয়ের উত্তর একজন শিক্ষক যাচাই করেন।',
+          'মেধা স্যার আর মেধা আপা AI শিক্ষক। সহজ কথায় বুঝিয়ে দেন, তবে ভুলও হতে পারে। জরুরি উত্তর পাঠ্যবই বা শিক্ষকের সাথে মিলিয়ে নিও।',
+        ],
+      },
+      {
+        h: 'ফ্রি আর মেধা প্লাস',
+        p: [
+          'নার্সারি থেকে চতুর্থ শ্রেণি ফ্রি, কোনো বিজ্ঞাপন নেই।',
+          'পঞ্চম থেকে দশমে ফ্রি প্ল্যানে দিনে ৩টি AI প্রশ্ন, প্রতিটার আগে একটা ছোট বিজ্ঞাপন। মেধা প্লাস মাসে ১৯৯ টাকা: দিনে ২০টি প্রশ্ন, কোনো বিজ্ঞাপন নেই।',
+        ],
+      },
+      {
+        h: 'ভালোভাবে ব্যবহার',
+        p: ['পড়ার বিষয়ে প্রশ্ন করো। কাউকে হয়রানি করতে, পরীক্ষায় নকল করতে বা ক্ষতিকর কিছু জানতে অ্যাপ ব্যবহার করা যাবে না।'],
+      },
+      {
+        h: 'পাঠ্যবই',
+        p: ['পাঠ্যবইয়ের মালিক জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড (এনসিটিবি)। শিক্ষার্থীদের শেখাতে মেধা টাউন এগুলো ব্যবহার করে।'],
+      },
+      {
+        h: 'অভিভাবক',
+        p: ['ছোট শিশুরা অ্যাপ কীভাবে ব্যবহার করবে, তার দায়িত্ব অভিভাবকের।'],
+      },
+      {
+        h: 'বদল',
+        p: ['অ্যাপ বড় হলে এই শর্ত বদলাতে পারে। ওপরের তারিখে শেষ বদলের দিন লেখা থাকে।'],
+      },
+    ],
   },
 };
 

@@ -11,6 +11,7 @@ import { fonts, space } from '@/theme';
 import { themed, useTheme } from '@/theme/useTheme';
 
 import { Avatar, Card, DeepCard, IconDot, ListRow, Segmented } from './bits';
+import { usePinGate } from './PinGate';
 import { Button } from './Button';
 import { T } from './Text';
 
@@ -20,10 +21,12 @@ export function ProfilePanel() {
   const { colors, tints } = useTheme();
   const styles = useStyles();
   const profile = useProfile();
-  const { premium, remaining, resetAll, prefs, setLang, usage, seenOn, kidPos, tests, review, now } = useApp();
+  const { premium, remaining, resetAll, prefs, setLang, usage, seenOn, kidPos, tests, review, now, stars } = useApp();
   const { s, lang } = useStrings();
   const [confirming, setConfirming] = useState(false);
   const tutor = hasTutor(profile.classId);
+  // বের হওয়া, তথ্য বদলানো আর অভিভাবকের পাতা: পিন থাকলে আগে পিন
+  const lock = usePinGate();
   const daily = premium ? PREMIUM_DAILY_QUESTIONS : FREE_DAILY_QUESTIONS;
   const bn = lang === 'bn';
 
@@ -33,7 +36,10 @@ export function ProfilePanel() {
   const stats = [
     { value: shortDuration(weekMinutes, bn), label: s.me.thisWeek },
     { value: s.num(opened), label: s.me.opened },
-    { value: s.num(tests.length), label: s.me.testsTaken },
+    // ছোটদের পড়া ধরা প্রায় নেই, তাই তাদের জন্য পাঠে পাওয়া তারা
+    tutor
+      ? { value: s.num(tests.length), label: s.me.testsTaken }
+      : { value: s.num(Object.values(stars).reduce((n, x) => n + x, 0)), label: s.me.stars },
   ];
   const tiles = [
     {
@@ -50,7 +56,13 @@ export function ProfilePanel() {
       tint: tints[2],
       go: () => router.push({ pathname: '/start/intro', params: { edit: '1' } }),
     },
-    { icon: 'chart' as const, title: s.me.parentShort, sub: s.me.parentSub, tint: tints[1], go: () => router.push('/parent') },
+    {
+      icon: 'chart' as const,
+      title: s.me.parentShort,
+      sub: s.me.parentSub,
+      tint: tints[1],
+      go: () => lock.gate(() => router.push('/parent')),
+    },
   ];
 
   return (
@@ -66,7 +78,12 @@ export function ProfilePanel() {
               {classLine(s, profile.classId, profile.group)}
             </T>
           </View>
-          <Button label={s.me.edit} variant="light" small onPress={() => router.push({ pathname: '/start/student', params: { edit: '1' } })} />
+          <Button
+            label={s.me.edit}
+            variant="light"
+            small
+            onPress={() => lock.gate(() => router.push({ pathname: '/start/student', params: { edit: '1' } }))}
+          />
         </View>
 
         <View style={styles.stats}>
@@ -135,36 +152,35 @@ export function ProfilePanel() {
         </Card>
       ) : null}
 
-      <Group title={s.me.study}>
-        {tutor ? (
-          <>
-            <ListRow
-              icon="star"
-              tint={tints[0]}
-              title={s.me.plan}
-              value={premium ? s.me.plus : s.me.free}
-              onPress={premium ? undefined : () => router.push('/plan')}
-            />
-            <ListRow icon="chat" tint={tints[0]} title={s.me.todayQuestions} value={s.me.left(remaining, daily)} />
-          </>
-        ) : null}
-        {tutor ? (
-          <>
-            <ListRow
-              icon="flag"
-              tint={tints[0]}
-              title={s.me.review}
-              value={s.num(review.length)}
-              onPress={review.length ? () => router.push('/test/review') : undefined}
-            />
-            <ListRow icon="bookmark" tint={tints[0]} title={s.me.saved} soon />
-          </>
-        ) : null}
-        <ListRow icon="download" tint={tints[0]} title={s.me.offline} soon last />
-      </Group>
+      {tutor ? (
+        <Group title={s.me.study}>
+          <ListRow
+            icon="star"
+            tint={tints[0]}
+            title={s.me.plan}
+            value={premium ? s.me.plus : s.me.free}
+            onPress={premium ? undefined : () => router.push('/plan')}
+          />
+          <ListRow icon="chat" tint={tints[0]} title={s.me.todayQuestions} value={s.me.left(remaining, daily)} />
+          <ListRow
+            icon="flag"
+            tint={tints[0]}
+            title={s.me.review}
+            value={s.num(review.length)}
+            onPress={review.length ? () => router.push('/test/review') : undefined}
+          />
+          <ListRow icon="bookmark" tint={tints[0]} title={s.me.saved} soon last />
+        </Group>
+      ) : null}
 
       <Group title={s.me.parent}>
-        <ListRow icon="lock" tint={tints[1]} title={s.me.parentLock} soon />
+        <ListRow
+          icon="lock"
+          tint={tints[1]}
+          title={s.me.parentLock}
+          value={lock.locked ? s.pin.on : s.pin.offShort}
+          onPress={lock.locked ? lock.unlock : lock.setUp}
+        />
         <ListRow icon="mail" tint={tints[1]} title={s.me.smsReport} soon last />
       </Group>
 
@@ -198,8 +214,8 @@ export function ProfilePanel() {
 
       <Group title={s.me.about}>
         <ListRow icon="info" tint={tints[5]} title={s.me.aboutApp} onPress={() => router.push('/about')} />
-        <ListRow icon="shield" tint={tints[5]} title={s.me.privacy} soon />
-        <ListRow icon="file" tint={tints[5]} title={s.me.terms} soon />
+        <ListRow icon="shield" tint={tints[5]} title={s.me.privacy} onPress={() => router.push('/legal/privacy')} />
+        <ListRow icon="file" tint={tints[5]} title={s.me.terms} onPress={() => router.push('/legal/terms')} />
         <ListRow icon="phone" tint={tints[5]} title={s.me.version} value={s.me.versionNo} last />
       </Group>
 
@@ -229,9 +245,10 @@ export function ProfilePanel() {
             </View>
           </Card>
         ) : (
-          <Button label={s.me.logout} variant="danger" small onPress={() => setConfirming(true)} />
+          <Button label={s.me.logout} variant="danger" small onPress={() => lock.gate(() => setConfirming(true))} />
         )}
       </View>
+      {lock.element}
     </View>
   );
 }

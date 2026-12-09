@@ -1,8 +1,10 @@
-import { Redirect, useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { DeepCard, SirBadge } from '@/components/bits';
+import { Celebrate } from '@/components/Celebrate';
 import { Icon, type IconName } from '@/components/Icon';
 import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
@@ -19,7 +21,9 @@ export default function KidsDeck() {
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const profile = useProfile();
-  const { prefs, kidPos, setKidPos } = useApp();
+  const { prefs, kidPos, setKidPos, stars, addStars } = useApp();
+  // শেষ কার্ডের পর "শাবাশ!" পাতা
+  const [finished, setFinished] = useState(false);
   const { s, lang } = useStrings();
   const deck = getDeck(String(id));
   const subject = deck ? getSubject(deck.subjectId) : undefined;
@@ -42,8 +46,18 @@ export default function KidsDeck() {
   const teacher = s.teachers[prefs.teacher];
   const last = pos === cards.length - 1;
 
+  const firstName = profile.name.split(' ')[0];
+
+  function finish() {
+    if (!deck) return;
+    addStars(deck.id, 1);
+    setFinished(true);
+    speak(s.kids.done(firstName), lang === 'en' ? 'en' : 'bn');
+  }
+
   function go(index: number) {
     if (!deck || !subject) return;
+    setFinished(false);
     setKidPos(deck.id, index);
     const next = kidLine(subject.id, cards[index], lang);
     speak(next.speech, next.lang);
@@ -63,57 +77,69 @@ export default function KidsDeck() {
         </View>
       </View>
 
-      <Pressable accessibilityRole="button" accessibilityLabel={line.text} onPress={() => speak(line.speech, line.lang)}>
-        <DeepCard style={styles.say}>
-          <SirBadge size={52} light letter={teacher.initial} />
-          <T style={styles.sayText} color={colors.onDeep}>
-            {line.text}
-          </T>
-          <Icon name="sound" size={26} color={colors.onDeepSoft} />
-        </DeepCard>
-      </Pressable>
+      {finished ? (
+        <Celebrate
+          stars={stars[deck.id] ?? 1}
+          title={s.kids.done(firstName)}
+          line={s.kids.learned(s.kids.cards(cards.length, subject.id === 'numbers'))}>
+          <Button label={s.kids.play} icon="star" onPress={() => router.push(`/kids/quiz/${deck.id}`)} />
+          <Button label={s.kids.learnAgain} variant="outline" onPress={() => go(0)} />
+        </Celebrate>
+      ) : (
+        <>
+          <Pressable accessibilityRole="button" accessibilityLabel={line.text} onPress={() => speak(line.speech, line.lang)}>
+            <DeepCard style={styles.say}>
+              <SirBadge size={52} light letter={teacher.initial} />
+              <T style={styles.sayText} color={colors.onDeep}>
+                {line.text}
+              </T>
+              <Icon name="sound" size={26} color={colors.onDeepSoft} />
+            </DeepCard>
+          </Pressable>
 
-      <View style={styles.card} accessibilityLabel={`${big}, ${word}`}>
-        <View style={[styles.cardRow, pictures.length > 1 ? { flexDirection: 'column', gap: 0 } : null]}>
-          <T style={styles.big}>{big}</T>
-          <T style={pictures.length > 1 ? styles.pictures : styles.picture}>{card.picture}</T>
-        </View>
-        <T style={styles.word}>{word}</T>
-      </View>
+          <View style={styles.card} accessibilityLabel={`${big}, ${word}`}>
+            <View style={[styles.cardRow, pictures.length > 1 ? { flexDirection: 'column', gap: 0 } : null]}>
+              <T style={styles.big}>{big}</T>
+              <T style={pictures.length > 1 ? styles.pictures : styles.picture}>{card.picture}</T>
+            </View>
+            <T style={styles.word}>{word}</T>
+          </View>
 
-      <View style={styles.pair}>
-        <KidButton label={s.kids.listen} icon="speaker" onPress={() => speak(line.speech, line.lang)} />
-        <KidButton
-          label={last ? s.kids.again : s.kids.next}
-          icon={last ? 'check' : 'forward'}
-          filled
-          onPress={() => go((pos + 1) % cards.length)}
-        />
-      </View>
+          <View style={styles.pair}>
+            <KidButton label={s.kids.listen} icon="speaker" onPress={() => speak(line.speech, line.lang)} />
+            <KidButton
+              label={last ? s.kids.finish : s.kids.next}
+              icon={last ? 'check' : 'forward'}
+              filled
+              onPress={() => (last ? finish() : go(pos + 1))}
+            />
+          </View>
 
-      <View style={styles.all}>
-        <T variant="sub" color={colors.ink2}>
-          {s.kids.lesson}
-        </T>
-        <View style={styles.allRow}>
-          {cards.map((c, i) => {
-            const on = i === pos;
-            const done = i < pos;
-            const label = kidBig(subject.id, c, lang);
-            return (
-              <Pressable
-                key={i}
-                accessibilityRole="button"
-                accessibilityLabel={label}
-                accessibilityState={{ selected: on }}
-                onPress={() => go(i)}
-                style={[styles.step, done ? styles.stepDone : null, on ? styles.stepOn : null]}>
-                <T style={[styles.stepText, { color: on ? colors.onDeep : done ? colors.primary : colors.inkSoft }]}>{label}</T>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
+          <View style={styles.all}>
+            <T variant="sub" color={colors.ink2}>
+              {s.kids.lesson}
+            </T>
+            <View style={styles.allRow}>
+              {cards.map((c, i) => {
+                const on = i === pos;
+                const done = i < pos;
+                const label = kidBig(subject.id, c, lang);
+                return (
+                  <Pressable
+                    key={i}
+                    accessibilityRole="button"
+                    accessibilityLabel={label}
+                    accessibilityState={{ selected: on }}
+                    onPress={() => go(i)}
+                    style={[styles.step, done ? styles.stepDone : null, on ? styles.stepOn : null]}>
+                    <T style={[styles.stepText, { color: on ? colors.onDeep : done ? colors.primary : colors.inkSoft }]}>{label}</T>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        </>
+      )}
     </Screen>
   );
 }
