@@ -1,5 +1,5 @@
-import { Redirect, router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Redirect } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Screen, TopBar } from '@/components/Screen';
@@ -60,22 +60,7 @@ export default function Parent() {
     .filter((x): x is { id: string; title: string; sub: string } => !!x);
 
   return (
-    <Screen
-      top={
-        <TopBar
-          right={
-            !tutor ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={s.settings}
-                onPress={() => router.push('/kids/settings')}
-                style={({ pressed }) => [styles.gear, pressed ? { backgroundColor: colors.mintStrong } : null]}>
-                <Icon name="settings" size={22} color={colors.deep} />
-              </Pressable>
-            ) : undefined
-          }
-        />
-      }>
+    <Screen top={<TopBar />}>
       <View style={{ gap: 2 }}>
         <T variant="h1">{s.parentPage.title}</T>
         <T variant="sub" color={colors.ink2}>
@@ -173,7 +158,6 @@ export default function Parent() {
 }
 
 const styles = StyleSheet.create({
-  gear: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
   week: {
     marginTop: 20,
     borderWidth: 1.5,

@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
-import { isKidsClass } from '@/lib/classes';
 import { useApp, useStrings } from '@/lib/store';
 import { colors, fonts } from '@/theme';
 
@@ -15,13 +14,12 @@ const TABS: { name: 'home' | 'books' | 'ask' | 'me'; icon: IconName }[] = [
   { name: 'me', icon: 'user' },
 ];
 
-// পঞ্চম থেকে দশম শ্রেণির জন্য। শিশুরা এখানে আসে না।
+// সব শ্রেণির একই চারটা বোতাম। নার্সারি থেকে চতুর্থে টিউটর শুধু বইয়ের উত্তর দেখায়, AI নেই।
 export default function TabsLayout() {
   const { profile } = useApp();
   const { s } = useStrings();
   const insets = useSafeAreaInsets();
   if (!profile) return <Redirect href="/welcome" />;
-  if (isKidsClass(profile.classId)) return <Redirect href="/kids" />;
 
   return (
     <Tabs

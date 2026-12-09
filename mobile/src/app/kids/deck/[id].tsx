@@ -29,7 +29,7 @@ export default function KidsDeck() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deck?.id]);
 
-  if (!deck || !subject || !cards.length) return <Redirect href="/kids" />;
+  if (!deck || !subject || !cards.length) return <Redirect href="/home" />;
 
   const card = cards[pos];
   const line = kidLine(subject.id, card, lang, profile.name.split(' ')[0]);

@@ -153,6 +153,7 @@ const en = {
   home: {
     askTitle: 'What do you want to know?',
     askSub: 'Textbook questions, homework, anything you don’t understand.',
+    askSubBook: 'Type a question from your textbook to find its answer.',
     askField: 'Type your question here',
     photo: 'Take a photo of your notebook',
     review: 'Needs another look',
@@ -255,6 +256,11 @@ const en = {
     field: 'Type a question',
     send: 'Send',
     notReady: 'The AI teacher is not on yet. It will start soon.',
+    // নার্সারি থেকে চতুর্থ: AI নেই, শুধু শিক্ষকের যাচাই করা বইয়ের উত্তর
+    bookOnly: 'Answers from your textbook',
+    helloBook: (first: string) => `${first}, what do you want to know? Type a question from your textbook.`,
+    bookNote: 'Only teacher-checked answers from your textbook. No AI here.',
+    notInBook: 'This answer is not in your textbook answers yet. Try typing the question the way the book writes it.',
   },
 
   ads: { cancel: 'Cancel', ad: 'Ad', sample: 'Sample ad', seconds: (n: number) => `${n} sec`, send: 'Send question' },
@@ -410,6 +416,7 @@ const bn: Strings = {
   home: {
     askTitle: 'কী জানতে চাও?',
     askSub: 'বইয়ের প্রশ্ন, বাড়ির কাজ, না বোঝা যেকোনো কিছু।',
+    askSubBook: 'বইয়ের প্রশ্ন লিখলে উত্তর খুঁজে দেব।',
     askField: 'এখানে প্রশ্ন লেখো',
     photo: 'খাতার ছবি তুলে দেখাও',
     review: 'আবার দেখা দরকার',
@@ -512,6 +519,10 @@ const bn: Strings = {
     field: 'প্রশ্ন লেখো',
     send: 'পাঠাও',
     notReady: 'AI শিক্ষক এখনো চালু হয়নি। শিগগির চালু হবে।',
+    bookOnly: 'শুধু পাঠ্যবইয়ের উত্তর',
+    helloBook: (first) => `${first}, কী জানতে চাও? বইয়ের প্রশ্নটা লেখো।`,
+    bookNote: 'এখানে শুধু শিক্ষকের যাচাই করা বইয়ের উত্তর। AI নেই।',
+    notInBook: 'এই প্রশ্নের উত্তর এখনো বইয়ের উত্তরে নেই। বইয়ে যেভাবে লেখা, সেভাবে লিখে দেখো।',
   },
 
   ads: { cancel: 'বাতিল', ad: 'বিজ্ঞাপন', sample: 'নমুনা বিজ্ঞাপন', seconds: (n) => `${d(n)} সেকেন্ড`, send: 'প্রশ্ন পাঠাও' },

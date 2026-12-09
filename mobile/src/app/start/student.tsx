@@ -33,7 +33,7 @@ export default function Student() {
       router.back();
     } else if (kids) {
       finish();
-      router.replace('/kids');
+      router.replace('/home');
     } else {
       router.push('/start/teacher');
     }

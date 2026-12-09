@@ -43,21 +43,21 @@ export function ProfilePanel() {
         </View>
       </View>
 
+      <T variant="label" color={colors.inkSoft} style={styles.group}>
+        {s.me.study}
+      </T>
       {tutor ? (
         <>
-          <T variant="label" color={colors.inkSoft} style={styles.group}>
-            {s.me.study}
-          </T>
           <ListRow title={s.me.plan} value={premium ? s.me.plus : s.me.free} onPress={premium ? undefined : () => router.push('/plan')} />
           <ListRow title={s.me.todayQuestions} value={s.me.left(remaining, daily)} />
-          <ListRow
-            title={s.me.teacher}
-            value={s.teachers[prefs.teacher].name}
-            onPress={() => router.push({ pathname: '/start/teacher', params: { edit: '1' } })}
-          />
-          <ListRow title={s.me.parentPage} onPress={() => router.push('/parent')} last />
         </>
       ) : null}
+      <ListRow
+        title={s.me.teacher}
+        value={s.teachers[prefs.teacher].name}
+        onPress={() => router.push({ pathname: '/start/teacher', params: { edit: '1' } })}
+      />
+      <ListRow title={s.me.parentPage} onPress={() => router.push('/parent')} last />
 
       <T variant="label" color={colors.inkSoft} style={styles.group}>
         {s.me.app}

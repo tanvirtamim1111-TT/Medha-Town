@@ -4,7 +4,8 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { BookCover, PageTitle } from '@/components/bits';
 import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
-import { chaptersFor, subjectsFor } from '@/content';
+import { subjectsFor } from '@/content';
+import { bookFoot } from '@/lib/books';
 import { bookLevel } from '@/lib/classes';
 import { levelName, subjectMark, subjectName } from '@/lib/i18n';
 import { useProfile, useStrings } from '@/lib/store';
@@ -26,7 +27,6 @@ export default function Books() {
       <PageTitle title={s.myBooks} subtitle={s.books.sub(s.classes[profile.classId])} />
       <View style={styles.grid}>
         {subjects.map((sub) => {
-          const count = chaptersFor(sub.id, level).length;
           const name = subjectName(sub, lang);
           return (
             <Pressable
@@ -37,7 +37,7 @@ export default function Books() {
               style={({ pressed }) => [{ width: cell, gap: space.sm }, pressed ? { opacity: 0.8 } : null]}>
               <BookCover title={name} foot={levelName(s, profile.classId)} tone={sub.tone} width={cell} height={Math.round(cell * 1.15)} art={subjectMark(sub, lang)} />
               <T variant="small" color={colors.ink2}>
-                {count ? s.chapters(count) : s.comingSoon}
+                {bookFoot(s, sub, level)}
               </T>
             </Pressable>
           );

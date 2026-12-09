@@ -6,15 +6,17 @@ import { Avatar, BookCover, DeepCard, SectionTitle } from '@/components/bits';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
-import { chaptersFor, getChapter, getQA, getSubject, qasFor, subjectsFor, type Chapter } from '@/content';
-import { bookLevel } from '@/lib/classes';
+import { getChapter, getQA, getSubject, subjectsFor } from '@/content';
+import { bookFoot, currentLesson } from '@/lib/books';
+import { bookLevel, hasTutor } from '@/lib/classes';
 import { classLine, levelName, subjectMark, subjectName } from '@/lib/i18n';
 import { useApp, useProfile, useStrings } from '@/lib/store';
-import { colors, radius, space } from '@/theme';
+import { colors, fonts, radius, space } from '@/theme';
 
+// সব শ্রেণির একই পাতা। নার্সারি থেকে চতুর্থে প্রশ্নের উত্তর শুধু বই থেকে, AI নেই।
 export default function Home() {
   const profile = useProfile();
-  const { lastChapterId, now, prefs, review } = useApp();
+  const { lastChapterId, lastDeckId, kidPos, now, prefs, review } = useApp();
   const { s, lang } = useStrings();
   const level = bookLevel(profile.classId);
   // কঠিন লাগা বিষয়গুলো আগে
@@ -23,16 +25,8 @@ export default function Home() {
   const subjects = [...all.filter((x) => hard.has(x.id)), ...all.filter((x) => !hard.has(x.id))];
   const firstName = profile.name.split(' ')[0];
 
-  // শেষ যেখানে ছিল; নতুন হলে প্রথম বইয়ের প্রথম অধ্যায়
-  const last = lastChapterId ? getChapter(lastChapterId) : undefined;
-  let current: Chapter | undefined = last;
-  if (!current) {
-    for (const sub of subjects) {
-      current = chaptersFor(sub.id, level)[0];
-      if (current) break;
-    }
-  }
-  const currentSubject = current ? getSubject(current.subjectId) : undefined;
+  const tutor = hasTutor(profile.classId);
+  const current = currentLesson(subjects, level, s, lang, { lastChapterId, lastDeckId, kidPos });
 
   const weak = review
     .map((r) => {
@@ -63,7 +57,7 @@ export default function Home() {
             {s.home.askTitle}
           </T>
           <T variant="sub" color={colors.onDeepMuted}>
-            {s.home.askSub}
+            {tutor ? s.home.askSub : s.home.askSubBook}
           </T>
         </View>
         <View style={styles.askRow}>
@@ -76,30 +70,49 @@ export default function Home() {
               {s.home.askField}
             </T>
           </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={s.home.photo}
-            onPress={() => router.push('/plan')}
-            style={({ pressed }) => [styles.round, pressed ? { backgroundColor: colors.deepEdge } : null]}>
-            <Icon name="camera" color={colors.onDeep} />
-          </Pressable>
+          {tutor ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={s.home.photo}
+              onPress={() => router.push('/plan')}
+              style={({ pressed }) => [styles.round, pressed ? { backgroundColor: colors.deepEdge } : null]}>
+              <Icon name="camera" color={colors.onDeep} />
+            </Pressable>
+          ) : null}
         </View>
       </DeepCard>
 
-      {current && currentSubject ? (
+      {current ? (
         <>
-          <SectionTitle title={last ? s.continue : s.startHere} />
+          <SectionTitle title={current.resume ? s.continue : s.startHere} />
           <View style={styles.now}>
-            <View style={{ gap: 4 }}>
-              <T variant="smallMedium" color={colors.inkSoft}>
-                {s.where(subjectName(currentSubject, lang), current.no)}
-              </T>
-              <T variant="h2">{current.title}</T>
-              <T variant="sub" color={colors.inkSoft}>
-                {s.answers(qasFor(current.id).length)}
-              </T>
+            <View style={styles.nowRow}>
+              <View style={{ flex: 1, gap: 4 }}>
+                <T variant="smallMedium" color={colors.inkSoft}>
+                  {current.where}
+                </T>
+                <T variant="h2">{current.title}</T>
+                <T variant="sub" color={colors.inkSoft}>
+                  {current.sub}
+                </T>
+              </View>
+              {current.tile ? (
+                <View style={styles.tile} accessible={false}>
+                  <T style={styles.tileBig}>{current.tile.big}</T>
+                  <T style={styles.tilePicture}>{current.tile.picture}</T>
+                </View>
+              ) : null}
             </View>
-            <Button label={s.openLesson} onPress={() => router.push(`/chapter/${current.id}`)} style={{ minHeight: 50 }} />
+            {current.progress !== undefined ? (
+              <View style={styles.track}>
+                <View style={[styles.fill, { width: `${Math.round(current.progress * 100)}%` }]} />
+              </View>
+            ) : null}
+            <Button
+              label={current.resume ? s.continue : s.openLesson}
+              onPress={() => router.push(current.href)}
+              style={{ minHeight: 50 }}
+            />
           </View>
         </>
       ) : null}
@@ -132,7 +145,6 @@ export default function Home() {
       <SectionTitle title={s.myBooks} right={s.home.allBooks} onRight={() => router.navigate('/books')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.shelf} contentContainerStyle={styles.shelfIn}>
         {subjects.map((sub) => {
-          const count = chaptersFor(sub.id, level).length;
           const name = subjectName(sub, lang);
           return (
             <Pressable
@@ -143,7 +155,7 @@ export default function Home() {
               style={({ pressed }) => [styles.book, pressed ? { opacity: 0.8 } : null]}>
               <BookCover title={name} foot={levelName(s, profile.classId)} tone={sub.tone} width={118} height={128} art={subjectMark(sub, lang)} />
               <T variant="small" color={colors.ink2}>
-                {count ? s.chapters(count) : s.comingSoon}
+                {bookFoot(s, sub, level)}
               </T>
             </Pressable>
           );
@@ -174,6 +186,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   now: { backgroundColor: colors.mint, borderRadius: radius.lg, padding: 18, gap: 14 },
+  nowRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  tile: {
+    width: 84,
+    height: 96,
+    borderRadius: 18,
+    backgroundColor: colors.white,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tileBig: { fontFamily: fonts.headingBold, fontSize: 40, lineHeight: 52, color: colors.deep },
+  tilePicture: { fontSize: 24, lineHeight: 30 },
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.mintStrong, overflow: 'hidden' },
+  fill: { height: '100%', backgroundColor: colors.primary, borderRadius: 3 },
   weak: { borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.lg, padding: 16, gap: 10 },
   weakRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.amber, marginTop: 9, marginHorizontal: 2 },

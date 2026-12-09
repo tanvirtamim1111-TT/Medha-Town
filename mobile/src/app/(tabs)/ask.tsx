@@ -19,7 +19,7 @@ import { Icon } from '@/components/Icon';
 import { T } from '@/components/Text';
 import { getSubject, qasForLevel, type QA } from '@/content';
 import { useAds } from '@/lib/ads';
-import { adsAllowed, bookLevel } from '@/lib/classes';
+import { adsAllowed, bookLevel, hasTutor } from '@/lib/classes';
 import { subjectName } from '@/lib/i18n';
 import { FREE_DAILY_QUESTIONS } from '@/lib/quota';
 import { bestMatch } from '@/lib/search';
@@ -53,6 +53,8 @@ export default function Ask() {
   const level = bookLevel(profile.classId);
   const levelQAs = useMemo(() => qasForLevel(level), [level]);
   const showAds = adsAllowed(profile.classId, premium);
+  // নার্সারি থেকে চতুর্থ: AI নেই, শুধু শিক্ষকের যাচাই করা বইয়ের উত্তর খোঁজা
+  const tutor = hasTutor(profile.classId);
 
   // অন্য পাতা থেকে "বুঝিনি" চাপলে প্রশ্নটা এখানে বসে যায়
   useFocusEffect(
@@ -117,7 +119,7 @@ export default function Ask() {
     setInput('');
     push({ id: nextId++, kind: 'student', text: question });
 
-    const skipBook = draftText.current !== null && draftText.current === question;
+    const skipBook = tutor && draftText.current !== null && draftText.current === question;
     draftText.current = null;
     if (!skipBook) {
       const match = bestMatch(question, levelQAs);
@@ -134,8 +136,12 @@ export default function Ask() {
         return;
       }
     }
+    if (!tutor) {
+      push({ id: nextId++, kind: 'notice', text: s.ask.notInBook });
+      return;
+    }
     await askSir(question);
-  }, [askSir, busy, input, lang, levelQAs, push, s]);
+  }, [askSir, busy, input, lang, levelQAs, push, s, tutor]);
 
   const escalate = useCallback(
     async (m: Extract<Message, { kind: 'book' }>) => {
@@ -159,7 +165,7 @@ export default function Ask() {
                 {teacher.name}
               </T>
               <T variant="small" color={colors.ink2}>
-                {s.ask.left(remaining)}
+                {tutor ? s.ask.left(remaining) : s.ask.bookOnly}
               </T>
             </View>
             {messages.length ? (
@@ -183,7 +189,7 @@ export default function Ask() {
             <View style={styles.tutorWrap}>
               <View style={[styles.bubble, styles.tutor]}>
                 <T style={styles.say} color={colors.onDeep}>
-                  {s.ask.hello(profile.name.split(' ')[0])}
+                  {(tutor ? s.ask.hello : s.ask.helloBook)(profile.name.split(' ')[0])}
                 </T>
               </View>
               {messages.length === 0 ? (
@@ -192,7 +198,7 @@ export default function Ask() {
                     <Pill key={s} label={s} onPress={() => setInput(s)} />
                   ))}
                   <T variant="caption" color={colors.ink2} style={{ marginTop: 2 }}>
-                    {s.ask.disclaimer(teacher.name)}
+                    {tutor ? s.ask.disclaimer(teacher.name) : s.ask.bookNote}
                   </T>
                 </>
               ) : null}
@@ -237,7 +243,7 @@ export default function Ask() {
                         </View>
                       </View>
                       <Pill tone="mint" icon="book" label={m.where} onPress={() => router.push(`/chapter/${m.qa.chapterId}`)} />
-                      {!m.escalated ? (
+                      {tutor && !m.escalated ? (
                         <Pill
                           label={s.chapter.stuck(teacher.short)}
                           icon="bulb"
@@ -261,13 +267,15 @@ export default function Ask() {
           </ScrollView>
 
           <View style={styles.bar}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={s.ask.photo}
-              onPress={() => router.push('/plan')}
-              style={({ pressed }) => [styles.iconBtn, pressed ? { backgroundColor: colors.mint } : null]}>
-              <Icon name="camera" size={24} color={colors.primary} />
-            </Pressable>
+            {tutor ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={s.ask.photo}
+                onPress={() => router.push('/plan')}
+                style={({ pressed }) => [styles.iconBtn, pressed ? { backgroundColor: colors.mint } : null]}>
+                <Icon name="camera" size={24} color={colors.primary} />
+              </Pressable>
+            ) : null}
             <TextInput
               value={input}
               onChangeText={setInput}
