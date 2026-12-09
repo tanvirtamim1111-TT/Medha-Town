@@ -14,8 +14,8 @@ import type { Chapter, ContentBundle, KidCard, KidDeck, QA } from './types';
 
 /** Supabase → Connect থেকে Project URL আর publishable key। ফাঁকা থাকলে সার্ভারে যাওয়াই হয় না। */
 export const SERVER = {
-  url: '',
-  key: '',
+  url: 'https://hkbfpdtbogmrommacqnx.supabase.co',
+  key: 'sb_publishable_grA__haJrKQndo_9HgOZMQ_n-Si8RTR',
 };
 
 const CACHE_KEY = 'medha-town/content-v1';

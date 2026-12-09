@@ -19,17 +19,16 @@
 1. **Supabase-এ টেবিল বানান।** SQL Editor → New query খুলে [`../supabase/setup.sql`](../supabase/setup.sql)-এর পুরোটা paste করুন, তারপর Run চাপুন।
 2. **নিজের login বানান।** Authentication → Users → Add user → Create new user। ইমেইল আর পাসওয়ার্ড দিন, Auto Confirm User চালু রাখুন।
 3. **অন্য কেউ যাতে নিজে account খুলতে না পারে।** Authentication-এর sign-in সেটিংসে নতুন sign-up বন্ধ করে দিন। দলের লোক যোগ হবেন শুধু মালিকের মাধ্যমে।
-4. **চাবি বসান।** `.env.example` কপি করে `.env` নাম দিন। তাতে Project URL আর publishable key বসান। secret key কখনো বসাবেন না।
+4. **চাবি।** Project URL আর publishable key `src/data/index.ts`-এ বসানো আছে। অন্য project-এ চালাতে চাইলে `.env.example` দেখুন। secret key কখনো কোথাও বসাবেন না।
 5. **চালান।**
 
 ```bash
 npm install
 npm run dev      # নিজের কম্পিউটারে চালিয়ে দেখা
 npm run build    # dist/ ফোল্ডার তৈরি হয়; এটাই যেকোনো static hosting-এ তোলা যায়
+VITE_DEMO=1 npm run build   # নমুনা মোড: সব কিছু শুধু সেই ব্রাউজারে থাকে
 ```
-
-`.env` না থাকলে প্যানেল নমুনা মোডে চলে। তখন সব কিছু শুধু সেই ব্রাউজারে থাকে।
 
 ## ছাত্রদের অ্যাপের সাথে জোড়া
 
-`mobile/src/content/server.ts`-এর `SERVER`-এ একই Project URL আর publishable key বসান।
+অ্যাপের `mobile/src/content/server.ts`-এর `SERVER`-এ একই Project URL আর publishable key বসানো আছে।
