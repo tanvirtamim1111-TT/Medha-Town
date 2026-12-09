@@ -18,17 +18,7 @@ export default function About() {
           gap: space.md,
           paddingTop: space.sm,
         }}>
-        <View
-          style={{
-            width: 72,
-            height: 72,
-            borderRadius: 18,
-            backgroundColor: colors.mint,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-          <Logo width={44} />
-        </View>
+        <Logo width={72} />
         <T variant="h1">{s.about.title}</T>
         <T variant="small" color={colors.ink2}>
           {s.me.version} {s.me.versionNo}

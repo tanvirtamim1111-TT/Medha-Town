@@ -8,6 +8,7 @@ import { Progress } from './ui/Progress';
 import { Review } from './ui/Review';
 import { Team } from './ui/Team';
 import { Trash } from './ui/Trash';
+import wordmark from './assets/logo-wordmark.png';
 
 type Tab = 'content' | 'review' | 'progress' | 'guide' | 'trash' | 'team';
 
@@ -84,7 +85,7 @@ function Shell({ me, role, onSignOut }: { me: Me; role: Role; onSignOut: () => v
         <header className="top">
           <div className="brand">
             <span className="logo" aria-hidden>
-              ম
+              <img src={wordmark} alt="" />
             </span>
             <span>
               <strong>মেধা টাউন</strong>
@@ -148,7 +149,7 @@ function Login({ error, onIn }: { error: string | null; onIn: (me: Me) => void }
         }}>
         <div className="brand brand-big">
           <span className="logo" aria-hidden>
-            ম
+            <img src={wordmark} alt="" />
           </span>
           <span>
             <strong>মেধা টাউন</strong>

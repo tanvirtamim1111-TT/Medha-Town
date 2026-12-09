@@ -31,9 +31,7 @@ export default function Welcome() {
         </View>
 
         <View style={styles.middle}>
-          <View style={styles.logo}>
-            <Logo />
-          </View>
+          <Logo width={80} />
 
           <View style={{ gap: space.md }}>
             <T variant="display">{s.appName}</T>
@@ -69,16 +67,6 @@ const useStyles = themed(({ colors }) => ({
   },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.sm },
   middle: { flex: 1, justifyContent: 'center', alignItems: 'flex-start', gap: space.xl, paddingVertical: space.xxl },
-  logo: {
-    width: 80,
-    height: 80,
-    borderRadius: radius.xl,
-    backgroundColor: colors.mint,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   note: {
     alignSelf: 'stretch',
     padding: space.lg,

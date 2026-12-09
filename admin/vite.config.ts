@@ -5,4 +5,6 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [react()],
   server: { fs: { allow: ['..'] } },
+  // ছোট লোগোটা কোডের ভেতরেই থাকে, আলাদা ফাইল লাগে না
+  build: { assetsInlineLimit: 12 * 1024 },
 });

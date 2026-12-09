@@ -1,6 +1,12 @@
+import { Image, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { useTheme } from '@/theme/useTheme';
+
+const WORDMARK = require('../../assets/logo-wordmark.png');
+const WORDMARK_RATIO = 338 / 600;
+/** লোগো আর অ্যাপ আইকনের সবুজ (calm চেহারার deep) */
+const BRAND_GREEN = '#163D2C';
 
 // নিজের আঁকা সরল রেখার আইকন (ডিজাইন ক্যানভাসের আইকনগুলোই)। নতুন আইকন লাগলে এখানে যোগ করুন।
 const ICONS = {
@@ -117,17 +123,7 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
-export function Icon({
-  name,
-  size = 22,
-  color,
-  strokeWidth = 2,
-}: {
-  name: IconName;
-  size?: number;
-  color?: string;
-  strokeWidth?: number;
-}) {
+export function Icon({ name, size = 22, color, strokeWidth = 2 }: { name: IconName; size?: number; color?: string; strokeWidth?: number }) {
   const { colors } = useTheme();
   return (
     <Svg
@@ -145,35 +141,22 @@ export function Icon({
 }
 
 /** মেধা টাউনের চিহ্ন: খোলা বই, মাঝে অসীম */
-export function Logo({
-  width = 48,
-  color: colorProp,
-  accent: accentProp,
-}: {
-  width?: number;
-  color?: string;
-  accent?: string;
-}) {
-  const { colors } = useTheme();
-  const color = colorProp ?? colors.deep;
-  const accent = accentProp ?? colors.primary;
+/** মেধা টাউনের লোগো: অ্যাপ আইকনের মতোই গাঢ় সবুজ টালিতে সাদা "মেধা"। দুই চেহারাতেই একই, যাতে চেনা যায়। */
+export function Logo({ width = 48 }: { width?: number }) {
   return (
-    <Svg width={width} height={width} viewBox="0 0 32 32" fill="none" strokeWidth={2} accessibilityLabel="Medha Town">
-      <Path
-        d="M3.5 8C3.5 6.9 4.4 6 5.5 6H13.5C14.9 6 16 7.1 16 8.5V25.5C16 24.4 15.1 23.5 14 23.5H5.5C4.4 23.5 3.5 22.6 3.5 21.5V8Z"
-        stroke={color}
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M28.5 8C28.5 6.9 27.6 6 26.5 6H18.5C17.1 6 16 7.1 16 8.5V25.5C16 24.4 16.9 23.5 18 23.5H26.5C27.6 23.5 28.5 22.6 28.5 21.5V8Z"
-        stroke={color}
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M11 14.8C11 13.3 12.1 12.2 13.5 12.2C14.8 12.2 15.5 13.5 16 14.8C16.5 16.1 17.2 17.4 18.5 17.4C19.9 17.4 21 16.3 21 14.8C21 13.3 19.9 12.2 18.5 12.2C17.2 12.2 16.5 13.5 16 14.8C15.5 16.1 14.8 17.4 13.5 17.4C12.1 17.4 11 16.3 11 14.8Z"
-        stroke={accent}
-        strokeLinecap="round"
-      />
-    </Svg>
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel="Medha Town"
+      style={{
+        width,
+        height: width,
+        borderRadius: width * 0.22,
+        backgroundColor: BRAND_GREEN,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      <Image source={WORDMARK} resizeMode="contain" style={{ width: width * 0.8, height: width * 0.8 * WORDMARK_RATIO }} />
+    </View>
   );
 }
