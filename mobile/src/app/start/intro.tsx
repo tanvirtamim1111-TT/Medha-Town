@@ -1,9 +1,9 @@
-import { Redirect, router } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { DeepCard, FieldLabel, MultiPills, Segmented, SirBadge, StepHeader } from '@/components/bits';
-import { Screen } from '@/components/Screen';
+import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { subjectsFor } from '@/content';
 import { subjectName } from '@/lib/i18n';
@@ -16,10 +16,12 @@ import { useSetup } from './_layout';
 const SLOT_IDS: Slot[] = ['morning', 'afternoon', 'evening', 'night'];
 
 export default function Intro() {
-  const { profile } = useApp();
+  const { profile, savePrefs } = useApp();
   const { s, lang } = useStrings();
   const { setup, updatePrefs, totalSteps, finish, finished } = useSetup();
-  if (profile && !finished) return <Redirect href="/" />;
+  // প্রোফাইল থেকে "পড়ার লক্ষ্য আর সময়" বদলাতে এলে
+  const editing = useLocalSearchParams<{ edit?: string }>().edit === '1' && !!profile;
+  if (profile && !finished && !editing) return <Redirect href="/" />;
   if (!setup.classId) return <Redirect href="/start/student" />;
 
   const p = setup.prefs;
@@ -31,30 +33,50 @@ export default function Intro() {
     <Screen
       edges={['top', 'bottom']}
       top={
-        <View style={{ paddingHorizontal: space.page }}>
-          <StepHeader step={4} total={totalSteps} />
-        </View>
+        editing ? (
+          <TopBar />
+        ) : (
+          <View style={{ paddingHorizontal: space.page }}>
+            <StepHeader step={4} total={totalSteps} />
+          </View>
+        )
       }
       footer={
-        <Button
-          label={s.intro.go}
-          onPress={() => {
-            finish();
-            router.replace('/home');
-          }}
-        />
+        editing ? (
+          <Button
+            label={s.save}
+            onPress={() => {
+              savePrefs(p);
+              router.back();
+            }}
+          />
+        ) : (
+          <Button
+            label={s.intro.go}
+            onPress={() => {
+              finish();
+              router.replace('/home');
+            }}
+          />
+        )
       }>
-      <DeepCard style={{ marginTop: 18, gap: 10, borderRadius: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <SirBadge size={34} light letter={teacher.initial} />
-          <T variant="label" color={colors.onDeepMuted}>
-            {teacher.name}
-          </T>
-        </View>
-        <T color={colors.onDeep} style={{ fontFamily: fonts.heading, fontSize: 20, lineHeight: 30 }}>
-          {s.intro.hello(firstName)}
+      {editing ? (
+        <T variant="h1" style={{ fontSize: 28, lineHeight: 38 }}>
+          {s.me.goal}
         </T>
-      </DeepCard>
+      ) : (
+        <DeepCard style={{ marginTop: 18, gap: 10, borderRadius: 16 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <SirBadge size={34} light letter={teacher.initial} />
+            <T variant="label" color={colors.onDeepMuted}>
+              {teacher.name}
+            </T>
+          </View>
+          <T color={colors.onDeep} style={{ fontFamily: fonts.heading, fontSize: 20, lineHeight: 30 }}>
+            {s.intro.hello(firstName)}
+          </T>
+        </DeepCard>
+      )}
 
       <View style={{ gap: space.sm, marginTop: 22 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>

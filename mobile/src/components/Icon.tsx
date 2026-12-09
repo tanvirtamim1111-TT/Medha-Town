@@ -72,6 +72,47 @@ const ICONS = {
       <Path d="M12 11v6M12 7.5v.5" />
     </>
   ),
+  bell: <Path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20.5a2 2 0 0 0 4 0" />,
+  globe: (
+    <>
+      <Circle cx="12" cy="12" r="9" />
+      <Path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+    </>
+  ),
+  star: <Path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" />,
+  share: <Path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 13v7h14v-7" />,
+  help: (
+    <>
+      <Circle cx="12" cy="12" r="9" />
+      <Path d="M9.5 9.2a2.6 2.6 0 1 1 3.7 2.4c-.7.3-1.2 1-1.2 1.8v.6M12 17.2v.3" />
+    </>
+  ),
+  shield: <Path d="M12 3l8 3v6c0 4.8-3.3 8-8 9.5C7.3 20 4 16.8 4 12V6z" />,
+  file: <Path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" />,
+  download: <Path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14" />,
+  bookmark: <Path d="M7 3.5h10v17l-5-3.8-5 3.8z" />,
+  chart: <Path d="M4 20h16M7 16.5v-4M12 16.5V7.5M17 16.5v-6" />,
+  phone: (
+    <>
+      <Rect x="7" y="3" width="10" height="18" rx="2" />
+      <Path d="M11 17.5h2" />
+    </>
+  ),
+  trash: <Path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5" />,
+  text: <Path d="M3.5 18L8 6l4.5 12M5.2 14h5.6M14.5 18l3-7.5 3 7.5M15.6 15.5h3.8" />,
+  flag: <Path d="M5.5 21V4M5.5 4.5h12l-2.5 4 2.5 4h-12" />,
+  clock: (
+    <>
+      <Circle cx="12" cy="12" r="9" />
+      <Path d="M12 7v5l3.5 2" />
+    </>
+  ),
+  mail: (
+    <>
+      <Rect x="3" y="5.5" width="18" height="13" rx="2" />
+      <Path d="M3.5 7l8.5 6 8.5-6" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof ICONS;

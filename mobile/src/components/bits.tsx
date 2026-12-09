@@ -303,27 +303,48 @@ export function ListRow({
   value,
   onPress,
   last,
+  icon,
+  soon,
+  danger,
 }: {
   title: string;
   value?: string;
   onPress?: () => void;
   last?: boolean;
+  /** বাঁ পাশের ছোট গোল আইকন */
+  icon?: IconName;
+  /** এখনো তৈরি হয়নি: "শিগগির" দেখায়, চাপা যায় না */
+  soon?: boolean;
+  danger?: boolean;
 }) {
+  const { s } = useStrings();
+  const active = onPress && !soon;
   const body = (
     <>
-      <T variant="body" style={{ flex: 1 }}>
+      {icon ? (
+        <View style={[styles.rowIcon, danger ? { backgroundColor: '#FBEDEC' } : null]}>
+          <Icon name={icon} size={18} color={danger ? colors.danger : colors.primary} />
+        </View>
+      ) : null}
+      <T variant="body" style={{ flex: 1 }} color={danger ? colors.danger : soon ? colors.ink2 : undefined}>
         {title}
       </T>
-      {value ? (
-        <T variant="sub" color={colors.inkSoft}>
+      {soon ? (
+        <View style={styles.soon}>
+          <T variant="caption" color={colors.primary}>
+            {s.soon}
+          </T>
+        </View>
+      ) : value ? (
+        <T variant="sub" color={colors.inkSoft} numberOfLines={1} style={{ flexShrink: 1, textAlign: 'right' }}>
           {value}
         </T>
       ) : null}
-      {onPress ? <Icon name="forward" size={18} color={colors.ink2} /> : null}
+      {active ? <Icon name="forward" size={18} color={colors.ink2} /> : null}
     </>
   );
-  const style = [styles.row, last ? { borderBottomWidth: 0 } : null];
-  if (!onPress) return <View style={style}>{body}</View>;
+  const style = [styles.row, icon ? { gap: 12, minHeight: 56 } : null, last ? { borderBottomWidth: 0 } : null];
+  if (!active) return <View style={style}>{body}</View>;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={({ pressed }) => [...style, pressed ? { opacity: 0.6 } : null]}>
       {body}
@@ -478,6 +499,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.hairline,
   },
+  rowIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
+  soon: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: colors.mint },
   dot: {
     width: 32,
     height: 32,
