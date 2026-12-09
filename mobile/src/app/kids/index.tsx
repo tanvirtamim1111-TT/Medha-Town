@@ -8,11 +8,10 @@ import { Icon, Logo, type IconName } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { chaptersFor, decksFor, getChapter, getSubject, qasFor, subjectsFor, type Chapter, type Subject } from '@/content';
-import { bnDigits } from '@/lib/bn';
-import { bookLevel, CLASS_LABELS, levelLabel } from '@/lib/classes';
-import { TEACHERS } from '@/lib/prefs';
-import { kidLine, speak } from '@/lib/speak';
-import { useApp, useProfile } from '@/lib/store';
+import { bookLevel } from '@/lib/classes';
+import { levelName, subjectName } from '@/lib/i18n';
+import { kidBig, kidLine, kidWord, speak } from '@/lib/speak';
+import { useApp, useProfile, useStrings } from '@/lib/store';
 import { colors, fonts, radius, space } from '@/theme';
 
 // নার্সারি থেকে চতুর্থ শ্রেণি: বড় অক্ষর, বড় বোতাম, কোনো বিজ্ঞাপন বা AI নেই।
@@ -20,12 +19,13 @@ import { colors, fonts, radius, space } from '@/theme';
 export default function KidsHome() {
   const profile = useProfile();
   const subjects = subjectsFor(profile.classId, null);
-  const cardSubjects = subjects.filter((s) => s.kidCards);
+  const cardSubjects = subjects.filter((x) => x.kidCards);
   return cardSubjects.length ? <Letters subjects={cardSubjects} /> : <Books subjects={subjects} />;
 }
 
 function Header({ sub }: { sub?: string }) {
   const profile = useProfile();
+  const { s } = useStrings();
   return (
     <View style={styles.top}>
       <View style={{ flex: 1 }}>
@@ -40,12 +40,12 @@ function Header({ sub }: { sub?: string }) {
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="অভিভাবক"
+        accessibilityLabel={s.parent}
         onPress={() => router.push('/parent')}
         style={({ pressed }) => [styles.parent, pressed ? { backgroundColor: colors.mint } : null]}>
         <Icon name="lock" size={16} color={colors.ink2} />
         <T variant="smallMedium" color={colors.ink2}>
-          অভিভাবক
+          {s.parent}
         </T>
       </Pressable>
     </View>
@@ -56,12 +56,13 @@ function Header({ sub }: { sub?: string }) {
 function Letters({ subjects }: { subjects: Subject[] }) {
   const profile = useProfile();
   const { prefs, kidPos, setKidPos } = useApp();
+  const { s, lang } = useStrings();
   const [subjectId, setSubjectId] = useState(subjects[0].id);
   const level = bookLevel(profile.classId);
   const firstName = profile.name.split(' ')[0];
-  const teacher = TEACHERS[prefs.teacher];
+  const teacher = s.teachers[prefs.teacher];
 
-  const subject = subjects.find((s) => s.id === subjectId) ?? subjects[0];
+  const subject = subjects.find((x) => x.id === subjectId) ?? subjects[0];
   const decks = decksFor(subject.id);
   const own = decks.filter((d) => d.level === level);
   const cards = (own.length ? own : decks).flatMap((d) => d.cards);
@@ -70,13 +71,15 @@ function Letters({ subjects }: { subjects: Subject[] }) {
 
   if (!card) return <Screen>{<Header />}</Screen>;
 
-  const line = kidLine(subject.id, card, firstName);
+  const line = kidLine(subject.id, card, lang, firstName);
+  const big = kidBig(subject.id, card, lang);
+  const word = kidWord(subject.id, card, lang);
   const pictures = Array.from(card.picture);
   const today = [0, 1, 2].map((k) => (pos + k) % cards.length).filter((v, i, a) => a.indexOf(v) === i);
 
   function go(index: number) {
     setKidPos(subject.id, index);
-    const next = kidLine(subject.id, cards[index]);
+    const next = kidLine(subject.id, cards[index], lang);
     speak(next.speech, next.lang);
   }
 
@@ -87,7 +90,7 @@ function Letters({ subjects }: { subjects: Subject[] }) {
       {subjects.length > 1 ? (
         <View style={{ marginTop: 14 }}>
           <Segmented
-            options={subjects.map((s) => ({ id: s.id, label: s.name }))}
+            options={subjects.map((x) => ({ id: x.id, label: subjectName(x, lang) }))}
             value={subject.id}
             onChange={setSubjectId}
           />
@@ -104,18 +107,18 @@ function Letters({ subjects }: { subjects: Subject[] }) {
         </DeepCard>
       </Pressable>
 
-      <View style={styles.card} accessibilityLabel={`${card.big}, ${card.word}`}>
+      <View style={styles.card} accessibilityLabel={`${big}, ${word}`}>
         <View style={[styles.cardRow, pictures.length > 1 ? { flexDirection: 'column', gap: 0 } : null]}>
-          <T style={styles.big}>{card.big}</T>
+          <T style={styles.big}>{big}</T>
           <T style={pictures.length > 1 ? styles.pictures : styles.picture}>{card.picture}</T>
         </View>
-        <T style={styles.word}>{card.word}</T>
+        <T style={styles.word}>{word}</T>
       </View>
 
       <View style={styles.pair}>
-        <KidButton label="আবার শুনি" icon="speaker" onPress={() => speak(line.speech, line.lang)} />
+        <KidButton label={s.kids.listen} icon="speaker" onPress={() => speak(line.speech, line.lang)} />
         <KidButton
-          label={pos === cards.length - 1 ? 'আবার শুরু' : 'পরেরটা'}
+          label={pos === cards.length - 1 ? s.kids.again : s.kids.next}
           icon={pos === cards.length - 1 ? 'check' : 'forward'}
           filled
           onPress={() => go((pos + 1) % cards.length)}
@@ -124,20 +127,20 @@ function Letters({ subjects }: { subjects: Subject[] }) {
 
       <View style={styles.today}>
         <T variant="sub" color={colors.ink2}>
-          আজকের পড়া
+          {s.kids.today}
         </T>
-        <View style={styles.todayRow} accessibilityLabel="আজকের পড়া">
+        <View style={styles.todayRow} accessibilityLabel={s.kids.today}>
           {today.map((i) => {
             const on = i === pos;
             return (
               <Pressable
                 key={i}
                 accessibilityRole="button"
-                accessibilityLabel={cards[i].big}
+                accessibilityLabel={kidBig(subject.id, cards[i], lang)}
                 accessibilityState={{ selected: on }}
                 onPress={() => go(i)}
                 style={[styles.step, on ? styles.stepOn : null]}>
-                <T style={[styles.stepText, { color: on ? colors.onDeep : colors.inkSoft }]}>{cards[i].big}</T>
+                <T style={[styles.stepText, { color: on ? colors.onDeep : colors.inkSoft }]}>{kidBig(subject.id, cards[i], lang)}</T>
               </Pressable>
             );
           })}
@@ -151,6 +154,7 @@ function Letters({ subjects }: { subjects: Subject[] }) {
 function Books({ subjects }: { subjects: Subject[] }) {
   const profile = useProfile();
   const { lastChapterId } = useApp();
+  const { s, lang } = useStrings();
   const { width } = useWindowDimensions();
   const level = bookLevel(profile.classId);
   const firstName = profile.name.split(' ')[0];
@@ -159,8 +163,8 @@ function Books({ subjects }: { subjects: Subject[] }) {
   const last = lastChapterId ? getChapter(lastChapterId) : undefined;
   let current: Chapter | undefined = last && last.level === level ? last : undefined;
   if (!current) {
-    for (const s of subjects) {
-      current = chaptersFor(s.id, level)[0];
+    for (const sub of subjects) {
+      current = chaptersFor(sub.id, level)[0];
       if (current) break;
     }
   }
@@ -168,49 +172,50 @@ function Books({ subjects }: { subjects: Subject[] }) {
 
   return (
     <Screen>
-      <Header sub={CLASS_LABELS[profile.classId]} />
+      <Header sub={s.classes[profile.classId]} />
 
       <DeepCard style={styles.hello}>
         <View style={styles.mark}>
           <Logo width={30} color={colors.onDeepSoft} accent={colors.onDeepSoft} />
         </View>
         <T style={styles.helloText} color={colors.onDeep}>
-          আজ কী পড়বে, {firstName}?
+          {s.kids.read(firstName)}
         </T>
       </DeepCard>
 
       {current && currentSubject ? (
         <>
-          <SectionTitle title={current === last ? 'চালিয়ে যাও' : 'আজ থেকে শুরু'} />
+          <SectionTitle title={current === last ? s.continue : s.startHere} />
           <View style={styles.now}>
             <View style={{ gap: 4 }}>
               <T variant="smallMedium" color={colors.inkSoft}>
-                {currentSubject.name}, অধ্যায় {bnDigits(current.no)}
+                {s.where(subjectName(currentSubject, lang), current.no)}
               </T>
               <T variant="h2">{current.title}</T>
               <T variant="sub" color={colors.inkSoft}>
-                {bnDigits(qasFor(current.id).length)}টি প্রশ্নের উত্তর
+                {s.answers(qasFor(current.id).length)}
               </T>
             </View>
-            <Button label="পড়া খোলো" onPress={() => router.push(`/chapter/${current.id}`)} style={{ minHeight: 50 }} />
+            <Button label={s.openLesson} onPress={() => router.push(`/chapter/${current.id}`)} style={{ minHeight: 50 }} />
           </View>
         </>
       ) : null}
 
-      <SectionTitle title="আমার বই" />
+      <SectionTitle title={s.myBooks} />
       <View style={styles.grid}>
-        {subjects.map((s) => {
-          const count = chaptersFor(s.id, level).length;
+        {subjects.map((sub) => {
+          const count = chaptersFor(sub.id, level).length;
+          const name = subjectName(sub, lang);
           return (
             <Pressable
-              key={s.id}
+              key={sub.id}
               accessibilityRole="button"
-              accessibilityLabel={s.name}
-              onPress={() => router.push(`/subject/${s.id}`)}
+              accessibilityLabel={name}
+              onPress={() => router.push(`/subject/${sub.id}`)}
               style={({ pressed }) => [{ width: coverWidth, gap: space.sm }, pressed ? { opacity: 0.8 } : null]}>
-              <BookCover title={s.name} foot={levelLabel(profile.classId)} tone={s.tone} width={coverWidth} height={136} />
+              <BookCover title={name} foot={levelName(s, profile.classId)} tone={sub.tone} width={coverWidth} height={136} />
               <T variant="small" color={colors.ink2}>
-                {count ? `${bnDigits(count)}টি অধ্যায়` : 'শিগগির আসছে'}
+                {count ? s.chapters(count) : s.comingSoon}
               </T>
             </Pressable>
           );

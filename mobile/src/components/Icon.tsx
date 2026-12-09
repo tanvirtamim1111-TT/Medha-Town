@@ -113,7 +113,7 @@ export function Logo({
   accent?: string;
 }) {
   return (
-    <Svg width={width} height={width} viewBox="0 0 32 32" fill="none" strokeWidth={2} accessibilityLabel="মেধা টাউন">
+    <Svg width={width} height={width} viewBox="0 0 32 32" fill="none" strokeWidth={2} accessibilityLabel="Medha Town">
       <Path
         d="M3.5 8C3.5 6.9 4.4 6 5.5 6H13.5C14.9 6 16 7.1 16 8.5V25.5C16 24.4 15.1 23.5 14 23.5H5.5C4.4 23.5 3.5 22.6 3.5 21.5V8Z"
         stroke={color}

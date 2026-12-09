@@ -28,20 +28,8 @@ export const DEFAULT_PREFS: Prefs = {
   slot: 'evening',
 };
 
-export const TEACHERS: Record<TeacherId, { name: string; short: string; initial: string; voice: string }> = {
-  sir: { name: 'মেধা স্যার', short: 'স্যার', initial: 'স', voice: 'পুরুষ কণ্ঠ' },
-  apa: { name: 'মেধা আপা', short: 'আপা', initial: 'আ', voice: 'নারী কণ্ঠ' },
-};
-
-export const SPEED_LABELS: Record<Speed, string> = { slow: 'ধীরে', normal: 'স্বাভাবিক', fast: 'দ্রুত' };
-export const TERMS_LABELS: Record<Terms, string> = { bn: 'শুধু বাংলা', both: 'পাশে ইংরেজিও' };
-export const SLOT_LABELS: Record<Slot, string> = { morning: 'সকাল', afternoon: 'বিকেল', evening: 'সন্ধ্যা', night: 'রাত' };
-export const DAILY_OPTIONS: { id: string; minutes: number; label: string }[] = [
-  { id: '30', minutes: 30, label: '৩০ মিনিট' },
-  { id: '60', minutes: 60, label: '১ ঘণ্টা' },
-  { id: '120', minutes: 120, label: '২ ঘণ্টা' },
-  { id: '180', minutes: 180, label: '৩ ঘণ্টা+' },
-];
+/** দিনে কতক্ষণ পড়বে: বাছাইয়ের ঘর (নাম ভাষার লেখায়) */
+export const DAILY_MINUTES = [30, 60, 120, 180] as const;
 
 function pick<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
   return typeof value === 'string' && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;

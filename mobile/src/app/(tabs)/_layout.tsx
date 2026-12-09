@@ -5,19 +5,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { isKidsClass } from '@/lib/classes';
-import { useApp } from '@/lib/store';
+import { useApp, useStrings } from '@/lib/store';
 import { colors, fonts } from '@/theme';
 
-const TABS: { name: string; title: string; icon: IconName }[] = [
-  { name: 'home', title: 'পড়ার টেবিল', icon: 'desk' },
-  { name: 'books', title: 'আমার বই', icon: 'book' },
-  { name: 'ask', title: 'টিউটর', icon: 'chat' },
-  { name: 'me', title: 'প্রোফাইল', icon: 'user' },
+const TABS: { name: 'home' | 'books' | 'ask' | 'me'; icon: IconName }[] = [
+  { name: 'home', icon: 'desk' },
+  { name: 'books', icon: 'book' },
+  { name: 'ask', icon: 'chat' },
+  { name: 'me', icon: 'user' },
 ];
 
 // পঞ্চম থেকে দশম শ্রেণির জন্য। শিশুরা এখানে আসে না।
 export default function TabsLayout() {
   const { profile } = useApp();
+  const { s } = useStrings();
   const insets = useSafeAreaInsets();
   if (!profile) return <Redirect href="/welcome" />;
   if (isKidsClass(profile.classId)) return <Redirect href="/kids" />;
@@ -44,7 +45,7 @@ export default function TabsLayout() {
           key={t.name}
           name={t.name}
           options={{
-            title: t.title,
+            title: s.tabs[t.name],
             tabBarIcon: ({ focused }) => (
               <View
                 style={{

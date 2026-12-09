@@ -9,42 +9,6 @@ export type GroupId = (typeof GROUP_IDS)[number];
 // একই বই যেসব শ্রেণি পড়ে, তাদের এক "বইয়ের স্তর"। নবম-দশমের বই একই।
 export type BookLevel = Exclude<ClassId, '9' | '10'> | '9-10';
 
-export const CLASS_LABELS: Record<ClassId, string> = {
-  nursery: 'নার্সারি',
-  kg: 'কেজি',
-  '1': 'প্রথম শ্রেণি',
-  '2': 'দ্বিতীয় শ্রেণি',
-  '3': 'তৃতীয় শ্রেণি',
-  '4': 'চতুর্থ শ্রেণি',
-  '5': 'পঞ্চম শ্রেণি',
-  '6': 'ষষ্ঠ শ্রেণি',
-  '7': 'সপ্তম শ্রেণি',
-  '8': 'অষ্টম শ্রেণি',
-  '9': 'নবম শ্রেণি',
-  '10': 'দশম শ্রেণি',
-};
-
-export const CLASS_SHORT: Record<ClassId, string> = {
-  nursery: 'নার্সারি',
-  kg: 'কেজি',
-  '1': '১ম',
-  '2': '২য়',
-  '3': '৩য়',
-  '4': '৪র্থ',
-  '5': '৫ম',
-  '6': '৬ষ্ঠ',
-  '7': '৭ম',
-  '8': '৮ম',
-  '9': '৯ম',
-  '10': '১০ম',
-};
-
-export const GROUP_LABELS: Record<GroupId, string> = {
-  science: 'বিজ্ঞান',
-  humanities: 'মানবিক',
-  business: 'ব্যবসায় শিক্ষা',
-};
-
 const KIDS: ReadonlySet<ClassId> = new Set(['nursery', 'kg', '1', '2', '3', '4']);
 
 export function isClassId(value: unknown): value is ClassId {
@@ -73,9 +37,4 @@ export function needsGroup(classId: ClassId): boolean {
 
 export function bookLevel(classId: ClassId): BookLevel {
   return classId === '9' || classId === '10' ? '9-10' : classId;
-}
-
-/** বইয়ের মলাটে লেখার জন্য: নবম-দশমের বই একই */
-export function levelLabel(classId: ClassId): string {
-  return needsGroup(classId) ? 'নবম-দশম' : CLASS_LABELS[classId];
 }

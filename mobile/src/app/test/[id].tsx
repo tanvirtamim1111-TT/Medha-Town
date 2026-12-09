@@ -8,9 +8,7 @@ import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { getChapter, getQA, qasFor, type QA } from '@/content';
-import { bnDigits } from '@/lib/bn';
-import { TEACHERS } from '@/lib/prefs';
-import { useApp } from '@/lib/store';
+import { useApp, useStrings } from '@/lib/store';
 import { colors, fonts, radius, space } from '@/theme';
 
 // পড়া ধরা: শিক্ষক প্রশ্ন করেন, খাতায় লেখার মতো করে উত্তর লেখো, তারপর বইয়ের উত্তরের সাথে মেলাও।
@@ -24,6 +22,7 @@ type Phase = 'answer' | 'check' | 'done';
 export default function Test() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile, prefs, review, recordAnswer, recordTest } = useApp();
+  const { s } = useStrings();
   const reviewMode = id === 'review';
   const chapter = reviewMode ? undefined : getChapter(String(id));
 
@@ -46,7 +45,7 @@ export default function Test() {
   if (!profile) return <Redirect href="/welcome" />;
   if (!reviewMode && !chapter) return <Redirect href="/" />;
 
-  const teacher = TEACHERS[prefs.teacher];
+  const teacher = s.teachers[prefs.teacher];
   const qa = pool.find((q) => q.id === queue[pos]);
   const index = qa ? pool.indexOf(qa) : -1;
   const isRetry = !!qa && first[qa.id] !== undefined;
@@ -81,14 +80,14 @@ export default function Test() {
 
   const footer =
     phase === 'answer' ? (
-      <Button label={text.trim() ? 'উত্তর মেলাও' : 'উত্তর দেখাও'} onPress={() => setPhase('check')} />
+      <Button label={text.trim() ? s.test.check : s.test.show} onPress={() => setPhase('check')} />
     ) : phase === 'check' ? (
       <View style={styles.pair}>
-        <Button label="মেলেনি" variant="outline" style={{ flex: 1 }} onPress={() => judge(false)} />
-        <Button label="মিলেছে" style={{ flex: 1.3 }} onPress={() => judge(true)} />
+        <Button label={s.test.no} variant="outline" style={{ flex: 1 }} onPress={() => judge(false)} />
+        <Button label={s.test.yes} style={{ flex: 1.3 }} onPress={() => judge(true)} />
       </View>
     ) : (
-      <Button label="শেষ" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      <Button label={s.test.finish} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
     );
 
   return (
@@ -96,7 +95,7 @@ export default function Test() {
       <View style={styles.head}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="ফিরে যাও"
+          accessibilityLabel={s.back}
           hitSlop={8}
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           style={({ pressed }) => [styles.back, pressed ? { backgroundColor: colors.mint } : null]}>
@@ -104,15 +103,15 @@ export default function Test() {
         </Pressable>
         <View style={{ flex: 1 }}>
           <T variant="h2" style={{ lineHeight: 28 }}>
-            পড়া ধরা
+            {s.test.title}
           </T>
           <T variant="small" color={colors.ink2} numberOfLines={1}>
-            {chapter ? chapter.title : 'আবার দেখা দরকার'}
+            {chapter ? chapter.title : s.test.review}
           </T>
         </View>
         {phase !== 'done' && qa ? (
           <T variant="label" color={colors.deep}>
-            প্রশ্ন {bnDigits(index + 1)} / {bnDigits(pool.length)}
+            {s.test.counter(index + 1, pool.length)}
           </T>
         ) : null}
       </View>
@@ -133,11 +132,11 @@ export default function Test() {
           </View>
           {phase !== 'done' && pendingRetry.length ? (
             <T variant="small" color={colors.ink2}>
-              {pendingRetry.map((n) => bnDigits(n)).join(', ')} নম্বর ভুল হয়েছিল। শেষে আবার আসবে।
+              {s.test.retryLater(pendingRetry.map((n) => s.num(n)).join(', '))}
             </T>
           ) : phase !== 'done' && isRetry ? (
             <T variant="small" color={colors.ink2}>
-              এটা আগে ভুল হয়েছিল। আরেকবার চেষ্টা করো।
+              {s.test.retryNow}
             </T>
           ) : null}
         </View>
@@ -147,15 +146,15 @@ export default function Test() {
         <>
           <DeepCard style={{ marginTop: space.lg, gap: 4 }}>
             <T variant="smallMedium" color={colors.onDeepMuted}>
-              পড়া ধরা শেষ
+              {s.test.over}
             </T>
             {pool.length ? (
               <T color={colors.onDeep} style={styles.score}>
-                {bnDigits(pool.length)}টায় {bnDigits(rightCount)}টা ঠিক
+                {s.test.score(rightCount, pool.length)}
               </T>
             ) : (
               <T variant="body" color={colors.onDeep}>
-                এখানে এখনো কোনো প্রশ্ন নেই।
+                {s.test.empty}
               </T>
             )}
           </DeepCard>
@@ -163,7 +162,7 @@ export default function Test() {
             <View style={styles.note}>
               <View style={styles.dot} />
               <T variant="sub" color={colors.inkSoft} style={{ flex: 1 }}>
-                ভুলগুলো “আবার দেখা দরকার” তালিকায় রাখা হলো। পরপর দুবার ঠিক হলে সরে যাবে।
+                {s.test.savedWrong}
               </T>
             </View>
           ) : null}
@@ -172,7 +171,7 @@ export default function Test() {
         <>
           <DeepCard style={{ marginTop: space.lg, gap: 8 }}>
             <T variant="smallMedium" color={colors.onDeepMuted}>
-              {teacher.name} জিজ্ঞেস করছেন
+              {s.test.asks(teacher.name)}
             </T>
             <T color={colors.onDeep} style={styles.question}>
               {qa.q}
@@ -180,7 +179,7 @@ export default function Test() {
           </DeepCard>
 
           <T variant="label" style={{ marginTop: space.lg, marginBottom: 6, paddingLeft: 4 }}>
-            তোমার উত্তর
+            {s.test.yourAnswer}
           </T>
           <View style={[styles.paper, { height: height + 16 }]}>
             {Array.from({ length: Math.ceil(height / LINE) }, (_, i) => (
@@ -192,9 +191,9 @@ export default function Test() {
               onChangeText={setText}
               editable={phase === 'answer'}
               multiline
-              placeholder="এখানে লেখো"
+              placeholder={s.test.writeHere}
               placeholderTextColor={colors.placeholder}
-              accessibilityLabel="তোমার উত্তর"
+              accessibilityLabel={s.test.yourAnswer}
               {...(Platform.OS === 'web' ? { numberOfLines: 1 } : null)}
               onContentSizeChange={(e) => setHeight(Math.max(LINE * 3, Math.ceil(e.nativeEvent.contentSize.height / LINE) * LINE))}
               style={[styles.write, { height }]}
@@ -208,14 +207,14 @@ export default function Test() {
                   <Icon name="book" size={15} color={colors.white} />
                 </View>
                 <T variant="label" color={colors.deep}>
-                  বইয়ের উত্তর
+                  {s.test.bookAnswer}
                 </T>
               </View>
               <T variant="body" color={colors.deep}>
                 {qa.a}
               </T>
               <T variant="label" color={colors.deep} style={{ marginTop: 4 }}>
-                তোমার উত্তর মিলেছে?
+                {s.test.matched}
               </T>
             </View>
           ) : null}

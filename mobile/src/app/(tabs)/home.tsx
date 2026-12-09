@@ -7,27 +7,28 @@ import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { chaptersFor, getChapter, getQA, getSubject, qasFor, subjectsFor, type Chapter } from '@/content';
-import { bnDigits, greeting } from '@/lib/bn';
-import { bookLevel, CLASS_LABELS, GROUP_LABELS, levelLabel } from '@/lib/classes';
-import { useApp, useProfile } from '@/lib/store';
+import { bookLevel } from '@/lib/classes';
+import { classLine, levelName, subjectName } from '@/lib/i18n';
+import { useApp, useProfile, useStrings } from '@/lib/store';
 import { colors, radius, space } from '@/theme';
 
 export default function Home() {
   const profile = useProfile();
   const { lastChapterId, now, prefs, review } = useApp();
+  const { s, lang } = useStrings();
   const level = bookLevel(profile.classId);
   // কঠিন লাগা বিষয়গুলো আগে
   const hard = new Set(prefs.hard);
   const all = subjectsFor(profile.classId, profile.group);
-  const subjects = [...all.filter((s) => hard.has(s.id)), ...all.filter((s) => !hard.has(s.id))];
+  const subjects = [...all.filter((x) => hard.has(x.id)), ...all.filter((x) => !hard.has(x.id))];
   const firstName = profile.name.split(' ')[0];
 
   // শেষ যেখানে ছিল; নতুন হলে প্রথম বইয়ের প্রথম অধ্যায়
   const last = lastChapterId ? getChapter(lastChapterId) : undefined;
   let current: Chapter | undefined = last;
   if (!current) {
-    for (const s of subjects) {
-      current = chaptersFor(s.id, level)[0];
+    for (const sub of subjects) {
+      current = chaptersFor(sub.id, level)[0];
       if (current) break;
     }
   }
@@ -38,7 +39,7 @@ export default function Home() {
       const qa = getQA(r.qaId);
       const chapter = qa ? getChapter(qa.chapterId) : undefined;
       const subject = chapter ? getSubject(chapter.subjectId) : undefined;
-      return qa ? { id: r.qaId, q: qa.q, sub: `${subject?.name ?? ''}, পড়া ধরায় ${bnDigits(r.misses)} বার ভুল` } : null;
+      return qa ? { id: r.qaId, q: qa.q, sub: s.home.reviewMiss(subject ? subjectName(subject, lang) : '', r.misses) } : null;
     })
     .filter((x): x is { id: string; q: string; sub: string } => !!x);
 
@@ -47,11 +48,10 @@ export default function Home() {
       <View style={styles.header}>
         <View style={{ flex: 1, gap: 2 }}>
           <T variant="h1" numberOfLines={2}>
-            {greeting(now)}, {firstName}
+            {s.greeting(now)}, {firstName}
           </T>
           <T variant="sub" color={colors.ink2}>
-            {CLASS_LABELS[profile.classId]}
-            {profile.group ? `, ${GROUP_LABELS[profile.group]} বিভাগ` : ''}
+            {classLine(s, profile.classId, profile.group)}
           </T>
         </View>
         <Avatar name={profile.name} onPress={() => router.navigate('/me')} />
@@ -60,25 +60,25 @@ export default function Home() {
       <DeepCard style={{ marginTop: 20, gap: 14, paddingHorizontal: 16 }}>
         <View style={{ gap: 4, paddingHorizontal: 4 }}>
           <T variant="h2" color={colors.onDeep} style={{ fontSize: 23, lineHeight: 32 }}>
-            কী জানতে চাও?
+            {s.home.askTitle}
           </T>
           <T variant="sub" color={colors.onDeepMuted}>
-            বইয়ের প্রশ্ন, বাড়ির কাজ, না বোঝা যেকোনো কিছু।
+            {s.home.askSub}
           </T>
         </View>
         <View style={styles.askRow}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="এখানে প্রশ্ন লেখো"
+            accessibilityLabel={s.home.askField}
             onPress={() => router.navigate('/ask')}
             style={({ pressed }) => [styles.askField, pressed ? { backgroundColor: colors.mint } : null]}>
             <T variant="body" color="#5E7568">
-              এখানে প্রশ্ন লেখো
+              {s.home.askField}
             </T>
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="খাতার ছবি তুলে দেখাও"
+            accessibilityLabel={s.home.photo}
             onPress={() => router.push('/plan')}
             style={({ pressed }) => [styles.round, pressed ? { backgroundColor: colors.deepEdge } : null]}>
             <Icon name="camera" color={colors.onDeep} />
@@ -88,28 +88,28 @@ export default function Home() {
 
       {current && currentSubject ? (
         <>
-          <SectionTitle title={last ? 'চালিয়ে যাও' : 'আজ থেকে শুরু'} />
+          <SectionTitle title={last ? s.continue : s.startHere} />
           <View style={styles.now}>
             <View style={{ gap: 4 }}>
               <T variant="smallMedium" color={colors.inkSoft}>
-                {currentSubject.name}, অধ্যায় {bnDigits(current.no)}
+                {s.where(subjectName(currentSubject, lang), current.no)}
               </T>
               <T variant="h2">{current.title}</T>
               <T variant="sub" color={colors.inkSoft}>
-                {bnDigits(qasFor(current.id).length)}টি প্রশ্নের উত্তর
+                {s.answers(qasFor(current.id).length)}
               </T>
             </View>
-            <Button label="পড়া খোলো" onPress={() => router.push(`/chapter/${current.id}`)} style={{ minHeight: 50 }} />
+            <Button label={s.openLesson} onPress={() => router.push(`/chapter/${current.id}`)} style={{ minHeight: 50 }} />
           </View>
         </>
       ) : null}
 
       {weak.length ? (
         <>
-          <SectionTitle title="আবার দেখা দরকার" right={`${bnDigits(weak.length)}টি`} />
+          <SectionTitle title={s.home.review} right={s.num(weak.length)} />
           <View style={styles.weak}>
             <T variant="small" color={colors.ink2}>
-              পরপর দুবার ঠিক হলে তালিকা থেকে সরে যাবে।
+              {s.home.reviewNote}
             </T>
             {weak.slice(0, 3).map((w) => (
               <View key={w.id} style={styles.weakRow}>
@@ -124,25 +124,26 @@ export default function Home() {
                 </View>
               </View>
             ))}
-            <Button label="আবার দেখো" variant="outline" small onPress={() => router.push('/test/review')} />
+            <Button label={s.home.reviewAgain} variant="outline" small onPress={() => router.push('/test/review')} />
           </View>
         </>
       ) : null}
 
-      <SectionTitle title="আমার বই" right="সব বই" onRight={() => router.navigate('/books')} />
+      <SectionTitle title={s.myBooks} right={s.home.allBooks} onRight={() => router.navigate('/books')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.shelf} contentContainerStyle={styles.shelfIn}>
-        {subjects.map((s) => {
-          const count = chaptersFor(s.id, level).length;
+        {subjects.map((sub) => {
+          const count = chaptersFor(sub.id, level).length;
+          const name = subjectName(sub, lang);
           return (
             <Pressable
-              key={s.id}
+              key={sub.id}
               accessibilityRole="button"
-              accessibilityLabel={s.name}
-              onPress={() => router.push(`/subject/${s.id}`)}
+              accessibilityLabel={name}
+              onPress={() => router.push(`/subject/${sub.id}`)}
               style={({ pressed }) => [styles.book, pressed ? { opacity: 0.8 } : null]}>
-              <BookCover title={s.name} foot={levelLabel(profile.classId)} tone={s.tone} width={118} height={128} />
+              <BookCover title={name} foot={levelName(s, profile.classId)} tone={sub.tone} width={118} height={128} />
               <T variant="small" color={colors.ink2}>
-                {count ? `${bnDigits(count)}টি অধ্যায়` : 'শিগগির আসছে'}
+                {count ? s.chapters(count) : s.comingSoon}
               </T>
             </Pressable>
           );

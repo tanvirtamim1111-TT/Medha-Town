@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AppState as RNAppState } from 'react-native';
 
 import { isClassId, type ClassId, type GroupId } from './classes';
+import { isLang, STRINGS, type Lang, type Strings } from './i18n';
 import { DEFAULT_PREFS, parsePrefs, type Prefs } from './prefs';
 import { consumeQuestion, currentQuota, dayKey, refundQuestion, remainingQuestions, type QuotaState } from './quota';
 import { applyAnswer, parseReview, type ReviewItem } from './review';
@@ -19,6 +20,8 @@ export type Profile = {
 export type TestRecord = { chapterId: string; right: number; total: number; day: string };
 
 type Saved = {
+  /** অ্যাপের ভাষা; বের হলেও থেকে যায় */
+  lang: Lang;
   profile: Profile | null;
   prefs: Prefs;
   premium: boolean;
@@ -36,6 +39,7 @@ type Saved = {
 
 const STORAGE_KEY = 'medha-town/v1';
 const EMPTY: Saved = {
+  lang: 'en',
   profile: null,
   prefs: DEFAULT_PREFS,
   premium: false,
@@ -56,6 +60,7 @@ type AppState = Saved & {
   remaining: number;
   /** যেসব অধ্যায় খোলা হয়েছে */
   seen: string[];
+  setLang: (lang: Lang) => void;
   saveProfile: (profile: Profile, prefs?: Prefs) => void;
   savePrefs: (prefs: Prefs) => void;
   /** একটা প্রশ্ন খরচ করে; সীমা শেষ হলে false */
@@ -98,6 +103,7 @@ function parseSaved(raw: string | null): Saved {
       for (const [k, v] of Object.entries(data.kidPos)) if (typeof v === 'number' && v >= 0) kidPos[k] = Math.floor(v);
     }
     return {
+      lang: isLang(data.lang) ? data.lang : 'en',
       profile,
       prefs: parsePrefs(data.prefs),
       premium: data.premium === true,
@@ -155,6 +161,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(timer);
   }, [commit]);
 
+  const setLang = useCallback((lang: Lang) => commit({ ...savedRef.current, lang }), [commit]);
+
   const saveProfile = useCallback(
     (profile: Profile, prefs?: Prefs) => commit({ ...savedRef.current, profile, prefs: prefs ?? savedRef.current.prefs }),
     [commit],
@@ -210,10 +218,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const resetAll = useCallback(async () => {
-    savedRef.current = EMPTY;
-    setSaved(EMPTY);
-    await AsyncStorage.removeItem(STORAGE_KEY).catch(() => undefined);
-  }, []);
+    // ভাষা ছাড়া সব মুছে যায়
+    commit({ ...EMPTY, lang: savedRef.current.lang });
+  }, [commit]);
 
   const value = useMemo<AppState>(
     () => ({
@@ -223,6 +230,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       seen: Object.keys(saved.seenOn),
       ready,
       now,
+      setLang,
       saveProfile,
       savePrefs,
       spendQuestion,
@@ -235,7 +243,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       draft,
       setDraft,
     }),
-    [saved, now, ready, saveProfile, savePrefs, spendQuestion, refund, setLastChapter, recordAnswer, recordTest, setKidPos, resetAll, draft],
+    [saved, now, ready, setLang, saveProfile, savePrefs, spendQuestion, refund, setLastChapter, recordAnswer, recordTest, setKidPos, resetAll, draft],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
@@ -252,4 +260,10 @@ export function useProfile(): Profile {
   const { profile } = useApp();
   if (!profile) throw new Error('Profile required');
   return profile;
+}
+
+/** এখনকার ভাষার লেখা */
+export function useStrings(): { s: Strings; lang: Lang } {
+  const { lang } = useApp();
+  return { s: STRINGS[lang], lang };
 }

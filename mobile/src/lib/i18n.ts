@@ -1,0 +1,548 @@
+import type { Subject } from '@/content/types';
+
+import { bnDigits } from './bn';
+import type { ClassId, GroupId } from './classes';
+import type { Slot, Speed, TeacherId, Terms } from './prefs';
+
+// অ্যাপের সব লেখা এখানে, দুই ভাষায়। ডিফল্ট সহজ ইংরেজি; প্রোফাইল বা শুরুর পাতা থেকে বাংলা বাছা যায়।
+// বইয়ের অধ্যায় আর প্রশ্ন-উত্তর পাঠ্যবইয়ের ভাষাতেই থাকে, এখানে না।
+
+export type Lang = 'en' | 'bn';
+export const LANGS: { id: Lang; label: string }[] = [
+  { id: 'en', label: 'English' },
+  { id: 'bn', label: 'বাংলা' },
+];
+
+type Teacher = { name: string; short: string; initial: string; voice: string };
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+const en = {
+  appName: 'Medha Town',
+  num: (n: number | string) => String(n),
+  back: 'Go back',
+  close: 'Close',
+  profile: 'Profile',
+  step: (n: number, total: number) => `Step ${n} / ${total}`,
+  save: 'Save',
+  next: 'Next',
+  start: 'Start',
+  comingSoon: 'Coming soon',
+  parent: 'Parent',
+  settings: 'Settings',
+  language: 'Language',
+  chapters: (n: number) => plural(n, 'chapter', 'chapters'),
+  answers: (n: number) => plural(n, 'question with answer', 'questions with answers'),
+  questions: (n: number) => plural(n, 'question', 'questions'),
+  chapterNo: (n: number) => `Chapter ${n}`,
+  where: (subject: string, n: number) => `${subject}, Chapter ${n}`,
+  continue: 'Continue',
+  startHere: 'Start here',
+  openLesson: 'Open lesson',
+  myBooks: 'My books',
+
+  classes: {
+    nursery: 'Nursery',
+    kg: 'KG',
+    '1': 'Class 1',
+    '2': 'Class 2',
+    '3': 'Class 3',
+    '4': 'Class 4',
+    '5': 'Class 5',
+    '6': 'Class 6',
+    '7': 'Class 7',
+    '8': 'Class 8',
+    '9': 'Class 9',
+    '10': 'Class 10',
+  } as Record<ClassId, string>,
+  classShort: {
+    nursery: 'Nursery',
+    kg: 'KG',
+    '1': '1',
+    '2': '2',
+    '3': '3',
+    '4': '4',
+    '5': '5',
+    '6': '6',
+    '7': '7',
+    '8': '8',
+    '9': '9',
+    '10': '10',
+  } as Record<ClassId, string>,
+  groups: { science: 'Science', humanities: 'Humanities', business: 'Business Studies' } as Record<GroupId, string>,
+  /** নবম-দশমের বই একই */
+  nineTen: 'Class 9–10',
+  classWithGroup: (cls: string, group: string) => `${cls}, ${group}`,
+  textbookLine: (level: string) => `${level}, NCTB textbook`,
+
+  teachers: {
+    sir: { name: 'Medha Sir', short: 'Sir', initial: 'S', voice: 'Male voice' },
+    apa: { name: 'Medha Apa', short: 'Apa', initial: 'A', voice: 'Female voice' },
+  } as Record<TeacherId, Teacher>,
+  speeds: { slow: 'Slow', normal: 'Normal', fast: 'Fast' } as Record<Speed, string>,
+  terms: { bn: 'Bangla only', both: 'With English' } as Record<Terms, string>,
+  slots: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' } as Record<Slot, string>,
+  daily: { '30': '30 min', '60': '1 hour', '120': '2 hours', '180': '3 hours+' } as Record<string, string>,
+
+  greeting: (date: Date): string => {
+    const h = date.getHours();
+    if (h >= 5 && h < 12) return 'Good morning';
+    if (h >= 12 && h < 17) return 'Good afternoon';
+    return 'Good evening';
+  },
+  days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  today: 'Today',
+  duration: (minutes: number) => {
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    if (!h) return plural(m, 'minute', 'minutes');
+    if (!m) return plural(h, 'hour', 'hours');
+    return `${plural(h, 'hour', 'hours')} ${plural(m, 'minute', 'minutes')}`;
+  },
+
+  tabs: { home: 'Home', books: 'My books', ask: 'Tutor', me: 'Profile' },
+
+  welcome: {
+    top: 'Study help for NCTB textbooks',
+    tagline: 'Nursery to Class 10. Your own teacher, right from your textbook.',
+    noteTitle: 'Teacher-checked answers for every question',
+    noteBody: 'From Class 5 to 10, Medha Sir and Medha Apa explain everything in simple words.',
+    start: 'Get started',
+  },
+
+  role: {
+    title: 'Who will use the app?',
+    sub: 'We will set up the app for you.',
+    student: 'I am a student',
+    studentDesc: 'I will study, ask questions and take tests.',
+    parent: 'I am a parent',
+    parentDesc: 'I will set it up for my child and follow their progress.',
+    note: 'If your child is in Nursery to Class 4, choose parent. The kids section has no ads.',
+  },
+
+  student: {
+    edit: 'Edit details',
+    titleParent: 'About your child',
+    title: 'About you',
+    sub: 'Your class decides your textbooks. You can change it later.',
+    nameParent: 'Child’s name',
+    name: 'Name',
+    placeholder: 'e.g. Nusrat Jahan',
+    cls: 'Class',
+    group: 'Group',
+  },
+
+  teacher: {
+    title: 'Who will teach you?',
+    sub: 'Both teach the same way. You can change this later.',
+    speed: 'Speaking speed',
+    terms: 'Science words',
+    hintBoth: 'Example: অতিভুজ (hypotenuse), সালোকসংশ্লেষণ (photosynthesis)',
+    hintBn: 'Example: অতিভুজ, সালোকসংশ্লেষণ',
+  },
+
+  intro: {
+    hello: (first: string) => `${first}, before we start, let me get to know you. Just three questions.`,
+    hard: 'Which subjects feel hard?',
+    pickMany: 'Pick any',
+    daily: 'How long can you study each day?',
+    slot: 'When do you like to study?',
+    go: 'Let’s start',
+  },
+
+  home: {
+    askTitle: 'What do you want to know?',
+    askSub: 'Textbook questions, homework, anything you don’t understand.',
+    askField: 'Type your question here',
+    photo: 'Take a photo of your notebook',
+    review: 'Needs another look',
+    reviewNote: 'A question leaves this list after you get it right twice in a row.',
+    reviewMiss: (subject: string, n: number) => `${subject}, wrong ${n === 1 ? 'once' : `${n} times`} in tests`,
+    reviewAgain: 'Practise again',
+    allBooks: 'All books',
+  },
+
+  books: { sub: (cls: string) => `${cls}, NCTB textbooks` },
+
+  subject: {
+    progress: (read: number, total: number) => `${read} of ${total} chapters read`,
+    empty: 'Answers for this book are coming soon',
+    askTutor: 'Ask the tutor',
+    chapters: 'Chapters',
+    readingNow: 'Reading now',
+  },
+
+  chapter: {
+    kinds: { exercise: 'Exercise', short: 'Short', creative: 'Creative', mcq: 'MCQ' },
+    stuck: (short: string) => `I don’t get it, ask ${short}`,
+    draft: (q: string) => `I didn’t understand the answer to “${q}”. Please explain it more simply.`,
+    test: 'Test me',
+  },
+
+  test: {
+    title: 'Quick test',
+    review: 'Needs another look',
+    counter: (i: number, n: number) => `Question ${i} / ${n}`,
+    retryLater: (nos: string) => `You got number ${nos} wrong. It will come again at the end.`,
+    retryNow: 'You got this wrong before. Try once more.',
+    asks: (teacher: string) => `${teacher} asks`,
+    yourAnswer: 'Your answer',
+    writeHere: 'Write here',
+    show: 'Show answer',
+    check: 'Check my answer',
+    bookAnswer: 'Textbook answer',
+    matched: 'Does your answer match?',
+    no: 'No',
+    yes: 'Yes, it matches',
+    finish: 'Done',
+    over: 'Test finished',
+    score: (right: number, total: number) => `${right} of ${total} right`,
+    empty: 'There are no questions here yet.',
+    savedWrong: 'Wrong answers go to the “Needs another look” list. They leave after two right answers in a row.',
+  },
+
+  parentPage: {
+    title: 'Parent page',
+    sub: (first: string) => `${first}’s study report`,
+    studied: 'Studied this week',
+    goal: (x: string) => `Goal: ${x}`,
+    chart: (parts: string) => `Minutes each day: ${parts}`,
+    learned: 'Learned this week',
+    score: (right: number, total: number) => `Quick test: ${right} of ${total} right`,
+    readOnly: 'Read the chapter',
+    noneLearned: 'No chapters read yet this week.',
+    help: 'Needs help with',
+    noneHelp: 'No mistakes saved right now.',
+  },
+
+  plan: {
+    name: 'Medha Plus',
+    price: '199 Tk',
+    perMonth: '/ month',
+    features: ['20 questions a day', 'No ads', 'Homework check from a photo', 'Weekly report for parents'],
+  },
+
+  me: {
+    edit: 'Edit details',
+    study: 'Study',
+    plan: 'Plan',
+    plus: 'Medha Plus',
+    free: 'Free',
+    todayQuestions: 'Today’s questions',
+    left: (remaining: number, daily: number) => `${remaining} of ${daily} left`,
+    teacher: 'Teacher',
+    parentPage: 'Parent page',
+    app: 'App',
+    version: 'Version',
+    versionNo: '0.1',
+    confirm: 'Your name, class and all your data will be removed from this phone.',
+    keep: 'Cancel',
+    logout: 'Log out',
+  },
+
+  ask: {
+    left: (n: number) => `${plural(n, 'question', 'questions')} left today`,
+    restart: 'Start again',
+    hello: (first: string) => `${first}, what do you want to know? Ask a textbook question or anything you don’t understand.`,
+    disclaimer: (teacher: string) => `${teacher} is an AI teacher. Answers can have mistakes.`,
+    inBook: 'This is in your textbook',
+    usedPlus: 'No questions left today. You can ask again tomorrow.',
+    usedFree: (n: number) => `You have used today’s ${n} questions. You get more tomorrow.`,
+    adCut: 'The ad did not finish, so your question was not sent.',
+    failed: 'Could not send. Try again.',
+    seePlus: 'See Medha Plus',
+    photo: 'Take a photo of your notebook',
+    field: 'Type a question',
+    send: 'Send',
+    notReady: 'The AI teacher is not on yet. It will start soon.',
+  },
+
+  ads: { cancel: 'Cancel', ad: 'Ad', sample: 'Sample ad', seconds: (n: number) => `${n} sec`, send: 'Send question' },
+
+  kids: {
+    listen: 'Listen again',
+    next: 'Next',
+    again: 'Start again',
+    today: 'Today’s lesson',
+    read: (first: string) => `What will you read today, ${first}?`,
+  },
+};
+
+export type Strings = typeof en;
+
+const d = bnDigits;
+
+const bn: Strings = {
+  appName: 'মেধা টাউন',
+  num: (n) => d(n),
+  back: 'ফিরে যাও',
+  close: 'বন্ধ করো',
+  profile: 'প্রোফাইল',
+  step: (n, total) => `ধাপ ${d(n)} / ${d(total)}`,
+  save: 'সেভ করো',
+  next: 'পরের ধাপ',
+  start: 'শুরু করো',
+  comingSoon: 'শিগগির আসছে',
+  parent: 'অভিভাবক',
+  settings: 'সেটিংস',
+  language: 'ভাষা',
+  chapters: (n) => `${d(n)}টি অধ্যায়`,
+  answers: (n) => `${d(n)}টি প্রশ্নের উত্তর`,
+  questions: (n) => `${d(n)}টি প্রশ্ন`,
+  chapterNo: (n) => `অধ্যায় ${d(n)}`,
+  where: (subject, n) => `${subject}, অধ্যায় ${d(n)}`,
+  continue: 'চালিয়ে যাও',
+  startHere: 'আজ থেকে শুরু',
+  openLesson: 'পড়া খোলো',
+  myBooks: 'আমার বই',
+
+  classes: {
+    nursery: 'নার্সারি',
+    kg: 'কেজি',
+    '1': 'প্রথম শ্রেণি',
+    '2': 'দ্বিতীয় শ্রেণি',
+    '3': 'তৃতীয় শ্রেণি',
+    '4': 'চতুর্থ শ্রেণি',
+    '5': 'পঞ্চম শ্রেণি',
+    '6': 'ষষ্ঠ শ্রেণি',
+    '7': 'সপ্তম শ্রেণি',
+    '8': 'অষ্টম শ্রেণি',
+    '9': 'নবম শ্রেণি',
+    '10': 'দশম শ্রেণি',
+  },
+  classShort: {
+    nursery: 'নার্সারি',
+    kg: 'কেজি',
+    '1': '১ম',
+    '2': '২য়',
+    '3': '৩য়',
+    '4': '৪র্থ',
+    '5': '৫ম',
+    '6': '৬ষ্ঠ',
+    '7': '৭ম',
+    '8': '৮ম',
+    '9': '৯ম',
+    '10': '১০ম',
+  },
+  groups: { science: 'বিজ্ঞান', humanities: 'মানবিক', business: 'ব্যবসায় শিক্ষা' },
+  nineTen: 'নবম-দশম শ্রেণি',
+  classWithGroup: (cls, group) => `${cls}, ${group} বিভাগ`,
+  textbookLine: (level) => `${level}, এনসিটিবি পাঠ্যবই`,
+
+  teachers: {
+    sir: { name: 'মেধা স্যার', short: 'স্যার', initial: 'স', voice: 'পুরুষ কণ্ঠ' },
+    apa: { name: 'মেধা আপা', short: 'আপা', initial: 'আ', voice: 'নারী কণ্ঠ' },
+  },
+  speeds: { slow: 'ধীরে', normal: 'স্বাভাবিক', fast: 'দ্রুত' },
+  terms: { bn: 'শুধু বাংলা', both: 'পাশে ইংরেজিও' },
+  slots: { morning: 'সকাল', afternoon: 'বিকেল', evening: 'সন্ধ্যা', night: 'রাত' },
+  daily: { '30': '৩০ মিনিট', '60': '১ ঘণ্টা', '120': '২ ঘণ্টা', '180': '৩ ঘণ্টা+' },
+
+  greeting: (date) => {
+    const h = date.getHours();
+    if (h >= 5 && h < 12) return 'শুভ সকাল';
+    if (h >= 12 && h < 16) return 'শুভ দুপুর';
+    if (h >= 16 && h < 18) return 'শুভ বিকাল';
+    return 'শুভ সন্ধ্যা';
+  },
+  days: ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'],
+  today: 'আজ',
+  duration: (minutes) => {
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    if (!h) return `${d(m)} মিনিট`;
+    if (!m) return `${d(h)} ঘণ্টা`;
+    return `${d(h)} ঘণ্টা ${d(m)} মিনিট`;
+  },
+
+  tabs: { home: 'পড়ার টেবিল', books: 'আমার বই', ask: 'টিউটর', me: 'প্রোফাইল' },
+
+  welcome: {
+    top: 'এনসিটিবি পাঠ্যবইভিত্তিক সহায়ক',
+    tagline: 'নার্সারি থেকে দশম শ্রেণি। পাঠ্যবই ধরে পড়াবে তোমার নিজের শিক্ষক।',
+    noteTitle: 'প্রতিটি প্রশ্নের শিক্ষক-যাচাই করা উত্তর',
+    noteBody: '৫ম–১০ম শ্রেণিতে মেধা স্যার ও মেধা আপা সহজ বাংলায় বুঝিয়ে দেবেন।',
+    start: 'শুরু করো',
+  },
+
+  role: {
+    title: 'কে ব্যবহার করবে?',
+    sub: 'এটা দেখে অ্যাপ সাজানো হবে।',
+    student: 'আমি শিক্ষার্থী',
+    studentDesc: 'নিজে পড়ব, প্রশ্ন করব, পড়া দেব।',
+    parent: 'আমি অভিভাবক',
+    parentDesc: 'সন্তানের জন্য খুলব, তার পড়ার খবর দেখব।',
+    note: 'সন্তান নার্সারি থেকে চতুর্থ শ্রেণিতে পড়লে অভিভাবক হিসেবে খুলুন। ছোটদের অংশে কোনো বিজ্ঞাপন নেই।',
+  },
+
+  student: {
+    edit: 'তথ্য বদলাও',
+    titleParent: 'সন্তানের পরিচয়',
+    title: 'তোমার পরিচয়',
+    sub: 'শ্রেণি দেখে পাঠ্যবইগুলো আসবে। পরে বদলানো যাবে।',
+    nameParent: 'সন্তানের নাম',
+    name: 'নাম',
+    placeholder: 'যেমন: নুসরাত জাহান',
+    cls: 'শ্রেণি',
+    group: 'বিভাগ',
+  },
+
+  teacher: {
+    title: 'কে পড়াবে তোমাকে?',
+    sub: 'দুজন একইভাবে পড়ান। পরে বদলানো যাবে।',
+    speed: 'কথা বলার গতি',
+    terms: 'পরিভাষা',
+    hintBoth: 'যেমন: অতিভুজ (hypotenuse), সালোকসংশ্লেষণ (photosynthesis)',
+    hintBn: 'যেমন: অতিভুজ, সালোকসংশ্লেষণ',
+  },
+
+  intro: {
+    hello: (first) => `${first}, পড়া শুরুর আগে তোমাকে একটু জেনে নিই। তিনটা প্রশ্ন।`,
+    hard: 'কোন বিষয়গুলো কঠিন লাগে?',
+    pickMany: 'একাধিক বাছো',
+    daily: 'প্রতিদিন কতক্ষণ পড়তে পারবে?',
+    slot: 'কখন পড়তে সুবিধা?',
+    go: 'পড়া শুরু করি',
+  },
+
+  home: {
+    askTitle: 'কী জানতে চাও?',
+    askSub: 'বইয়ের প্রশ্ন, বাড়ির কাজ, না বোঝা যেকোনো কিছু।',
+    askField: 'এখানে প্রশ্ন লেখো',
+    photo: 'খাতার ছবি তুলে দেখাও',
+    review: 'আবার দেখা দরকার',
+    reviewNote: 'পরপর দুবার ঠিক হলে তালিকা থেকে সরে যাবে।',
+    reviewMiss: (subject, n) => `${subject}, পড়া ধরায় ${d(n)} বার ভুল`,
+    reviewAgain: 'আবার দেখো',
+    allBooks: 'সব বই',
+  },
+
+  books: { sub: (cls) => `${cls}, এনসিটিবি পাঠ্যবই` },
+
+  subject: {
+    progress: (read, total) => `${d(total)}টি অধ্যায়ের ${d(read)}টি পড়া হয়েছে`,
+    empty: 'এই বইয়ের উত্তর শিগগির আসছে',
+    askTutor: 'টিউটরকে প্রশ্ন করো',
+    chapters: 'অধ্যায়',
+    readingNow: 'এখন পড়ছ',
+  },
+
+  chapter: {
+    kinds: { exercise: 'অনুশীলনী', short: 'সংক্ষিপ্ত', creative: 'সৃজনশীল', mcq: 'বহুনির্বাচনি' },
+    stuck: (short) => `বুঝিনি, ${short}কে জিজ্ঞেস করি`,
+    draft: (q) => `“${q}” এর উত্তরটা বুঝিনি। আরেকটু সহজ করে বুঝিয়ে দিন।`,
+    test: 'পড়া ধরো',
+  },
+
+  test: {
+    title: 'পড়া ধরা',
+    review: 'আবার দেখা দরকার',
+    counter: (i, n) => `প্রশ্ন ${d(i)} / ${d(n)}`,
+    retryLater: (nos) => `${nos} নম্বর ভুল হয়েছিল। শেষে আবার আসবে।`,
+    retryNow: 'এটা আগে ভুল হয়েছিল। আরেকবার চেষ্টা করো।',
+    asks: (teacher) => `${teacher} জিজ্ঞেস করছেন`,
+    yourAnswer: 'তোমার উত্তর',
+    writeHere: 'এখানে লেখো',
+    show: 'উত্তর দেখাও',
+    check: 'উত্তর মেলাও',
+    bookAnswer: 'বইয়ের উত্তর',
+    matched: 'তোমার উত্তর মিলেছে?',
+    no: 'মেলেনি',
+    yes: 'মিলেছে',
+    finish: 'শেষ',
+    over: 'পড়া ধরা শেষ',
+    score: (right, total) => `${d(total)}টায় ${d(right)}টা ঠিক`,
+    empty: 'এখানে এখনো কোনো প্রশ্ন নেই।',
+    savedWrong: 'ভুলগুলো “আবার দেখা দরকার” তালিকায় রাখা হলো। পরপর দুবার ঠিক হলে সরে যাবে।',
+  },
+
+  parentPage: {
+    title: 'অভিভাবকের পাতা',
+    sub: (first) => `${first}-এর পড়ার খবর`,
+    studied: 'এই সপ্তাহে পড়েছে',
+    goal: (x) => `লক্ষ্য ${x}`,
+    chart: (parts) => `দিনে কত মিনিট: ${parts}`,
+    learned: 'এই সপ্তাহে যা শিখেছে',
+    score: (right, total) => `পড়া ধরায় ${d(total)}টায় ${d(right)}টা ঠিক`,
+    readOnly: 'অধ্যায় পড়েছে',
+    noneLearned: 'এই সপ্তাহে এখনো কোনো অধ্যায় পড়া হয়নি।',
+    help: 'যেখানে সাহায্য দরকার',
+    noneHelp: 'এখন কোনো ভুল জমে নেই।',
+  },
+
+  plan: {
+    name: 'মেধা প্লাস',
+    price: '১৯৯ টাকা',
+    perMonth: '/ মাস',
+    features: ['দিনে ২০টি প্রশ্ন', 'কোনো বিজ্ঞাপন নেই', 'খাতার ছবি তুলে যাচাই', 'অভিভাবকের জন্য সাপ্তাহিক রিপোর্ট'],
+  },
+
+  me: {
+    edit: 'তথ্য বদলাও',
+    study: 'পড়া',
+    plan: 'প্ল্যান',
+    plus: 'মেধা প্লাস',
+    free: 'ফ্রি',
+    todayQuestions: 'আজকের প্রশ্ন',
+    left: (remaining, daily) => `${d(daily)}টির ${d(remaining)}টি বাকি`,
+    teacher: 'শিক্ষক',
+    parentPage: 'অভিভাবকের পাতা',
+    app: 'অ্যাপ',
+    version: 'সংস্করণ',
+    versionNo: '০.১',
+    confirm: 'এই ফোন থেকে নাম, শ্রেণি আর সব তথ্য মুছে যাবে।',
+    keep: 'থাক',
+    logout: 'বের হও',
+  },
+
+  ask: {
+    left: (n) => `আজ ${d(n)}টি প্রশ্ন বাকি`,
+    restart: 'নতুন করে শুরু করো',
+    hello: (first) => `${first}, কী জানতে চাও? বইয়ের প্রশ্ন বা না বোঝা যেকোনো কিছু লেখো।`,
+    disclaimer: (teacher) => `${teacher} AI শিক্ষক, উত্তরে ভুল থাকতে পারে।`,
+    inBook: 'পাঠ্যবইয়ে এর উত্তর আছে',
+    usedPlus: 'আজকের প্রশ্ন শেষ। কাল আবার করা যাবে।',
+    usedFree: (n) => `আজকের ${d(n)}টি প্রশ্ন শেষ। কাল আবার পাবে।`,
+    adCut: 'বিজ্ঞাপন শেষ হয়নি, প্রশ্ন পাঠানো হয়নি।',
+    failed: 'পাঠানো যায়নি। আবার চেষ্টা করো।',
+    seePlus: 'মেধা প্লাস দেখো',
+    photo: 'খাতার ছবি তুলে পাঠাও',
+    field: 'প্রশ্ন লেখো',
+    send: 'পাঠাও',
+    notReady: 'AI শিক্ষক এখনো চালু হয়নি। শিগগির চালু হবে।',
+  },
+
+  ads: { cancel: 'বাতিল', ad: 'বিজ্ঞাপন', sample: 'নমুনা বিজ্ঞাপন', seconds: (n) => `${d(n)} সেকেন্ড`, send: 'প্রশ্ন পাঠাও' },
+
+  kids: {
+    listen: 'আবার শুনি',
+    next: 'পরেরটা',
+    again: 'আবার শুরু',
+    today: 'আজকের পড়া',
+    read: (first) => `আজ কী পড়বে, ${first}?`,
+  },
+};
+
+export const STRINGS: Record<Lang, Strings> = { en, bn };
+
+export function isLang(value: unknown): value is Lang {
+  return value === 'en' || value === 'bn';
+}
+
+/** বইয়ের স্তর: নবম-দশমের বই একই, তাই মলাটে "নবম-দশম" */
+export function levelName(s: Strings, classId: ClassId): string {
+  return classId === '9' || classId === '10' ? s.nineTen : s.classes[classId];
+}
+
+/** "Class 9, Science" / "নবম শ্রেণি, বিজ্ঞান বিভাগ" */
+export function classLine(s: Strings, classId: ClassId, group: GroupId | null): string {
+  return group ? s.classWithGroup(s.classes[classId], s.groups[group]) : s.classes[classId];
+}
+
+export function subjectName(subject: Subject, lang: Lang): string {
+  return lang === 'en' ? subject.nameEn : subject.name;
+}
+
+export function subjectCover(subject: Subject, lang: Lang): string {
+  return lang === 'en' ? subject.coverEn : subject.cover;
+}

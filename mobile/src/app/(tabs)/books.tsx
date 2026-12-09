@@ -5,9 +5,9 @@ import { BookCover, PageTitle } from '@/components/bits';
 import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { chaptersFor, subjectsFor } from '@/content';
-import { bnDigits } from '@/lib/bn';
-import { bookLevel, CLASS_LABELS, levelLabel } from '@/lib/classes';
-import { useProfile } from '@/lib/store';
+import { bookLevel } from '@/lib/classes';
+import { levelName, subjectName } from '@/lib/i18n';
+import { useProfile, useStrings } from '@/lib/store';
 import { colors, space } from '@/theme';
 
 const COLUMNS = 3;
@@ -15,6 +15,7 @@ const GAP = 12;
 
 export default function Books() {
   const profile = useProfile();
+  const { s, lang } = useStrings();
   const { width } = useWindowDimensions();
   const level = bookLevel(profile.classId);
   const subjects = subjectsFor(profile.classId, profile.group);
@@ -22,20 +23,21 @@ export default function Books() {
 
   return (
     <Screen>
-      <PageTitle title="আমার বই" subtitle={`${CLASS_LABELS[profile.classId]}, এনসিটিবি পাঠ্যবই`} />
+      <PageTitle title={s.myBooks} subtitle={s.books.sub(s.classes[profile.classId])} />
       <View style={styles.grid}>
-        {subjects.map((s) => {
-          const count = chaptersFor(s.id, level).length;
+        {subjects.map((sub) => {
+          const count = chaptersFor(sub.id, level).length;
+          const name = subjectName(sub, lang);
           return (
             <Pressable
-              key={s.id}
+              key={sub.id}
               accessibilityRole="button"
-              accessibilityLabel={s.name}
-              onPress={() => router.push(`/subject/${s.id}`)}
+              accessibilityLabel={name}
+              onPress={() => router.push(`/subject/${sub.id}`)}
               style={({ pressed }) => [{ width: cell, gap: space.sm }, pressed ? { opacity: 0.8 } : null]}>
-              <BookCover title={s.name} foot={levelLabel(profile.classId)} tone={s.tone} width={cell} height={Math.round(cell * 1.15)} />
+              <BookCover title={name} foot={levelName(s, profile.classId)} tone={sub.tone} width={cell} height={Math.round(cell * 1.15)} />
               <T variant="small" color={colors.ink2}>
-                {count ? `${bnDigits(count)}টি অধ্যায়` : 'শিগগির আসছে'}
+                {count ? s.chapters(count) : s.comingSoon}
               </T>
             </Pressable>
           );

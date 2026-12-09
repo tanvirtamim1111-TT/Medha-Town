@@ -7,7 +7,7 @@ import { Icon } from '@/components/Icon';
 import { T } from '@/components/Text';
 import { colors, space } from '@/theme';
 
-import { bnDigits } from './bn';
+import { useStrings } from './store';
 
 // "বিজ্ঞাপন দেখে প্রশ্ন করো"।
 // এখন নমুনা বিজ্ঞাপন দেখায়, কারণ Google AdMob Expo Go-তে চলে না।
@@ -24,6 +24,7 @@ type AdsApi = {
 const AdsContext = createContext<AdsApi | null>(null);
 
 export function AdsProvider({ children }: { children: ReactNode }) {
+  const { s } = useStrings();
   const [open, setOpen] = useState(false);
   const [left, setLeft] = useState(DEMO_SECONDS);
   const resolver = useRef<((watched: boolean) => void) | null>(null);
@@ -54,13 +55,13 @@ export function AdsProvider({ children }: { children: ReactNode }) {
       <Modal visible={open} animationType="fade" onRequestClose={() => finish(false)}>
         <SafeAreaView style={styles.ad} accessibilityViewIsModal>
           <View style={styles.top}>
-            <Pressable accessibilityRole="button" accessibilityLabel="বাতিল" hitSlop={10} onPress={() => finish(false)}>
+            <Pressable accessibilityRole="button" accessibilityLabel={s.ads.cancel} hitSlop={10} onPress={() => finish(false)}>
               <Icon name="close" size={24} color={colors.onDeep} />
             </Pressable>
             <View style={styles.timer}>
               {left > 0 ? (
                 <T variant="label" color={colors.onDeep}>
-                  {bnDigits(left)}
+                  {s.num(left)}
                 </T>
               ) : (
                 <Icon name="check" size={18} color={colors.onDeep} strokeWidth={2.4} />
@@ -69,15 +70,15 @@ export function AdsProvider({ children }: { children: ReactNode }) {
           </View>
           <View style={styles.body}>
             <T variant="small" color={colors.onDeepMuted}>
-              বিজ্ঞাপন
+              {s.ads.ad}
             </T>
             <T variant="h2" color={colors.onDeep}>
-              নমুনা বিজ্ঞাপন
+              {s.ads.sample}
             </T>
           </View>
           <View style={styles.bottom}>
             <Button
-              label={left > 0 ? `${bnDigits(left)} সেকেন্ড` : 'প্রশ্ন পাঠাও'}
+              label={left > 0 ? s.ads.seconds(left) : s.ads.send}
               variant="light"
               disabled={left > 0}
               onPress={() => finish(true)}

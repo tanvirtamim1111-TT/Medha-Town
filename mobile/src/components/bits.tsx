@@ -12,7 +12,8 @@ import {
 import { router } from 'expo-router';
 
 import type { Tone } from '@/content';
-import { bnDigits, initial } from '@/lib/bn';
+import { initial } from '@/lib/bn';
+import { useStrings } from '@/lib/store';
 import { colors, fonts, radius, space } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
@@ -102,11 +103,12 @@ export function SirBadge({ size = 40, light, letter = 'স' }: { size?: number; 
 
 /** অ্যাকাউন্ট খোলার ধাপ: ফেরার তীর, ধাপের দাগ, "ধাপ ২ / ৪" */
 export function StepHeader({ step, total }: { step: number; total: number }) {
+  const { s } = useStrings();
   return (
     <View style={styles.steps}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="ফিরে যাও"
+        accessibilityLabel={s.back}
         hitSlop={8}
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         style={({ pressed }) => [styles.stepBack, pressed ? { backgroundColor: colors.mint } : null]}>
@@ -118,7 +120,7 @@ export function StepHeader({ step, total }: { step: number; total: number }) {
         ))}
       </View>
       <T variant="smallMedium" color={colors.ink2}>
-        ধাপ {bnDigits(step)} / {bnDigits(total)}
+        {s.step(step, total)}
       </T>
     </View>
   );
@@ -331,6 +333,7 @@ export function ListRow({
 
 /** নামের প্রথম অক্ষরের গোল ছবি */
 export function Avatar({ name, size = 44, dark, onPress }: { name: string; size?: number; dark?: boolean; onPress?: () => void }) {
+  const { s } = useStrings();
   const body = (
     <View
       style={{
@@ -348,7 +351,7 @@ export function Avatar({ name, size = 44, dark, onPress }: { name: string; size?
   );
   if (!onPress) return body;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="প্রোফাইল" onPress={onPress} hitSlop={6}>
+    <Pressable accessibilityRole="button" accessibilityLabel={s.profile} onPress={onPress} hitSlop={6}>
       {body}
     </Pressable>
   );

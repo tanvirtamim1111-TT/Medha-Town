@@ -5,17 +5,17 @@ import { Button } from '@/components/Button';
 import { Chips, Field, FieldLabel, Segmented, StepHeader } from '@/components/bits';
 import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
-import { CLASS_IDS, CLASS_SHORT, GROUP_IDS, GROUP_LABELS, isKidsClass, needsGroup } from '@/lib/classes';
-import { useApp } from '@/lib/store';
+import { CLASS_IDS, GROUP_IDS, isKidsClass, needsGroup } from '@/lib/classes';
+import { useApp, useStrings } from '@/lib/store';
 import { colors, space } from '@/theme';
 
 import { useSetup } from './_layout';
 
-const CLASS_OPTIONS = CLASS_IDS.map((id) => ({ id, label: CLASS_SHORT[id] }));
-const GROUP_OPTIONS = GROUP_IDS.map((id) => ({ id, label: GROUP_LABELS[id] }));
-
 export default function Student() {
   const { profile, saveProfile } = useApp();
+  const { s } = useStrings();
+  const classOptions = CLASS_IDS.map((id) => ({ id, label: s.classShort[id] }));
+  const groupOptions = GROUP_IDS.map((id) => ({ id, label: s.groups[id] }));
   const { setup, update, totalSteps, finish, finished } = useSetup();
   const editing = useLocalSearchParams<{ edit?: string }>().edit === '1' && !!profile;
   if (profile && !editing && !finished) return <Redirect href="/" />;
@@ -51,20 +51,20 @@ export default function Student() {
           </View>
         )
       }
-      footer={<Button label={editing ? 'সেভ করো' : kids ? 'শুরু করো' : 'পরের ধাপ'} disabled={!ok} onPress={next} />}>
+      footer={<Button label={editing ? s.save : kids ? s.start : s.next} disabled={!ok} onPress={next} />}>
       <View style={{ gap: 6, marginTop: editing ? 0 : 18 }}>
         <T variant="h1" style={{ fontSize: 30, lineHeight: 40 }}>
-          {editing ? 'তথ্য বদলাও' : parent ? 'সন্তানের পরিচয়' : 'তোমার পরিচয়'}
+          {editing ? s.student.edit : parent ? s.student.titleParent : s.student.title}
         </T>
         <T variant="sub" color={colors.ink2}>
-          শ্রেণি দেখে পাঠ্যবইগুলো আসবে। পরে বদলানো যাবে।
+          {s.student.sub}
         </T>
       </View>
 
       <View style={{ gap: 20, marginTop: space.xl }}>
         <Field
-          label={parent ? 'সন্তানের নাম' : 'নাম'}
-          placeholder="যেমন: নুসরাত জাহান"
+          label={parent ? s.student.nameParent : s.student.name}
+          placeholder={s.student.placeholder}
           value={name}
           onChangeText={(t) => update({ name: t })}
           autoCapitalize="words"
@@ -73,14 +73,14 @@ export default function Student() {
         />
 
         <View style={{ gap: space.sm }}>
-          <FieldLabel>শ্রেণি</FieldLabel>
-          <Chips options={CLASS_OPTIONS} value={classId} onChange={(c) => update({ classId: c })} />
+          <FieldLabel>{s.student.cls}</FieldLabel>
+          <Chips options={classOptions} value={classId} onChange={(c) => update({ classId: c })} />
         </View>
 
         {classId && needsGroup(classId) ? (
           <View style={{ gap: space.sm }}>
-            <FieldLabel>বিভাগ</FieldLabel>
-            <Segmented options={GROUP_OPTIONS} value={group} onChange={(g) => update({ group: g })} />
+            <FieldLabel>{s.student.group}</FieldLabel>
+            <Segmented options={groupOptions} value={group} onChange={(g) => update({ group: g })} />
           </View>
         ) : null}
       </View>

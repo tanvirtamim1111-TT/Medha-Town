@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
+import { useStrings } from '@/lib/store';
 import { colors, space } from '@/theme';
 
 import { Icon } from './Icon';
@@ -51,11 +52,12 @@ export function Screen({
 
 /** ওপরের সারি: ফেরার তীর, পাশে ছোট করে কোথায় আছ, ডানে কিছু */
 export function TopBar({ label, right, close }: { label?: string; right?: ReactNode; close?: boolean }) {
+  const { s } = useStrings();
   return (
     <View style={styles.bar}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={close ? 'বন্ধ করো' : 'ফিরে যাও'}
+        accessibilityLabel={close ? s.close : s.back}
         hitSlop={8}
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         style={({ pressed }) => [styles.barButton, pressed ? { backgroundColor: colors.mint } : null]}>

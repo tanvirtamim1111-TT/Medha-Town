@@ -1,4 +1,5 @@
 import type { ClassId } from './classes';
+import { STRINGS, type Lang } from './i18n';
 import type { Speed, TeacherId, Terms } from './prefs';
 
 // AI শিক্ষক "মেধা স্যার"।
@@ -12,6 +13,8 @@ export type TutorRequest = {
   speed?: Speed;
   /** পরিভাষার পাশে ইংরেজি দেবে কি না */
   terms?: Terms;
+  /** অ্যাপের ভাষা: উত্তর এই ভাষায় */
+  lang?: Lang;
 };
 
 export type TutorReply = {
@@ -22,10 +25,10 @@ export type TutorReply = {
 
 export const TUTOR_CONNECTED = false;
 
-export async function askTutor(_req: TutorRequest): Promise<TutorReply> {
+export async function askTutor(req: TutorRequest): Promise<TutorReply> {
   await new Promise((resolve) => setTimeout(resolve, 900));
   return {
     placeholder: true,
-    text: 'AI শিক্ষক এখনো চালু হয়নি। শিগগির চালু হবে।',
+    text: STRINGS[req.lang ?? 'en'].ask.notReady,
   };
 }

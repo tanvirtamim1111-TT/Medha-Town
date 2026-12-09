@@ -4,18 +4,28 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
+import { Segmented } from '@/components/bits';
 import { Logo } from '@/components/Icon';
 import { T } from '@/components/Text';
+import { LANGS } from '@/lib/i18n';
+import { useApp, useStrings } from '@/lib/store';
 import { colors, radius, space } from '@/theme';
 
 export default function Welcome() {
+  const { setLang } = useApp();
+  const { s, lang } = useStrings();
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.page}>
       <StatusBar style="dark" />
       <View style={styles.inner}>
-        <T variant="smallMedium" color={colors.ink2} style={{ paddingTop: space.lg }}>
-          এনসিটিবি পাঠ্যবইভিত্তিক সহায়ক
-        </T>
+        <View style={styles.top}>
+          <T variant="smallMedium" color={colors.ink2} style={{ flex: 1 }}>
+            {s.welcome.top}
+          </T>
+          <View style={{ width: 170 }}>
+            <Segmented options={LANGS} value={lang} onChange={setLang} />
+          </View>
+        </View>
 
         <View style={styles.middle}>
           <View style={styles.logo}>
@@ -23,21 +33,21 @@ export default function Welcome() {
           </View>
 
           <View style={{ gap: space.md }}>
-            <T variant="display">মেধা টাউন</T>
+            <T variant="display">{s.appName}</T>
             <T variant="bodyLarge" color={colors.ink2}>
-              নার্সারি থেকে দশম শ্রেণি। পাঠ্যবই ধরে পড়াবে তোমার নিজের শিক্ষক।
+              {s.welcome.tagline}
             </T>
           </View>
 
           <View style={styles.note}>
-            <T variant="bodyMedium">প্রতিটি প্রশ্নের শিক্ষক-যাচাই করা উত্তর</T>
+            <T variant="bodyMedium">{s.welcome.noteTitle}</T>
             <T variant="body" color={colors.ink2}>
-              ৫ম–১০ম শ্রেণিতে মেধা স্যার ও মেধা আপা সহজ বাংলায় বুঝিয়ে দেবেন।
+              {s.welcome.noteBody}
             </T>
           </View>
         </View>
 
-        <Button label="শুরু করো" onPress={() => router.push('/start/role')} />
+        <Button label={s.welcome.start} onPress={() => router.push('/start/role')} />
       </View>
     </SafeAreaView>
   );
@@ -54,6 +64,7 @@ const styles = StyleSheet.create({
     paddingTop: space.lg,
     paddingBottom: space.xl,
   },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.sm },
   middle: { flex: 1, justifyContent: 'center', alignItems: 'flex-start', gap: space.xl, paddingVertical: space.xxl },
   logo: {
     width: 80,

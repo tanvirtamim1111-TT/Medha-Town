@@ -19,12 +19,11 @@ import { Icon } from '@/components/Icon';
 import { T } from '@/components/Text';
 import { getSubject, qasForLevel, type QA } from '@/content';
 import { useAds } from '@/lib/ads';
-import { bnDigits } from '@/lib/bn';
 import { adsAllowed, bookLevel } from '@/lib/classes';
-import { TEACHERS } from '@/lib/prefs';
+import { subjectName } from '@/lib/i18n';
 import { FREE_DAILY_QUESTIONS } from '@/lib/quota';
 import { bestMatch } from '@/lib/search';
-import { useApp, useProfile } from '@/lib/store';
+import { useApp, useProfile, useStrings } from '@/lib/store';
 import { askTutor } from '@/lib/tutor';
 import { colors, fonts, space } from '@/theme';
 
@@ -40,7 +39,8 @@ let nextId = 1;
 export default function Ask() {
   const profile = useProfile();
   const { remaining, premium, spendQuestion, refund, draft, setDraft, prefs } = useApp();
-  const teacher = TEACHERS[prefs.teacher];
+  const { s, lang } = useStrings();
+  const teacher = s.teachers[prefs.teacher];
   const { showRewarded } = useAds();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -75,16 +75,14 @@ export default function Ask() {
           id: nextId++,
           kind: 'notice',
           plan: !premium,
-          text: premium
-            ? 'আজকের প্রশ্ন শেষ। কাল আবার করা যাবে।'
-            : `আজকের ${bnDigits(FREE_DAILY_QUESTIONS)}টি প্রশ্ন শেষ। কাল আবার পাবে।`,
+          text: premium ? s.ask.usedPlus : s.ask.usedFree(FREE_DAILY_QUESTIONS),
         });
         return;
       }
       if (showAds) {
         const watched = await showRewarded();
         if (!watched) {
-          push({ id: nextId++, kind: 'notice', text: 'বিজ্ঞাপন শেষ হয়নি, প্রশ্ন পাঠানো হয়নি।' });
+          push({ id: nextId++, kind: 'notice', text: s.ask.adCut });
           return;
         }
       }
@@ -100,16 +98,17 @@ export default function Ask() {
           teacher: prefs.teacher,
           speed: prefs.speed,
           terms: prefs.terms,
+          lang,
         });
         replace(typingId, { id: typingId, kind: 'tutor', text: reply.text });
       } catch {
         refund();
-        replace(typingId, { id: typingId, kind: 'notice', text: 'পাঠানো যায়নি। আবার চেষ্টা করো।' });
+        replace(typingId, { id: typingId, kind: 'notice', text: s.ask.failed });
       } finally {
         setBusy(false);
       }
     },
-    [premium, prefs, profile.classId, push, refund, remaining, replace, showAds, showRewarded, spendQuestion],
+    [lang, premium, prefs, profile.classId, push, refund, remaining, replace, s, showAds, showRewarded, spendQuestion],
   );
 
   const submit = useCallback(async () => {
@@ -128,7 +127,7 @@ export default function Ask() {
           id: nextId++,
           kind: 'book',
           qa: match.item,
-          where: `${subject?.name ?? ''}, অধ্যায় ${bnDigits(match.item.chapter.no)}`,
+          where: s.where(subject ? subjectName(subject, lang) : '', match.item.chapter.no),
           question,
           escalated: false,
         });
@@ -136,7 +135,7 @@ export default function Ask() {
       }
     }
     await askSir(question);
-  }, [askSir, busy, input, levelQAs, push]);
+  }, [askSir, busy, input, lang, levelQAs, push, s]);
 
   const escalate = useCallback(
     async (m: Extract<Message, { kind: 'book' }>) => {
@@ -160,13 +159,13 @@ export default function Ask() {
                 {teacher.name}
               </T>
               <T variant="small" color={colors.ink2}>
-                আজ {bnDigits(remaining)}টি প্রশ্ন বাকি
+                {s.ask.left(remaining)}
               </T>
             </View>
             {messages.length ? (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="নতুন করে শুরু করো"
+                accessibilityLabel={s.ask.restart}
                 hitSlop={6}
                 onPress={() => setMessages([])}
                 style={({ pressed }) => [styles.iconBtn, pressed ? { backgroundColor: colors.mint } : null]}>
@@ -184,7 +183,7 @@ export default function Ask() {
             <View style={styles.tutorWrap}>
               <View style={[styles.bubble, styles.tutor]}>
                 <T style={styles.say} color={colors.onDeep}>
-                  {`${profile.name.split(' ')[0]}, কী জানতে চাও? বইয়ের প্রশ্ন বা না বোঝা যেকোনো কিছু লেখো।`}
+                  {s.ask.hello(profile.name.split(' ')[0])}
                 </T>
               </View>
               {messages.length === 0 ? (
@@ -193,7 +192,7 @@ export default function Ask() {
                     <Pill key={s} label={s} onPress={() => setInput(s)} />
                   ))}
                   <T variant="caption" color={colors.ink2} style={{ marginTop: 2 }}>
-                    {teacher.name} AI শিক্ষক, উত্তরে ভুল থাকতে পারে।
+                    {s.ask.disclaimer(teacher.name)}
                   </T>
                 </>
               ) : null}
@@ -226,7 +225,7 @@ export default function Ask() {
                     <View key={m.id} style={styles.tutorWrap}>
                       <View style={[styles.bubble, styles.tutor, { gap: 8 }]}>
                         <T variant="caption" color={colors.onDeepMuted}>
-                          পাঠ্যবইয়ে এর উত্তর আছে
+                          {s.ask.inBook}
                         </T>
                         <T variant="label" color={colors.onDeep} style={{ fontSize: 16, lineHeight: 24 }}>
                           {m.qa.q}
@@ -240,7 +239,7 @@ export default function Ask() {
                       <Pill tone="mint" icon="book" label={m.where} onPress={() => router.push(`/chapter/${m.qa.chapterId}`)} />
                       {!m.escalated ? (
                         <Pill
-                          label={`বুঝিনি, ${teacher.short}কে জিজ্ঞেস করি`}
+                          label={s.chapter.stuck(teacher.short)}
                           icon="bulb"
                           disabled={busy}
                           onPress={() => escalate(m)}
@@ -254,7 +253,7 @@ export default function Ask() {
                       <T variant="small" color={colors.ink2} align="center">
                         {m.text}
                       </T>
-                      {m.plan ? <Pill label="মেধা প্লাস দেখো" onPress={() => router.push('/plan')} /> : null}
+                      {m.plan ? <Pill label={s.ask.seePlus} onPress={() => router.push('/plan')} /> : null}
                     </View>
                   );
               }
@@ -264,7 +263,7 @@ export default function Ask() {
           <View style={styles.bar}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="খাতার ছবি তুলে পাঠাও"
+              accessibilityLabel={s.ask.photo}
               onPress={() => router.push('/plan')}
               style={({ pressed }) => [styles.iconBtn, pressed ? { backgroundColor: colors.mint } : null]}>
               <Icon name="camera" size={24} color={colors.primary} />
@@ -272,7 +271,7 @@ export default function Ask() {
             <TextInput
               value={input}
               onChangeText={setInput}
-              placeholder="প্রশ্ন লেখো"
+              placeholder={s.ask.field}
               placeholderTextColor={colors.placeholder}
               multiline
               maxLength={600}
@@ -284,11 +283,11 @@ export default function Ask() {
                   }
                 : null)}
               style={[styles.input, Platform.OS === 'web' ? { height: input ? Math.min(140, Math.max(48, webHeight)) : 48 } : null]}
-              accessibilityLabel="প্রশ্ন লেখো"
+              accessibilityLabel={s.ask.field}
             />
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="পাঠাও"
+              accessibilityLabel={s.ask.send}
               disabled={!canSend}
               onPress={submit}
               style={[styles.send, !canSend ? { backgroundColor: colors.mint } : null]}>

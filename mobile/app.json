@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "মেধা টাউন",
+    "name": "Medha Town",
     "slug": "medha-town",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -21,7 +21,7 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "output": "single",
-      "name": "মেধা টাউন"
+      "name": "Medha Town"
     },
     "plugins": [
       "expo-router",

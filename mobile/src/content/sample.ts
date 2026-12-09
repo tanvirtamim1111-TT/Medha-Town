@@ -155,21 +155,21 @@ export const KID_DECKS: KidDeck[] = [
   {
     id: 'bn-vowels', subjectId: 'bn-letters', level: 'nursery', title: 'স্বরবর্ণ',
     cards: [
-      { big: 'অ', word: 'অজগর', picture: '🐍' },
-      { big: 'আ', word: 'আম', picture: '🥭' },
-      { big: 'ই', word: 'ইঁদুর', picture: '🐭' },
-      { big: 'ঈ', word: 'ঈগল', picture: '🦅' },
-      { big: 'উ', word: 'উট', picture: '🐫' },
+      { big: 'অ', word: 'অজগর', en: 'python', picture: '🐍' },
+      { big: 'আ', word: 'আম', en: 'mango', picture: '🥭' },
+      { big: 'ই', word: 'ইঁদুর', en: 'mouse', picture: '🐭' },
+      { big: 'ঈ', word: 'ঈগল', en: 'eagle', picture: '🦅' },
+      { big: 'উ', word: 'উট', en: 'camel', picture: '🐫' },
     ],
   },
   {
     id: 'bn-consonants', subjectId: 'bn-letters', level: 'kg', title: 'ব্যঞ্জনবর্ণ',
     cards: [
-      { big: 'ক', word: 'কলা', picture: '🍌' },
-      { big: 'খ', word: 'খরগোশ', picture: '🐇' },
-      { big: 'গ', word: 'গরু', picture: '🐄' },
-      { big: 'ঘ', word: 'ঘড়ি', picture: '⏰' },
-      { big: 'চ', word: 'চশমা', picture: '👓' },
+      { big: 'ক', word: 'কলা', en: 'banana', picture: '🍌' },
+      { big: 'খ', word: 'খরগোশ', en: 'rabbit', picture: '🐇' },
+      { big: 'গ', word: 'গরু', en: 'cow', picture: '🐄' },
+      { big: 'ঘ', word: 'ঘড়ি', en: 'clock', picture: '⏰' },
+      { big: 'চ', word: 'চশমা', en: 'glasses', picture: '👓' },
     ],
   },
   {
@@ -185,11 +185,11 @@ export const KID_DECKS: KidDeck[] = [
   {
     id: 'num-1-5', subjectId: 'numbers', level: 'nursery', title: '১ থেকে ৫',
     cards: [
-      { big: '১', word: 'এক', picture: '🍎' },
-      { big: '২', word: 'দুই', picture: '🍎🍎' },
-      { big: '৩', word: 'তিন', picture: '🍎🍎🍎' },
-      { big: '৪', word: 'চার', picture: '🍎🍎🍎🍎' },
-      { big: '৫', word: 'পাঁচ', picture: '🍎🍎🍎🍎🍎' },
+      { big: '১', word: 'এক', en: 'One', picture: '🍎' },
+      { big: '২', word: 'দুই', en: 'Two', picture: '🍎🍎' },
+      { big: '৩', word: 'তিন', en: 'Three', picture: '🍎🍎🍎' },
+      { big: '৪', word: 'চার', en: 'Four', picture: '🍎🍎🍎🍎' },
+      { big: '৫', word: 'পাঁচ', en: 'Five', picture: '🍎🍎🍎🍎🍎' },
     ],
   },
 ];

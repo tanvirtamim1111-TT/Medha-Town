@@ -7,14 +7,15 @@ import { Icon } from '@/components/Icon';
 import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { chaptersFor, getSubject, qasFor } from '@/content';
-import { bnDigits } from '@/lib/bn';
-import { bookLevel, CLASS_LABELS, hasTutor, levelLabel } from '@/lib/classes';
-import { useApp } from '@/lib/store';
+import { bookLevel, hasTutor } from '@/lib/classes';
+import { levelName, subjectCover, subjectName } from '@/lib/i18n';
+import { useApp, useStrings } from '@/lib/store';
 import { colors, radius, space } from '@/theme';
 
 export default function SubjectScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile, lastChapterId, seen } = useApp();
+  const { s, lang } = useStrings();
   if (!profile) return <Redirect href="/welcome" />;
   const subject = getSubject(String(id));
   if (!subject) return <Redirect href="/" />;
@@ -24,16 +25,15 @@ export default function SubjectScreen() {
   const opened = chapters.filter((c) => seen.includes(c.id)).length;
 
   return (
-    <Screen top={<TopBar label="আমার বই" />}>
+    <Screen top={<TopBar label={s.myBooks} />}>
       <View style={styles.head}>
-        <BookCover title={subject.cover} tone={subject.tone} width={80} height={104} />
+        <BookCover title={subjectCover(subject, lang)} tone={subject.tone} width={80} height={104} />
         <View style={{ flex: 1, gap: 4 }}>
           <T variant="h1" style={{ fontSize: 28, lineHeight: 36 }}>
-            {subject.name}
+            {subjectName(subject, lang)}
           </T>
           <T variant="sub" color={colors.ink2}>
-            {levelLabel(profile.classId)}
-            {levelLabel(profile.classId) === CLASS_LABELS[profile.classId] ? '' : ' শ্রেণি'}, এনসিটিবি পাঠ্যবই
+            {s.textbookLine(levelName(s, profile.classId))}
           </T>
           {chapters.length ? (
             <>
@@ -41,9 +41,7 @@ export default function SubjectScreen() {
                 <View style={[styles.fill, { width: `${Math.round((opened / chapters.length) * 100)}%` }]} />
               </View>
               <T variant="small" color={colors.ink2}>
-                {opened
-                  ? `${bnDigits(chapters.length)}টি অধ্যায়ের ${bnDigits(opened)}টি পড়া হয়েছে`
-                  : `${bnDigits(chapters.length)}টি অধ্যায়`}
+                {opened ? s.subject.progress(opened, chapters.length) : s.chapters(chapters.length)}
               </T>
             </>
           ) : null}
@@ -53,16 +51,16 @@ export default function SubjectScreen() {
       {chapters.length === 0 ? (
         <View style={styles.empty}>
           <T variant="sub" color={colors.ink2} align="center">
-            এই বইয়ের উত্তর শিগগির আসছে
+            {s.subject.empty}
           </T>
           {hasTutor(profile.classId) ? (
-            <Button label="টিউটরকে প্রশ্ন করো" variant="outline" small onPress={() => router.navigate('/ask')} />
+            <Button label={s.subject.askTutor} variant="outline" small onPress={() => router.navigate('/ask')} />
           ) : null}
         </View>
       ) : (
         <>
           <T variant="h2" style={{ marginTop: 22, marginBottom: 6 }}>
-            অধ্যায়
+            {s.subject.chapters}
           </T>
           {chapters.map((c) => {
             const now = c.id === lastChapterId;
@@ -71,15 +69,15 @@ export default function SubjectScreen() {
               return (
                 <View key={c.id} style={styles.nowCard}>
                   <View style={styles.nowHead}>
-                    <NumberDot n={bnDigits(c.no)} state="now" />
+                    <NumberDot n={s.num(c.no)} state="now" />
                     <View style={{ flex: 1 }}>
                       <T variant="caption" color={colors.inkSoft}>
-                        এখন পড়ছ
+                        {s.subject.readingNow}
                       </T>
                       <T variant="h3">{c.title}</T>
                     </View>
                   </View>
-                  <Button label="চালিয়ে যাও" onPress={() => router.push(`/chapter/${c.id}`)} style={{ minHeight: 48 }} />
+                  <Button label={s.continue} onPress={() => router.push(`/chapter/${c.id}`)} style={{ minHeight: 48 }} />
                 </View>
               );
             }
@@ -91,7 +89,7 @@ export default function SubjectScreen() {
                 accessibilityLabel={c.title}
                 onPress={() => router.push(`/chapter/${c.id}`)}
                 style={({ pressed }) => [styles.row, pressed ? { opacity: 0.6 } : null]}>
-                <NumberDot n={bnDigits(c.no)} state={wasSeen ? 'seen' : 'idle'} />
+                <NumberDot n={s.num(c.no)} state={wasSeen ? 'seen' : 'idle'} />
                 <T variant="body" style={{ flex: 1, fontSize: 15.5 }}>
                   {c.title}
                 </T>
@@ -99,7 +97,7 @@ export default function SubjectScreen() {
                   <Icon name="check" size={20} color={colors.primary} strokeWidth={2.4} />
                 ) : (
                   <T variant="small" color={colors.ink2}>
-                    {bnDigits(count)}টি প্রশ্ন
+                    {s.questions(count)}
                   </T>
                 )}
               </Pressable>

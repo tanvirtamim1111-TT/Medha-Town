@@ -5,8 +5,10 @@ export type Tone = 'green' | 'gold' | 'sky' | 'rose' | 'slate';
 export type Subject = {
   id: string;
   name: string;
+  nameEn: string;
   /** বইয়ের মলাটে ছোট করে লেখা */
   cover: string;
+  coverEn: string;
   levels: BookLevel[];
   /** নবম-দশমে শুধু এই বিভাগগুলোর জন্য; না থাকলে সবার জন্য */
   groups?: GroupId[];
@@ -43,6 +45,8 @@ export type QA = {
 export type KidCard = {
   big: string;
   word: string;
+  /** ইংরেজিতে: বাংলা শব্দের মানে, বা সংখ্যার নাম */
+  en?: string;
   picture: string;
 };
 

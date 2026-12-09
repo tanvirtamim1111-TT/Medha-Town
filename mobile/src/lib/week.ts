@@ -2,9 +2,9 @@ import { bnDigits } from './bn';
 import { dayKey } from './quota';
 
 // বাংলাদেশে সপ্তাহ শুরু শনিবার।
-const DAY_NAMES = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
 
-export type WeekDay = { key: string; label: string; future: boolean; today: boolean };
+/** dow: ০ = রবিবার, দিনের নাম ভাষার লেখা থেকে আসে */
+export type WeekDay = { key: string; dow: number; future: boolean; today: boolean };
 
 /** এই সপ্তাহের সাতটা দিন, শনিবার থেকে শুক্রবার */
 export function thisWeek(now: Date): WeekDay[] {
@@ -14,22 +14,14 @@ export function thisWeek(now: Date): WeekDay[] {
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
     const key = dayKey(d);
-    return { key, label: DAY_NAMES[d.getDay()], future: key > today, today: key === today };
+    return { key, dow: d.getDay(), future: key > today, today: key === today };
   });
 }
 
-/** ৩৮০ -> "৬ ঘণ্টা ২০ মিনিট" */
-export function formatDuration(minutes: number): string {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (!h) return `${bnDigits(m)} মিনিট`;
-  if (!m) return `${bnDigits(h)} ঘণ্টা`;
-  return `${bnDigits(h)} ঘণ্টা ${bnDigits(m)} মিনিট`;
-}
-
-/** ৭০ -> "১:১০" */
-export function shortDuration(minutes: number): string {
-  return bnDigits(`${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`);
+/** ৭০ -> "1:10" (বাংলায় "১:১০") */
+export function shortDuration(minutes: number, bangla = false): string {
+  const text = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
+  return bangla ? bnDigits(text) : text;
 }
 
 /** পুরোনো দিনের হিসাব ফেলে শুধু শেষ কয়েক দিনেরটা রাখে */

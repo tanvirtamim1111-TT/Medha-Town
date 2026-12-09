@@ -5,10 +5,10 @@ import { Icon } from '@/components/Icon';
 import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { getChapter, getQA, getSubject } from '@/content';
-import { bnDigits } from '@/lib/bn';
 import { hasTutor } from '@/lib/classes';
-import { useApp } from '@/lib/store';
-import { formatDuration, shortDuration, thisWeek } from '@/lib/week';
+import { subjectName } from '@/lib/i18n';
+import { useApp, useStrings } from '@/lib/store';
+import { shortDuration, thisWeek } from '@/lib/week';
 import { colors, fonts, radius, space } from '@/theme';
 
 // অভিভাবকের পাতা: এই সপ্তাহে কতক্ষণ পড়েছে, কী শিখেছে, কোথায় সাহায্য দরকার।
@@ -18,6 +18,7 @@ const BAR_MAX = 96;
 
 export default function Parent() {
   const { profile, prefs, usage, seenOn, tests, review, now } = useApp();
+  const { s, lang } = useStrings();
   if (!profile) return <Redirect href="/welcome" />;
 
   const firstName = profile.name.split(' ')[0];
@@ -42,8 +43,8 @@ export default function Parent() {
       return chapter && subject
         ? {
             id: chapterId,
-            title: `${subject.name}: ${chapter.title}`,
-            sub: best ? `পড়া ধরায় ${bnDigits(best.total)}টায় ${bnDigits(best.right)}টা ঠিক` : 'অধ্যায় পড়েছে',
+            title: `${subjectName(subject, lang)}: ${chapter.title}`,
+            sub: best ? s.parentPage.score(best.right, best.total) : s.parentPage.readOnly,
           }
         : null;
     })
@@ -54,7 +55,7 @@ export default function Parent() {
       const qa = getQA(r.qaId);
       const chapter = qa ? getChapter(qa.chapterId) : undefined;
       const subject = chapter ? getSubject(chapter.subjectId) : undefined;
-      return qa ? { id: r.qaId, title: qa.q, sub: `${subject?.name ?? ''}, পড়া ধরায় ${bnDigits(r.misses)} বার ভুল` } : null;
+      return qa ? { id: r.qaId, title: qa.q, sub: s.home.reviewMiss(subject ? subjectName(subject, lang) : '', r.misses) } : null;
     })
     .filter((x): x is { id: string; title: string; sub: string } => !!x);
 
@@ -66,7 +67,7 @@ export default function Parent() {
             !tutor ? (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="সেটিংস"
+                accessibilityLabel={s.settings}
                 onPress={() => router.push('/kids/settings')}
                 style={({ pressed }) => [styles.gear, pressed ? { backgroundColor: colors.mintStrong } : null]}>
                 <Icon name="settings" size={22} color={colors.deep} />
@@ -76,31 +77,31 @@ export default function Parent() {
         />
       }>
       <View style={{ gap: 2 }}>
-        <T variant="h1">অভিভাবকের পাতা</T>
+        <T variant="h1">{s.parentPage.title}</T>
         <T variant="sub" color={colors.ink2}>
-          {firstName}-এর পড়ার খবর
+          {s.parentPage.sub(firstName)}
         </T>
       </View>
 
       <View style={styles.week}>
         <T variant="smallMedium" color={colors.ink2}>
-          এই সপ্তাহে পড়েছে
+          {s.parentPage.studied}
         </T>
-        <T style={styles.total}>{formatDuration(total)}</T>
+        <T style={styles.total}>{s.duration(total)}</T>
         <T variant="small" color={colors.ink2}>
-          লক্ষ্য {formatDuration(prefs.daily * 7)}
+          {s.parentPage.goal(s.duration(prefs.daily * 7))}
         </T>
         <View
           style={styles.chart}
           accessibilityRole="image"
-          accessibilityLabel={`দিনে কত মিনিট: ${week.map((d, i) => `${d.label} ${bnDigits(minutes[i])}`).join(', ')}`}>
+          accessibilityLabel={s.parentPage.chart(week.map((d, i) => `${s.days[d.dow]} ${s.num(minutes[i])}`).join(', '))}>
           {week.map((d, i) => {
             const m = minutes[i];
             const empty = d.future || m === 0;
             return (
               <View key={d.key} style={styles.col}>
                 <T variant="caption" color={colors.inkSoft} style={{ fontFamily: fonts.body }}>
-                  {d.today ? 'আজ' : d.future ? ' ' : shortDuration(m)}
+                  {d.today ? s.today : d.future ? ' ' : shortDuration(m, lang === 'bn')}
                 </T>
                 <View
                   style={[
@@ -112,7 +113,7 @@ export default function Parent() {
                   ]}
                 />
                 <T variant="caption" color={colors.ink2} style={{ fontFamily: fonts.body }}>
-                  {d.label}
+                  {s.days[d.dow]}
                 </T>
               </View>
             );
@@ -123,7 +124,7 @@ export default function Parent() {
       {tutor ? (
         <>
           <T variant="h2" style={styles.h2}>
-            এই সপ্তাহে যা শিখেছে
+            {s.parentPage.learned}
           </T>
           {learned.length ? (
             learned.map((l) => (
@@ -139,12 +140,12 @@ export default function Parent() {
             ))
           ) : (
             <T variant="sub" color={colors.ink2} style={{ paddingVertical: space.sm }}>
-              এই সপ্তাহে এখনো কোনো অধ্যায় পড়া হয়নি।
+              {s.parentPage.noneLearned}
             </T>
           )}
 
           <T variant="h2" style={styles.h2}>
-            যেখানে সাহায্য দরকার
+            {s.parentPage.help}
           </T>
           {weak.length ? (
             weak.map((w) => (
@@ -162,7 +163,7 @@ export default function Parent() {
             ))
           ) : (
             <T variant="sub" color={colors.ink2} style={{ paddingVertical: space.sm }}>
-              এখন কোনো ভুল জমে নেই।
+              {s.parentPage.noneHelp}
             </T>
           )}
         </>

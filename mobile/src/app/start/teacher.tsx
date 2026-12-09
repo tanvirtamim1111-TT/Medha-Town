@@ -6,17 +6,19 @@ import { FieldLabel, Segmented, StepHeader } from '@/components/bits';
 import { Icon } from '@/components/Icon';
 import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
-import { SPEED_LABELS, TEACHERS, TERMS_LABELS, type Speed, type TeacherId, type Terms } from '@/lib/prefs';
-import { useApp } from '@/lib/store';
+import type { Speed, TeacherId, Terms } from '@/lib/prefs';
+import { useApp, useStrings } from '@/lib/store';
 import { colors, fonts, radius, space } from '@/theme';
 
 import { useSetup } from './_layout';
 
-const SPEEDS = (Object.keys(SPEED_LABELS) as Speed[]).map((id) => ({ id, label: SPEED_LABELS[id] }));
-const TERMS = (Object.keys(TERMS_LABELS) as Terms[]).map((id) => ({ id, label: TERMS_LABELS[id] }));
+const SPEED_IDS: Speed[] = ['slow', 'normal', 'fast'];
+const TERM_IDS: Terms[] = ['bn', 'both'];
+const TEACHER_IDS: TeacherId[] = ['sir', 'apa'];
 
 export default function Teacher() {
   const { profile, savePrefs } = useApp();
+  const { s } = useStrings();
   const { setup, updatePrefs, totalSteps, finished } = useSetup();
   const editing = useLocalSearchParams<{ edit?: string }>().edit === '1' && !!profile;
   if (profile && !editing && !finished) return <Redirect href="/" />;
@@ -43,19 +45,19 @@ export default function Teacher() {
           </View>
         )
       }
-      footer={<Button label={editing ? 'সেভ করো' : 'পরের ধাপ'} onPress={next} />}>
+      footer={<Button label={editing ? s.save : s.next} onPress={next} />}>
       <View style={{ gap: 6, marginTop: editing ? 0 : 22 }}>
         <T variant="h1" style={{ fontSize: 30, lineHeight: 40 }}>
-          কে পড়াবে তোমাকে?
+          {s.teacher.title}
         </T>
         <T variant="sub" color={colors.ink2}>
-          দুজন একইভাবে পড়ান। পরে বদলানো যাবে।
+          {s.teacher.sub}
         </T>
       </View>
 
       <View style={styles.pair} accessibilityRole="radiogroup">
-        {(Object.keys(TEACHERS) as TeacherId[]).map((id) => {
-          const t = TEACHERS[id];
+        {TEACHER_IDS.map((id) => {
+          const t = s.teachers[id];
           const on = p.teacher === id;
           return (
             <Pressable
@@ -87,17 +89,15 @@ export default function Teacher() {
       </View>
 
       <View style={{ gap: space.sm, marginTop: 24 }}>
-        <FieldLabel>কথা বলার গতি</FieldLabel>
-        <Segmented options={SPEEDS} value={p.speed} onChange={(speed) => updatePrefs({ speed })} />
+        <FieldLabel>{s.teacher.speed}</FieldLabel>
+        <Segmented options={SPEED_IDS.map((id) => ({ id, label: s.speeds[id] }))} value={p.speed} onChange={(speed) => updatePrefs({ speed })} />
       </View>
 
       <View style={{ gap: space.sm, marginTop: 20 }}>
-        <FieldLabel>পরিভাষা</FieldLabel>
-        <Segmented options={TERMS} value={p.terms} onChange={(terms) => updatePrefs({ terms })} />
+        <FieldLabel>{s.teacher.terms}</FieldLabel>
+        <Segmented options={TERM_IDS.map((id) => ({ id, label: s.terms[id] }))} value={p.terms} onChange={(terms) => updatePrefs({ terms })} />
         <T variant="small" color={colors.ink2}>
-          {p.terms === 'both'
-            ? 'যেমন: অতিভুজ (hypotenuse), সালোকসংশ্লেষণ (photosynthesis)'
-            : 'যেমন: অতিভুজ, সালোকসংশ্লেষণ'}
+          {p.terms === 'both' ? s.teacher.hintBoth : s.teacher.hintBn}
         </T>
       </View>
     </Screen>

@@ -8,25 +8,20 @@ import { Icon } from '@/components/Icon';
 import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { getChapter, getSubject, qasFor, type QA } from '@/content';
-import { bnDigits } from '@/lib/bn';
 import { hasTutor } from '@/lib/classes';
-import { TEACHERS } from '@/lib/prefs';
-import { useApp } from '@/lib/store';
+import { subjectName } from '@/lib/i18n';
+import { useApp, useStrings } from '@/lib/store';
 import { colors, radius, space } from '@/theme';
 
-const KINDS: { id: QA['kind']; label: string }[] = [
-  { id: 'exercise', label: 'অনুশীলনী' },
-  { id: 'short', label: 'সংক্ষিপ্ত' },
-  { id: 'creative', label: 'সৃজনশীল' },
-  { id: 'mcq', label: 'বহুনির্বাচনি' },
-];
+const KIND_IDS: QA['kind'][] = ['exercise', 'short', 'creative', 'mcq'];
 
 export default function ChapterScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile, prefs, setLastChapter, setDraft } = useApp();
+  const { s, lang } = useStrings();
   const chapter = getChapter(String(id));
   const qas = chapter ? qasFor(chapter.id) : [];
-  const kinds = KINDS.filter((k) => qas.some((q) => q.kind === k.id));
+  const kinds = KIND_IDS.filter((k) => qas.some((q) => q.kind === k)).map((id) => ({ id, label: s.chapter.kinds[id] }));
   const [kind, setKind] = useState<QA['kind'] | null>(kinds[0]?.id ?? null);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -42,17 +37,17 @@ export default function ChapterScreen() {
   const items = qas.filter((q) => q.kind === kind);
 
   function askAbout(qa: QA) {
-    setDraft(`“${qa.q}” এর উত্তরটা বুঝিনি। আরেকটু সহজ করে বুঝিয়ে দিন।`);
+    setDraft(s.chapter.draft(qa.q));
     router.navigate('/ask');
   }
 
   return (
     <Screen
-      top={<TopBar label={subject?.name} />}
-      footer={qas.length ? <Button label="পড়া ধরো" onPress={() => router.push(`/test/${chapter.id}`)} /> : undefined}>
+      top={<TopBar label={subject ? subjectName(subject, lang) : undefined} />}
+      footer={qas.length ? <Button label={s.chapter.test} onPress={() => router.push(`/test/${chapter.id}`)} /> : undefined}>
       <View style={{ gap: 2, paddingTop: space.xs }}>
         <T variant="smallMedium" color={colors.ink2}>
-          অধ্যায় {bnDigits(chapter.no)}
+          {s.chapterNo(chapter.no)}
         </T>
         <T variant="h1">{chapter.title}</T>
       </View>
@@ -81,7 +76,7 @@ export default function ChapterScreen() {
                 accessibilityLabel={qa.q}
                 onPress={() => setOpen(isOpen ? null : qa.id)}
                 style={styles.q}>
-                <NumberDot n={bnDigits(qa.no)} state={isOpen ? 'seen' : 'idle'} />
+                <NumberDot n={s.num(qa.no)} state={isOpen ? 'seen' : 'idle'} />
                 <T variant="bodyMedium" style={{ flex: 1, paddingTop: 4 }}>
                   {qa.q}
                 </T>
@@ -95,7 +90,7 @@ export default function ChapterScreen() {
                   <View style={styles.answer}>
                     <T variant="body">{qa.a}</T>
                   </View>
-                  {tutor ? <Pill label={`বুঝিনি, ${TEACHERS[prefs.teacher].short}কে জিজ্ঞেস করি`} icon="bulb" onPress={() => askAbout(qa)} /> : null}
+                  {tutor ? <Pill label={s.chapter.stuck(s.teachers[prefs.teacher].short)} icon="bulb" onPress={() => askAbout(qa)} /> : null}
                 </View>
               ) : null}
             </View>
