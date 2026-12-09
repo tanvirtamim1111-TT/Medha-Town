@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
+import { hasTutor } from '@/lib/classes';
 import { useApp, useStrings } from '@/lib/store';
 import { fonts } from '@/theme';
 import { useTheme } from '@/theme/useTheme';
@@ -15,7 +16,7 @@ const TABS: { name: 'home' | 'books' | 'ask' | 'me'; icon: IconName }[] = [
   { name: 'me', icon: 'user' },
 ];
 
-// সব শ্রেণির একই চারটা বোতাম। নার্সারি থেকে চতুর্থে টিউটর শুধু বইয়ের উত্তর দেখায়, AI নেই।
+// নিচের বোতাম: হোম, আমার বই, টিউটর, প্রোফাইল। নার্সারি থেকে চতুর্থে টিউটর নেই, তিনটা বোতাম।
 export default function TabsLayout() {
   const { colors, look } = useTheme();
   const play = look === 'play';
@@ -47,6 +48,7 @@ export default function TabsLayout() {
           name={t.name}
           options={{
             title: s.tabs[t.name],
+            href: t.name === 'ask' && !hasTutor(profile.classId) ? null : undefined,
             tabBarIcon: ({ focused }) => (
               <View
                 style={{

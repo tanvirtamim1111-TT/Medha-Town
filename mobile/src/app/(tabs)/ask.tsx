@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,7 +27,14 @@ type Message =
 
 let nextId = 1;
 
+// টিউটর শুধু পঞ্চম থেকে দশমে। নার্সারি থেকে চতুর্থে এই পাতা নেই, হোমে ফিরে যায়।
 export default function Ask() {
+  const profile = useProfile();
+  if (!hasTutor(profile.classId)) return <Redirect href="/home" />;
+  return <Tutor />;
+}
+
+function Tutor() {
   const { colors } = useTheme();
   const styles = useStyles();
   const profile = useProfile();
@@ -46,8 +53,6 @@ export default function Ask() {
   const level = bookLevel(profile.classId);
   const levelQAs = useMemo(() => qasForLevel(level), [level]);
   const showAds = adsAllowed(profile.classId, premium);
-  // নার্সারি থেকে চতুর্থ: AI নেই, শুধু শিক্ষকের যাচাই করা বইয়ের উত্তর খোঁজা
-  const tutor = hasTutor(profile.classId);
 
   // অন্য পাতা থেকে "বুঝিনি" চাপলে প্রশ্নটা এখানে বসে যায়
   useFocusEffect(
@@ -112,7 +117,7 @@ export default function Ask() {
     setInput('');
     push({ id: nextId++, kind: 'student', text: question });
 
-    const skipBook = tutor && draftText.current !== null && draftText.current === question;
+    const skipBook = draftText.current !== null && draftText.current === question;
     draftText.current = null;
     if (!skipBook) {
       const match = bestMatch(question, levelQAs);
@@ -129,12 +134,8 @@ export default function Ask() {
         return;
       }
     }
-    if (!tutor) {
-      push({ id: nextId++, kind: 'notice', text: s.ask.notInBook });
-      return;
-    }
     await askSir(question);
-  }, [askSir, busy, input, lang, levelQAs, push, s, tutor]);
+  }, [askSir, busy, input, lang, levelQAs, push, s]);
 
   const escalate = useCallback(
     async (m: Extract<Message, { kind: 'book' }>) => {
@@ -158,7 +159,7 @@ export default function Ask() {
                 {teacher.name}
               </T>
               <T variant="small" color={colors.ink2}>
-                {tutor ? s.ask.left(remaining) : s.ask.bookOnly}
+                {s.ask.left(remaining)}
               </T>
             </View>
             {messages.length ? (
@@ -182,7 +183,7 @@ export default function Ask() {
             <View style={styles.tutorWrap}>
               <View style={[styles.bubble, styles.tutor]}>
                 <T style={styles.say} color={colors.onDeep}>
-                  {(tutor ? s.ask.hello : s.ask.helloBook)(profile.name.split(' ')[0])}
+                  {s.ask.hello(profile.name.split(' ')[0])}
                 </T>
               </View>
               {messages.length === 0 ? (
@@ -191,7 +192,7 @@ export default function Ask() {
                     <Pill key={s} label={s} onPress={() => setInput(s)} />
                   ))}
                   <T variant="caption" color={colors.ink2} style={{ marginTop: 2 }}>
-                    {tutor ? s.ask.disclaimer(teacher.name) : s.ask.bookNote}
+                    {s.ask.disclaimer(teacher.name)}
                   </T>
                 </>
               ) : null}
@@ -236,7 +237,7 @@ export default function Ask() {
                         </View>
                       </View>
                       <Pill tone="mint" icon="book" label={m.where} onPress={() => router.push(`/chapter/${m.qa.chapterId}`)} />
-                      {tutor && !m.escalated ? (
+                      {!m.escalated ? (
                         <Pill
                           label={s.chapter.stuck(teacher.short)}
                           icon="bulb"
@@ -260,15 +261,13 @@ export default function Ask() {
           </ScrollView>
 
           <View style={styles.bar}>
-            {tutor ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={s.ask.photo}
-                onPress={() => router.push('/plan')}
-                style={({ pressed }) => [styles.iconBtn, pressed ? { backgroundColor: colors.mint } : null]}>
-                <Icon name="camera" size={24} color={colors.primary} />
-              </Pressable>
-            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={s.ask.photo}
+              onPress={() => router.push('/plan')}
+              style={({ pressed }) => [styles.iconBtn, pressed ? { backgroundColor: colors.mint } : null]}>
+              <Icon name="camera" size={24} color={colors.primary} />
+            </Pressable>
             <TextInput
               value={input}
               onChangeText={setInput}

@@ -14,7 +14,7 @@ import { useApp, useProfile, useStrings } from '@/lib/store';
 import { fonts, radius, space } from '@/theme';
 import { themed, useTheme } from '@/theme/useTheme';
 
-// সব শ্রেণির একই পাতা। নার্সারি থেকে চতুর্থে প্রশ্নের উত্তর শুধু বই থেকে, AI নেই।
+// সব শ্রেণির একই পাতা। নার্সারি থেকে চতুর্থে টিউটর নেই, তাই প্রশ্নের বাক্সও নেই।
 export default function Home() {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -54,26 +54,27 @@ export default function Home() {
         <Avatar name={profile.name} onPress={() => router.navigate('/me')} />
       </View>
 
-      <DeepCard style={{ marginTop: 20, gap: 14, paddingHorizontal: 16 }}>
-        <View style={{ gap: 4, paddingHorizontal: 4 }}>
-          <T variant="h2" color={colors.onDeep} style={{ fontSize: 23, lineHeight: 32 }}>
-            {s.home.askTitle}
-          </T>
-          <T variant="sub" color={colors.onDeepMuted}>
-            {tutor ? s.home.askSub : s.home.askSubBook}
-          </T>
-        </View>
-        <View style={styles.askRow}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={s.home.askField}
-            onPress={() => router.navigate('/ask')}
-            style={({ pressed }) => [styles.askField, pressed ? { backgroundColor: colors.mint } : null]}>
-            <T variant="body" color="#5E7568">
-              {s.home.askField}
+      {/* প্রশ্ন লেখার বাক্স টিউটর খোলে, তাই শুধু পঞ্চম থেকে দশমে */}
+      {tutor ? (
+        <DeepCard style={{ marginTop: 20, gap: 14, paddingHorizontal: 16 }}>
+          <View style={{ gap: 4, paddingHorizontal: 4 }}>
+            <T variant="h2" color={colors.onDeep} style={{ fontSize: 23, lineHeight: 32 }}>
+              {s.home.askTitle}
             </T>
-          </Pressable>
-          {tutor ? (
+            <T variant="sub" color={colors.onDeepMuted}>
+              {s.home.askSub}
+            </T>
+          </View>
+          <View style={styles.askRow}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={s.home.askField}
+              onPress={() => router.navigate('/ask')}
+              style={({ pressed }) => [styles.askField, pressed ? { backgroundColor: colors.mint } : null]}>
+              <T variant="body" color="#5E7568">
+                {s.home.askField}
+              </T>
+            </Pressable>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={s.home.photo}
@@ -81,9 +82,9 @@ export default function Home() {
               style={({ pressed }) => [styles.round, pressed ? { backgroundColor: colors.deepEdge } : null]}>
               <Icon name="camera" color={colors.onDeep} />
             </Pressable>
-          ) : null}
-        </View>
-      </DeepCard>
+          </View>
+        </DeepCard>
+      ) : null}
 
       {current ? (
         <>
