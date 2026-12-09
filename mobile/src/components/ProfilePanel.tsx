@@ -15,6 +15,7 @@ import { Button } from './Button';
 import { T } from './Text';
 
 // প্রোফাইল: সব শ্রেণির একই পাতা। যে বোতামের কাজ এখনো তৈরি হয়নি, সেখানে "শিগগির" লেখা থাকে।
+// নার্সারি থেকে চতুর্থে টিউটর নেই, তাই টিউটর আর পরীক্ষার সঙ্গে যুক্ত বোতামগুলোও নেই।
 export function ProfilePanel() {
   const { colors, tints } = useTheme();
   const styles = useStyles();
@@ -147,14 +148,18 @@ export function ProfilePanel() {
             <ListRow icon="chat" tint={tints[0]} title={s.me.todayQuestions} value={s.me.left(remaining, daily)} />
           </>
         ) : null}
-        <ListRow
-          icon="flag"
-          tint={tints[0]}
-          title={s.me.review}
-          value={s.num(review.length)}
-          onPress={review.length ? () => router.push('/test/review') : undefined}
-        />
-        <ListRow icon="bookmark" tint={tints[0]} title={s.me.saved} soon />
+        {tutor ? (
+          <>
+            <ListRow
+              icon="flag"
+              tint={tints[0]}
+              title={s.me.review}
+              value={s.num(review.length)}
+              onPress={review.length ? () => router.push('/test/review') : undefined}
+            />
+            <ListRow icon="bookmark" tint={tints[0]} title={s.me.saved} soon />
+          </>
+        ) : null}
         <ListRow icon="download" tint={tints[0]} title={s.me.offline} soon last />
       </Group>
 
@@ -164,8 +169,8 @@ export function ProfilePanel() {
       </Group>
 
       <Group title={s.me.reminders}>
-        <ListRow icon="bell" tint={tints[2]} title={s.me.reminder} soon />
-        <ListRow icon="file" tint={tints[2]} title={s.me.examDates} soon last />
+        <ListRow icon="bell" tint={tints[2]} title={s.me.reminder} soon last={!tutor} />
+        {tutor ? <ListRow icon="file" tint={tints[2]} title={s.me.examDates} soon last /> : null}
       </Group>
 
       <Group title={s.me.app}>
@@ -178,14 +183,14 @@ export function ProfilePanel() {
             <Segmented options={LANGS} value={lang} onChange={setLang} />
           </View>
         </View>
-        <ListRow icon="text" tint={tints[3]} title={s.me.textSize} soon />
-        <ListRow icon="sound" tint={tints[3]} title={s.me.sound} soon />
-        <ListRow icon="download" tint={tints[3]} title={s.me.dataSaver} soon last />
+        {tutor ? <ListRow icon="text" tint={tints[3]} title={s.me.textSize} soon /> : null}
+        <ListRow icon="sound" tint={tints[3]} title={s.me.sound} soon last={!tutor} />
+        {tutor ? <ListRow icon="download" tint={tints[3]} title={s.me.dataSaver} soon last /> : null}
       </Group>
 
       <Group title={s.me.help}>
         <ListRow icon="help" tint={tints[4]} title={s.me.faq} soon />
-        <ListRow icon="flag" tint={tints[4]} title={s.me.report} soon />
+        {tutor ? <ListRow icon="flag" tint={tints[4]} title={s.me.report} soon /> : null}
         <ListRow icon="mail" tint={tints[4]} title={s.me.contact} soon />
         <ListRow icon="share" tint={tints[4]} title={s.me.share} soon />
         <ListRow icon="star" tint={tints[4]} title={s.me.rate} soon last />
