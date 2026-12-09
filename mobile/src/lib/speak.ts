@@ -1,4 +1,5 @@
 import * as Speech from 'expo-speech';
+import { useEffect, useState } from 'react';
 
 import type { KidCard } from '@/content';
 
@@ -8,9 +9,49 @@ import type { Lang } from './i18n';
 // ছোটদের অংশে ফোনের নিজের কণ্ঠে পড়ে শোনানো। ইন্টারনেট লাগে না।
 // ফোনে বাংলা কণ্ঠ না থাকলে কিছু শোনা না-ও যেতে পারে; অ্যাপ তবু চলবে।
 
+type Voice = Awaited<ReturnType<typeof Speech.getAvailableVoicesAsync>>[number];
+
+// ফোনে কোন কোন কণ্ঠ আছে। ব্রাউজারে তালিকা আসতে দেরি হয়, কখনো আসেই না; তাই ২ সেকেন্ড পর হাল ছাড়ি।
+let voices: Voice[] | null = null;
+let loading: Promise<Voice[]> | null = null;
+
+function loadVoices(): Promise<Voice[]> {
+  loading ??= Promise.race([Speech.getAvailableVoicesAsync(), new Promise<Voice[]>((resolve) => setTimeout(() => resolve([]), 2000))]).then(
+    (found) => (voices = found),
+    () => (voices = []),
+  );
+  return loading;
+}
+
+/** বাংলাদেশের বাংলা আগে, না থাকলে যেকোনো বাংলা; ইংরেজিতে আমেরিকান আগে */
+function voiceFor(lang: 'bn' | 'en'): Voice | undefined {
+  const tag = (v: Voice) => v.language.toLowerCase().replace('_', '-');
+  const best = lang === 'bn' ? 'bn-bd' : 'en-us';
+  return voices?.find((v) => tag(v) === best) ?? voices?.find((v) => tag(v).startsWith(lang));
+}
+
 export function speak(text: string, lang: 'bn' | 'en' = 'bn') {
   void Speech.stop();
-  Speech.speak(text, { language: lang === 'bn' ? 'bn-BD' : 'en-US', rate: 0.85 });
+  // কণ্ঠটা নাম ধরে দিই: কিছু ব্রাউজার শুধু ভাষা দেখে বাংলা কণ্ঠ বাছে না
+  const say = () => Speech.speak(text, { language: lang === 'bn' ? 'bn-BD' : 'en-US', voice: voiceFor(lang)?.identifier, rate: 0.85 });
+  // প্রথমবার তালিকা আসা পর্যন্ত একটু অপেক্ষা, তারপর থেকে সাথে সাথে
+  if (voices) say();
+  else void loadVoices().then(say);
+}
+
+/** ফোনে এই ভাষার কণ্ঠ নেই, এটা নিশ্চিত জানলে true। তালিকা না পেলে false, যাতে অকারণে ভয় না দেখাই। */
+export function useVoiceMissing(lang: 'bn' | 'en'): boolean {
+  const check = () => !!voices?.length && !voiceFor(lang);
+  const [missing, setMissing] = useState(check);
+  useEffect(() => {
+    let live = true;
+    void loadVoices().then(() => live && setMissing(check()));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
+  return missing;
 }
 
 export function stopSpeaking() {
@@ -55,7 +96,7 @@ export function kidLine(subjectId: string, card: KidCard, lang: Lang, name?: str
   return { text: `${name ? `শোনো ${name}, ` : ''}${speech}`, speech, lang: 'bn' as const };
 }
 
-/** খেলায় যা শোনানো হবে: বর্ণ বা সংখ্যার নাম, সাথে চেনা শব্দ। পর্দায় বর্ণটা লেখা থাকে না। */
+/** ছোট করে বর্ণ বা সংখ্যার নাম, সাথে চেনা শব্দ। বড় কার্ডে চাপ দিলে, আর খেলায় (যেখানে পর্দায় বর্ণটা লেখা থাকে না) এটাই শোনানো হয়। */
 export function kidQuizLine(subjectId: string, card: KidCard, lang: Lang): { speech: string; lang: 'bn' | 'en' } {
   const big = kidBig(subjectId, card, lang);
   if (subjectId === 'en-letters') return { speech: `${big}. ${big} for ${card.word}.`, lang: 'en' };

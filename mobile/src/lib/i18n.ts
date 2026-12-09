@@ -310,6 +310,9 @@ const en = {
 
   kids: {
     listen: 'Listen again',
+    /** বড় বর্ণের কার্ডে চাপ দিলে শোনা যায় */
+    tapToHear: (big: string) => `Tap ${big} to hear it`,
+    noVoice: 'This phone has no Bangla voice, so the sound may not play. Add Bangla in the phone’s text-to-speech settings.',
     next: 'Next',
     again: 'Start again',
     lesson: 'In this lesson',
@@ -738,6 +741,8 @@ const bn: Strings = {
 
   kids: {
     listen: 'আবার শুনি',
+    tapToHear: (big) => `${big}-তে চাপ দিলে শোনা যাবে`,
+    noVoice: 'এই ফোনে বাংলা কণ্ঠ নেই, তাই শব্দ না-ও বাজতে পারে। ফোনের টেক্সট-টু-স্পিচ সেটিংসে বাংলা যোগ করুন।',
     next: 'পরেরটা',
     again: 'আবার শুরু',
     lesson: 'এই পাঠে আছে',

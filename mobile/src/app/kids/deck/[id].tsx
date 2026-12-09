@@ -10,7 +10,7 @@ import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { getDeck, getSubject } from '@/content';
 import { deckTitle, subjectName } from '@/lib/i18n';
-import { kidBig, kidLine, kidWord, speak } from '@/lib/speak';
+import { kidBig, kidLine, kidQuizLine, kidWord, speak, stopSpeaking, useVoiceMissing } from '@/lib/speak';
 import { useApp, useProfile, useStrings } from '@/lib/store';
 import { fonts } from '@/theme';
 import { themed, useTheme } from '@/theme/useTheme';
@@ -30,16 +30,25 @@ export default function KidsDeck() {
   const cards = deck?.cards ?? [];
   const pos = deck ? Math.min(kidPos[deck.id] ?? 0, Math.max(0, cards.length - 1)) : 0;
 
-  // খুললেই এটা "শেষ খোলা পাঠ", তাই বাড়ির পাতায় "চালিয়ে যাও" এখানেই নিয়ে আসে
+  // খুললেই এটা "শেষ খোলা পাঠ", তাই বাড়ির পাতায় "চালিয়ে যাও" এখানেই নিয়ে আসে।
+  // খুলেই কার্ডটা পড়ে শোনানো হয়, পাতা ছাড়লে থামে।
   useEffect(() => {
-    if (deck) setKidPos(deck.id, pos);
+    if (!deck || !subject || !cards.length) return;
+    setKidPos(deck.id, pos);
+    const first = kidLine(subject.id, cards[pos], lang);
+    speak(first.speech, first.lang);
+    return stopSpeaking;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deck?.id]);
+
+  const voiceMissing = useVoiceMissing(subject?.id === 'en-letters' || (subject?.id === 'numbers' && lang === 'en') ? 'en' : 'bn');
 
   if (!deck || !subject || !cards.length) return <Redirect href="/home" />;
 
   const card = cards[pos];
   const line = kidLine(subject.id, card, lang, profile.name.split(' ')[0]);
+  // বড় বর্ণে চাপ দিলে ছোট করে: "অ। অ-তে অজগর।"
+  const short = kidQuizLine(subject.id, card, lang);
   const big = kidBig(subject.id, card, lang);
   const word = kidWord(subject.id, card, lang);
   const pictures = Array.from(card.picture);
@@ -97,13 +106,27 @@ export default function KidsDeck() {
             </DeepCard>
           </Pressable>
 
-          <View style={styles.card} accessibilityLabel={`${big}, ${word}`}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${big}, ${word}`}
+            accessibilityHint={s.kids.tapToHear(big)}
+            onPress={() => speak(short.speech, short.lang)}
+            style={({ pressed }) => [styles.card, pressed ? styles.cardPressed : null]}>
+            <View style={styles.cardSound}>
+              <Icon name="sound" size={22} color={colors.primary} strokeWidth={2} />
+            </View>
             <View style={[styles.cardRow, pictures.length > 1 ? { flexDirection: 'column', gap: 0 } : null]}>
               <T style={styles.big}>{big}</T>
               <T style={pictures.length > 1 ? styles.pictures : styles.picture}>{card.picture}</T>
             </View>
             <T style={styles.word}>{word}</T>
-          </View>
+          </Pressable>
+
+          {voiceMissing ? (
+            <T variant="sub" color={colors.ink2} style={styles.noVoice}>
+              {s.kids.noVoice}
+            </T>
+          ) : null}
 
           <View style={styles.pair}>
             <KidButton label={s.kids.listen} icon="speaker" onPress={() => speak(line.speech, line.lang)} />
@@ -175,6 +198,21 @@ const useStyles = themed(({ colors, card, look }) => ({
     paddingHorizontal: 18,
     alignItems: 'center',
   },
+  cardPressed: { transform: [{ scale: 0.97 }] },
+  cardSound: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: look === 'play' ? colors.accentSoft : colors.mint,
+    borderWidth: look === 'play' ? 2 : 0,
+    borderColor: colors.outline,
+  },
+  noVoice: { textAlign: 'center', marginTop: 10, paddingHorizontal: 8 },
   cardRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 18 },
   big: { fontFamily: fonts.headingBold, fontSize: 132, lineHeight: 172, color: colors.deep },
   picture: { fontSize: 96, lineHeight: 120 },
