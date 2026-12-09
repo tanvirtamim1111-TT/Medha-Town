@@ -175,6 +175,29 @@ const en = {
 
   chapter: {
     kinds: { exercise: 'Exercise', short: 'Short', creative: 'Creative', mcq: 'MCQ' },
+    marks: ['a', 'b', 'c', 'd'],
+    correct: 'Correct answer',
+    explain: 'Why',
+    picture: 'Look at the picture',
+    pictureOf: 'Picture for the question',
+    answerPicture: 'Picture for the answer',
+    board: (board: string, year?: number) => {
+      const names: Record<string, string> = {
+        dhaka: 'Dhaka Board',
+        rajshahi: 'Rajshahi Board',
+        cumilla: 'Cumilla Board',
+        jashore: 'Jashore Board',
+        chattogram: 'Chattogram Board',
+        barishal: 'Barishal Board',
+        sylhet: 'Sylhet Board',
+        dinajpur: 'Dinajpur Board',
+        mymensingh: 'Mymensingh Board',
+        all: 'All boards',
+        madrasah: 'Madrasah Board',
+        technical: 'Technical Board',
+      };
+      return [names[board] ?? '', year ?? ''].filter(Boolean).join(' ');
+    },
     stuck: (short: string) => `I don’t get it, ask ${short}`,
     draft: (q: string) => `I didn’t understand the answer to “${q}”. Please explain it more simply.`,
     test: 'Test me',
@@ -607,6 +630,29 @@ const bn: Strings = {
 
   chapter: {
     kinds: { exercise: 'অনুশীলনী', short: 'সংক্ষিপ্ত', creative: 'সৃজনশীল', mcq: 'বহুনির্বাচনি' },
+    marks: ['ক', 'খ', 'গ', 'ঘ'],
+    correct: 'সঠিক উত্তর',
+    explain: 'ব্যাখ্যা',
+    picture: 'ছবিটা দেখো',
+    pictureOf: 'প্রশ্নের ছবি',
+    answerPicture: 'উত্তরের ছবি',
+    board: (board, year) => {
+      const names: Record<string, string> = {
+        dhaka: 'ঢাকা বোর্ড',
+        rajshahi: 'রাজশাহী বোর্ড',
+        cumilla: 'কুমিল্লা বোর্ড',
+        jashore: 'যশোর বোর্ড',
+        chattogram: 'চট্টগ্রাম বোর্ড',
+        barishal: 'বরিশাল বোর্ড',
+        sylhet: 'সিলেট বোর্ড',
+        dinajpur: 'দিনাজপুর বোর্ড',
+        mymensingh: 'ময়মনসিংহ বোর্ড',
+        all: 'সকল বোর্ড',
+        madrasah: 'মাদ্রাসা বোর্ড',
+        technical: 'কারিগরি বোর্ড',
+      };
+      return [names[board] ?? '', year ? d(year) : ''].filter(Boolean).join(' ');
+    },
     stuck: (short) => `বুঝিনি, ${short}কে জিজ্ঞেস করি`,
     draft: (q) => `“${q}” এর উত্তরটা বুঝিনি। আরেকটু সহজ করে বুঝিয়ে দিন।`,
     test: 'পড়া ধরো',

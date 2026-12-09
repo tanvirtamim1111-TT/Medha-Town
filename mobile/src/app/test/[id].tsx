@@ -5,6 +5,7 @@ import { Platform, Pressable, TextInput, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { DeepCard } from '@/components/bits';
 import { Icon } from '@/components/Icon';
+import { Options, RemoteImage } from '@/components/QaBody';
 import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { getChapter, getQA, qasFor, type QA } from '@/content';
@@ -16,6 +17,8 @@ import { themed, useTheme } from '@/theme/useTheme';
 // ভুলটা শেষে আবার আসে, আর "আবার দেখা দরকার" তালিকায় ওঠে।
 
 const MAX_QUESTIONS = 5;
+/** সৃজনশীলের চার অংশ খাতায় লিখে মেলানো এক ধাপে হয় না, তাই পড়া ধরায় শুধু বাকি ধরনগুলো */
+const askable = (q: QA) => q.kind !== 'creative';
 const LINE = 34;
 
 type Phase = 'answer' | 'check' | 'done';
@@ -32,9 +35,12 @@ export default function Test() {
   // শুরুতে একবার প্রশ্ন বাছাই; উত্তর দিতে দিতে তালিকা বদলালেও এই সেট একই থাকে
   const [pool] = useState<QA[]>(() =>
     reviewMode
-      ? review.map((r) => getQA(r.qaId)).filter((q): q is QA => !!q).slice(0, MAX_QUESTIONS)
+      ? review
+          .map((r) => getQA(r.qaId))
+          .filter((q): q is QA => !!q && askable(q))
+          .slice(0, MAX_QUESTIONS)
       : chapter
-        ? qasFor(chapter.id).slice(0, MAX_QUESTIONS)
+        ? qasFor(chapter.id).filter(askable).slice(0, MAX_QUESTIONS)
         : [],
   );
   const [queue, setQueue] = useState<string[]>(() => pool.map((q) => q.id));
@@ -53,9 +59,7 @@ export default function Test() {
   const index = qa ? pool.indexOf(qa) : -1;
   const isRetry = !!qa && first[qa.id] !== undefined;
   const rightCount = pool.filter((q) => first[q.id] === true).length;
-  const pendingRetry = pool
-    .map((q, i) => (first[q.id] === false && queue.indexOf(q.id, pos + 1) > pos ? i + 1 : 0))
-    .filter(Boolean);
+  const pendingRetry = pool.map((q, i) => (first[q.id] === false && queue.indexOf(q.id, pos + 1) > pos ? i + 1 : 0)).filter(Boolean);
 
   function judge(right: boolean) {
     if (!qa) return;
@@ -176,9 +180,13 @@ export default function Test() {
             <T variant="smallMedium" color={colors.onDeepMuted}>
               {s.test.asks(teacher.name)}
             </T>
-            <T color={colors.onDeep} style={styles.question}>
-              {qa.q}
-            </T>
+            {qa.q ? (
+              <T color={colors.onDeep} style={styles.question}>
+                {qa.q}
+              </T>
+            ) : null}
+            {qa.qImage ? <RemoteImage uri={qa.qImage} label={s.chapter.pictureOf} /> : null}
+            <Options qa={qa} showAnswer={false} onDeep />
           </DeepCard>
 
           <T variant="label" style={{ marginTop: space.lg, marginBottom: 6, paddingLeft: 4 }}>

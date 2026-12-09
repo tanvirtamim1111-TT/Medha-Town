@@ -5,13 +5,14 @@ import { Pressable, View } from 'react-native';
 import { Button, Pill } from '@/components/Button';
 import { NumberDot, Segmented } from '@/components/bits';
 import { Icon } from '@/components/Icon';
+import { QaAnswer } from '@/components/QaBody';
 import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { getChapter, getSubject, qasFor, type QA } from '@/content';
 import { hasTutor } from '@/lib/classes';
 import { subjectName } from '@/lib/i18n';
 import { useApp, useStrings } from '@/lib/store';
-import { radius, space } from '@/theme';
+import { space } from '@/theme';
 import { themed, useTheme } from '@/theme/useTheme';
 
 const KIND_IDS: QA['kind'][] = ['exercise', 'short', 'creative', 'mcq'];
@@ -40,14 +41,18 @@ export default function ChapterScreen() {
   const items = qas.filter((q) => q.kind === kind);
 
   function askAbout(qa: QA) {
-    setDraft(s.chapter.draft(qa.q));
+    setDraft(s.chapter.draft(qa.q || `${s.chapter.kinds[qa.kind]} ${s.num(qa.no)}`));
     router.navigate('/ask');
   }
 
   return (
     <Screen
       top={<TopBar label={subject ? subjectName(subject, lang) : undefined} />}
-      footer={qas.length ? <Button label={s.chapter.test} onPress={() => router.push(`/test/${chapter.id}`)} /> : undefined}>
+      footer={
+        qas.some((q) => q.kind !== 'creative') ? (
+          <Button label={s.chapter.test} onPress={() => router.push(`/test/${chapter.id}`)} />
+        ) : undefined
+      }>
       <View style={{ gap: 2, paddingTop: space.xs }}>
         <T variant="smallMedium" color={colors.ink2}>
           {s.chapterNo(chapter.no)}
@@ -76,13 +81,20 @@ export default function ChapterScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded: isOpen }}
-                accessibilityLabel={qa.q}
+                accessibilityLabel={qa.q || s.chapter.picture}
                 onPress={() => setOpen(isOpen ? null : qa.id)}
                 style={styles.q}>
                 <NumberDot n={s.num(qa.no)} state={isOpen ? 'seen' : 'idle'} />
-                <T variant="bodyMedium" style={{ flex: 1, paddingTop: 4 }}>
-                  {qa.q}
-                </T>
+                <View style={{ flex: 1, paddingTop: 4, gap: 2 }}>
+                  <T variant="bodyMedium" numberOfLines={isOpen ? undefined : 4} color={qa.q ? undefined : colors.ink2}>
+                    {qa.q || s.chapter.picture}
+                  </T>
+                  {qa.board || qa.year ? (
+                    <T variant="smallMedium" color={colors.ink2}>
+                      {s.chapter.board(qa.board ?? '', qa.year)}
+                    </T>
+                  ) : null}
+                </View>
                 <View style={{ paddingTop: 6 }}>
                   <Icon name={isOpen ? 'up' : 'down'} size={18} color={colors.ink2} />
                 </View>
@@ -90,10 +102,10 @@ export default function ChapterScreen() {
 
               {isOpen ? (
                 <View style={styles.open}>
-                  <View style={styles.answer}>
-                    <T variant="body">{qa.a}</T>
-                  </View>
-                  {tutor ? <Pill label={s.chapter.stuck(s.teachers[prefs.teacher].short)} icon="bulb" onPress={() => askAbout(qa)} /> : null}
+                  <QaAnswer qa={qa} />
+                  {tutor ? (
+                    <Pill label={s.chapter.stuck(s.teachers[prefs.teacher].short)} icon="bulb" onPress={() => askAbout(qa)} />
+                  ) : null}
                 </View>
               ) : null}
             </View>
@@ -108,5 +120,4 @@ const useStyles = themed(({ colors }) => ({
   item: { borderBottomWidth: 1, borderColor: colors.hairline },
   q: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingVertical: 12 },
   open: { paddingLeft: 44, paddingBottom: space.lg, gap: space.md },
-  answer: { backgroundColor: colors.mint, borderRadius: radius.lg, padding: 14 },
 }));

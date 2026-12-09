@@ -40,6 +40,18 @@ export type QA = {
   verified: boolean;
   /** উদাহরণ হিসেবে বানানো, আসল বই থেকে না */
   sample?: boolean;
+  /** প্রশ্ন বা উদ্দীপকের ছবি, উত্তরের ছবি (পুরো ঠিকানা) */
+  qImage?: string;
+  aImage?: string;
+  /** সৃজনশীলের চার অংশ (ক খ গ ঘ); a-তে তখন চারটা মিলিয়ে লেখা থাকে, খোঁজার জন্য */
+  parts?: { q: string; a: string }[];
+  /** বহুনির্বাচনির চার অপশন, সঠিকটার ক্রম (০-৩), আর ব্যাখ্যা; a-তে সঠিক উত্তর লেখা থাকে */
+  options?: string[];
+  correct?: number;
+  explain?: string;
+  /** বোর্ড পরীক্ষার প্রশ্ন হলে কোন বোর্ড, কোন সাল */
+  board?: string;
+  year?: number;
 };
 
 export type KidCard = {

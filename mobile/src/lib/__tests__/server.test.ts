@@ -1,8 +1,40 @@
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
-import { fetchAll, SERVER, toBundle } from '@/content/server';
+import { fetchAll, imageUrl, SERVER, toBundle } from '@/content/server';
 
 describe('content from the panel', () => {
+  it('reads creative, MCQ, images and board tags, and drops half-made ones', () => {
+    SERVER.url = 'https://x.supabase.co';
+    const chapters = [{ id: 'c1', subject_id: 'physics', level: '9-10', no: 1, title: 'গতি' }];
+    const part = (n: string) => ({ q: `${n} প্রশ্ন`, a: `${n} উত্তর` });
+    const bundle = toBundle({
+      chapters,
+      decks: [],
+      qas: [
+        { id: 'cq', chapter_id: 'c1', no: 1, kind: 'creative', q: 'উদ্দীপক', a: '', parts: [part('ক'), part('খ'), { q: 'গ প্রশ্ন', a: '' }, part('ঘ')], board: 'dhaka', year: 2023 },
+        { id: 'cq-short', chapter_id: 'c1', no: 2, kind: 'creative', q: 'উদ্দীপক', a: '', parts: [part('ক')] },
+        { id: 'cq-blank', chapter_id: 'c1', no: 3, kind: 'creative', q: 'উদ্দীপক', a: '', parts: [part('ক'), part('খ'), { q: ' ', a: '' }, part('ঘ')] },
+        { id: 'mcq', chapter_id: 'c1', no: 1, kind: 'mcq', q: 'জাতীয় ফুল?', a: 'শাপলা।', options: ['গোলাপ', 'শাপলা', 'জবা', 'বেলি'], correct: 1, board: 'london' },
+        { id: 'mcq-nocorrect', chapter_id: 'c1', no: 2, kind: 'mcq', q: 'প্রশ্ন', a: '', options: ['১', '২', '৩', '৪'], correct: 7 },
+        { id: 'pic', chapter_id: 'c1', no: 1, kind: 'short', q: '', a: '', q_image: 'c1/a b.webp', a_image: 'c1/ans.webp', year: 1800 },
+        { id: 'nothing', chapter_id: 'c1', no: 2, kind: 'short', q: '', a: 'উত্তর' },
+      ],
+    });
+    expect(bundle.qas.map((q) => q.id)).toEqual(['cq', 'mcq', 'pic']);
+    const [cq, mcq, pic] = bundle.qas;
+    expect(cq.parts?.[2]).toEqual({ q: 'গ প্রশ্ন', a: '' });
+    expect(cq.a).toContain('খ. খ প্রশ্ন\nখ উত্তর');
+    expect(cq.board).toBe('dhaka');
+    expect(cq.year).toBe(2023);
+    expect(mcq.correct).toBe(1);
+    expect(mcq.explain).toBe('শাপলা।');
+    expect(mcq.a).toBe('খ) শাপলা\n\nশাপলা।');
+    expect(mcq.board).toBeUndefined();
+    expect(pic.qImage).toBe('https://x.supabase.co/storage/v1/object/public/content/c1/a%20b.webp');
+    expect(pic.aImage).toBe(imageUrl('c1/ans.webp'));
+    expect(pic.year).toBeUndefined();
+  });
+
   it('maps rows to the app shape and drops broken ones', () => {
     const bundle = toBundle({
       chapters: [
