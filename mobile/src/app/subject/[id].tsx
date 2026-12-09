@@ -6,23 +6,42 @@ import { BookCover, NumberDot } from '@/components/bits';
 import { Icon } from '@/components/Icon';
 import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
-import { chaptersFor, getSubject, qasFor } from '@/content';
+import { chaptersFor, decksForLevel, getSubject, qasFor } from '@/content';
 import { bookLevel, hasTutor } from '@/lib/classes';
-import { levelName, subjectCover, subjectName } from '@/lib/i18n';
+import { deckTitle, levelName, subjectCover, subjectName } from '@/lib/i18n';
 import { useApp, useStrings } from '@/lib/store';
 import { colors, radius, space } from '@/theme';
 
 export default function SubjectScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { profile, lastChapterId, seen } = useApp();
+  const { profile, lastChapterId, lastDeckId, kidPos, seen } = useApp();
   const { s, lang } = useStrings();
   if (!profile) return <Redirect href="/welcome" />;
   const subject = getSubject(String(id));
   if (!subject) return <Redirect href="/" />;
-  if (subject.kidCards) return <Redirect href="/kids" />;
 
-  const chapters = chaptersFor(subject.id, bookLevel(profile.classId));
-  const opened = chapters.filter((c) => seen.includes(c.id)).length;
+  // নার্সারি-কেজির বইয়ে অধ্যায়ের জায়গায় পাঠ (বর্ণ বা সংখ্যার কার্ড), দেখতে একই রকম
+  const level = bookLevel(profile.classId);
+  const chapters: Item[] = subject.kidCards
+    ? decksForLevel(subject.id, level).map((d, i) => ({
+        id: d.id,
+        no: i + 1,
+        title: deckTitle(d, lang),
+        href: `/kids/deck/${d.id}`,
+        count: s.kids.cards(d.cards.length, subject.id === 'numbers'),
+        seen: d.id in kidPos,
+        now: d.id === lastDeckId,
+      }))
+    : chaptersFor(subject.id, level).map((c) => ({
+        id: c.id,
+        no: c.no,
+        title: c.title,
+        href: `/chapter/${c.id}`,
+        count: s.questions(qasFor(c.id).length),
+        seen: seen.includes(c.id),
+        now: c.id === lastChapterId,
+      }));
+  const opened = chapters.filter((c) => c.seen).length;
 
   return (
     <Screen top={<TopBar label={s.myBooks} />}>
@@ -63,9 +82,7 @@ export default function SubjectScreen() {
             {s.subject.chapters}
           </T>
           {chapters.map((c) => {
-            const now = c.id === lastChapterId;
-            const count = qasFor(c.id).length;
-            if (now) {
+            if (c.now) {
               return (
                 <View key={c.id} style={styles.nowCard}>
                   <View style={styles.nowHead}>
@@ -77,17 +94,17 @@ export default function SubjectScreen() {
                       <T variant="h3">{c.title}</T>
                     </View>
                   </View>
-                  <Button label={s.continue} onPress={() => router.push(`/chapter/${c.id}`)} style={{ minHeight: 48 }} />
+                  <Button label={s.continue} onPress={() => router.push(c.href)} style={{ minHeight: 48 }} />
                 </View>
               );
             }
-            const wasSeen = seen.includes(c.id);
+            const wasSeen = c.seen;
             return (
               <Pressable
                 key={c.id}
                 accessibilityRole="button"
                 accessibilityLabel={c.title}
-                onPress={() => router.push(`/chapter/${c.id}`)}
+                onPress={() => router.push(c.href)}
                 style={({ pressed }) => [styles.row, pressed ? { opacity: 0.6 } : null]}>
                 <NumberDot n={s.num(c.no)} state={wasSeen ? 'seen' : 'idle'} />
                 <T variant="body" style={{ flex: 1, fontSize: 15.5 }}>
@@ -97,7 +114,7 @@ export default function SubjectScreen() {
                   <Icon name="check" size={20} color={colors.primary} strokeWidth={2.4} />
                 ) : (
                   <T variant="small" color={colors.ink2}>
-                    {s.questions(count)}
+                    {c.count}
                   </T>
                 )}
               </Pressable>
@@ -108,6 +125,8 @@ export default function SubjectScreen() {
     </Screen>
   );
 }
+
+type Item = { id: string; no: number; title: string; href: string; count: string; seen: boolean; now: boolean };
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.lg, paddingTop: space.sm },

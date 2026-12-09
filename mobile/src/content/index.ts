@@ -64,6 +64,17 @@ export function decksFor(subjectId: string): KidDeck[] {
   return KID_DECKS.filter((d) => d.subjectId === subjectId);
 }
 
+/** এই স্তরের পাঠ; না থাকলে বিষয়ের সব পাঠ */
+export function decksForLevel(subjectId: string, level: BookLevel): KidDeck[] {
+  const all = decksFor(subjectId);
+  const own = all.filter((d) => d.level === level);
+  return own.length ? own : all;
+}
+
+export function getDeck(id: string): KidDeck | undefined {
+  return KID_DECKS.find((d) => d.id === id);
+}
+
 export function hasRealContent(): boolean {
   return IMPORTED.chapters.length > 0;
 }

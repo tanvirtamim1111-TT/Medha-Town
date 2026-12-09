@@ -55,6 +55,7 @@ export type KidDeck = {
   subjectId: string;
   level: BookLevel;
   title: string;
+  titleEn: string;
   cards: KidCard[];
 };
 

@@ -1,4 +1,4 @@
-import type { Subject } from '@/content/types';
+import type { KidDeck, Subject } from '@/content/types';
 
 import { bnDigits } from './bn';
 import type { ClassId, GroupId } from './classes';
@@ -263,8 +263,11 @@ const en = {
     listen: 'Listen again',
     next: 'Next',
     again: 'Start again',
-    today: 'Today’s lesson',
+    lesson: 'In this lesson',
     read: (first: string) => `What will you read today, ${first}?`,
+    /** পাঠে কয়টা কার্ড: সংখ্যার বইয়ে সংখ্যা, বাকিগুলোতে বর্ণ */
+    cards: (n: number, numbers: boolean) => (numbers ? plural(n, 'number', 'numbers') : plural(n, 'letter', 'letters')),
+    progress: (n: number, total: number) => `${n} of ${total}`,
   },
 };
 
@@ -518,8 +521,10 @@ const bn: Strings = {
     listen: 'আবার শুনি',
     next: 'পরেরটা',
     again: 'আবার শুরু',
-    today: 'আজকের পড়া',
+    lesson: 'এই পাঠে আছে',
     read: (first) => `আজ কী পড়বে, ${first}?`,
+    cards: (n, numbers) => `${d(n)}টি ${numbers ? 'সংখ্যা' : 'বর্ণ'}`,
+    progress: (n, total) => `${d(total)}টির মধ্যে ${d(n)}`,
   },
 };
 
@@ -545,4 +550,8 @@ export function subjectName(subject: Subject, lang: Lang): string {
 
 export function subjectCover(subject: Subject, lang: Lang): string {
   return lang === 'en' ? subject.coverEn : subject.cover;
+}
+
+export function deckTitle(deck: KidDeck, lang: Lang): string {
+  return lang === 'en' ? deck.titleEn : deck.title;
 }

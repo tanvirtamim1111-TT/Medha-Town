@@ -153,7 +153,7 @@ export const SAMPLE_CONTENT: ContentBundle = {
 
 export const KID_DECKS: KidDeck[] = [
   {
-    id: 'bn-vowels', subjectId: 'bn-letters', level: 'nursery', title: 'স্বরবর্ণ',
+    id: 'bn-vowels', subjectId: 'bn-letters', level: 'nursery', title: 'স্বরবর্ণ', titleEn: 'Vowels',
     cards: [
       { big: 'অ', word: 'অজগর', en: 'python', picture: '🐍' },
       { big: 'আ', word: 'আম', en: 'mango', picture: '🥭' },
@@ -163,7 +163,7 @@ export const KID_DECKS: KidDeck[] = [
     ],
   },
   {
-    id: 'bn-consonants', subjectId: 'bn-letters', level: 'kg', title: 'ব্যঞ্জনবর্ণ',
+    id: 'bn-consonants', subjectId: 'bn-letters', level: 'kg', title: 'ব্যঞ্জনবর্ণ', titleEn: 'Consonants',
     cards: [
       { big: 'ক', word: 'কলা', en: 'banana', picture: '🍌' },
       { big: 'খ', word: 'খরগোশ', en: 'rabbit', picture: '🐇' },
@@ -173,7 +173,7 @@ export const KID_DECKS: KidDeck[] = [
     ],
   },
   {
-    id: 'en-abc', subjectId: 'en-letters', level: 'nursery', title: 'A থেকে E',
+    id: 'en-abc', subjectId: 'en-letters', level: 'nursery', title: 'A থেকে E', titleEn: 'A to E',
     cards: [
       { big: 'A', word: 'Apple', picture: '🍎' },
       { big: 'B', word: 'Ball', picture: '⚽' },
@@ -183,7 +183,7 @@ export const KID_DECKS: KidDeck[] = [
     ],
   },
   {
-    id: 'num-1-5', subjectId: 'numbers', level: 'nursery', title: '১ থেকে ৫',
+    id: 'num-1-5', subjectId: 'numbers', level: 'nursery', title: '১ থেকে ৫', titleEn: '1 to 5',
     cards: [
       { big: '১', word: 'এক', en: 'One', picture: '🍎' },
       { big: '২', word: 'দুই', en: 'Two', picture: '🍎🍎' },

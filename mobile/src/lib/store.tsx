@@ -33,8 +33,10 @@ type Saved = {
   tests: TestRecord[];
   /** দিনে কত মিনিট অ্যাপ খোলা ছিল */
   usage: Record<string, number>;
-  /** ছোটদের অংশ: কোন বিষয়ের কত নম্বর কার্ডে আছে */
+  /** ছোটদের অংশ: কোন পাঠের কত নম্বর কার্ডে আছে */
   kidPos: Record<string, number>;
+  /** ছোটদের অংশে শেষ খোলা পাঠ */
+  lastDeckId: string | null;
 };
 
 const STORAGE_KEY = 'medha-town/v1';
@@ -50,6 +52,7 @@ const EMPTY: Saved = {
   tests: [],
   usage: {},
   kidPos: {},
+  lastDeckId: null,
 };
 
 type AppState = Saved & {
@@ -70,7 +73,8 @@ type AppState = Saved & {
   /** পড়া ধরার একটা উত্তর: ভুল হলে "আবার দেখা দরকার" তালিকায় ওঠে */
   recordAnswer: (qaId: string, right: boolean) => void;
   recordTest: (record: Omit<TestRecord, 'day'>) => void;
-  setKidPos: (subjectId: string, index: number) => void;
+  /** পাঠের কার্ড বদলায়, আর এটাকে শেষ খোলা পাঠ ধরে */
+  setKidPos: (deckId: string, index: number) => void;
   resetAll: () => Promise<void>;
   /** অন্য পাতা থেকে প্রশ্ন পাঠানোর জন্য (যেমন "বুঝিনি" বোতাম) */
   draft: string | null;
@@ -116,6 +120,7 @@ function parseSaved(raw: string | null): Saved {
         : [],
       usage,
       kidPos,
+      lastDeckId: typeof data.lastDeckId === 'string' ? data.lastDeckId : null,
     };
   } catch {
     return EMPTY;
@@ -209,10 +214,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const setKidPos = useCallback(
-    (subjectId: string, index: number) => {
+    (deckId: string, index: number) => {
       const cur = savedRef.current;
-      if (cur.kidPos[subjectId] === index) return;
-      commit({ ...cur, kidPos: { ...cur.kidPos, [subjectId]: index } });
+      if (cur.kidPos[deckId] === index && cur.lastDeckId === deckId) return;
+      commit({ ...cur, kidPos: { ...cur.kidPos, [deckId]: index }, lastDeckId: deckId });
     },
     [commit],
   );
