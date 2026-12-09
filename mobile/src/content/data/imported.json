@@ -1,4 +1,75 @@
 {
   "chapters": [],
-  "qas": []
+  "qas": [],
+  "decks": [
+    {
+      "id": "nursery-bn-letters-1",
+      "subjectId": "bn-letters",
+      "level": "nursery",
+      "title": "স্বরবর্ণ",
+      "titleEn": "Vowels",
+      "cards": [
+        {
+          "big": "অ",
+          "word": "অজগর",
+          "en": "python",
+          "picture": "🐍"
+        },
+        {
+          "big": "আ",
+          "word": "আম",
+          "en": "mango",
+          "picture": "🥭"
+        },
+        {
+          "big": "ই",
+          "word": "ইলিশ",
+          "en": "hilsa",
+          "picture": "🐟"
+        },
+        {
+          "big": "ঈ",
+          "word": "ঈগল",
+          "en": "eagle",
+          "picture": "🦅"
+        },
+        {
+          "big": "ঊ",
+          "word": "ঊষা",
+          "en": "dawn",
+          "picture": "🌅"
+        },
+        {
+          "big": "ঋ",
+          "word": "ঋষি",
+          "en": "sage",
+          "picture": "🧘"
+        },
+        {
+          "big": "এ",
+          "word": "একতারা",
+          "en": "ektara",
+          "picture": "🪕"
+        },
+        {
+          "big": "ঐ",
+          "word": "ঐরাবত",
+          "en": "elephant",
+          "picture": "🐘"
+        },
+        {
+          "big": "ও",
+          "word": "ওল",
+          "en": "yam",
+          "picture": "🍠"
+        },
+        {
+          "big": "ঔ",
+          "word": "ঔষধ",
+          "en": "medicine",
+          "picture": "💊"
+        }
+      ]
+    }
+  ]
 }
