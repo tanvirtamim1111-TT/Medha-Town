@@ -1,8 +1,16 @@
-import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+
+import { bnDigits } from '../data/fields';
+import type { Me } from '../data/types';
 
 // প্যানেলের ছোট ছোট অংশ: বাটন, ঘর, পপ-আপ, নিশ্চিত করার প্রশ্ন, ছোট খবর।
 
-export const bnDigits = (v: number | string) => String(v).replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+export { bnDigits };
+
+/** কে ঢুকেছেন: মালিক না সম্পাদক */
+const MeContext = createContext<Me>({ id: '', email: '', role: 'none' });
+export const MeProvider = MeContext.Provider;
+export const useMe = () => useContext(MeContext);
 
 export function Button({
   children,
@@ -59,12 +67,17 @@ export function Loading() {
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
+  // onClose প্রতিবার নতুন হলেও খোলার সময় একবারই প্রথম ঘরে যায়; নইলে লেখার মাঝে কার্সর লাফায়
+  const close = useRef(onClose);
+  useLayoutEffect(() => {
+    close.current = onClose;
+  });
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close.current();
     window.addEventListener('keydown', onKey);
     box.current?.querySelector<HTMLElement>('input, textarea, select')?.focus();
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, []);
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={box} className={`modal ${wide ? 'modal-wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>

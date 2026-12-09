@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import { store, type Me, type Role } from './data';
+import { bnDigits, store, type Me, type Role } from './data';
 import { Content } from './ui/Content';
-import { Button, Field, Loading, UiProvider, useAction } from './ui/kit';
+import { Guide } from './ui/Guide';
+import { Button, Field, Loading, MeProvider, UiProvider, useAction } from './ui/kit';
+import { Progress } from './ui/Progress';
+import { Review } from './ui/Review';
 import { Team } from './ui/Team';
 import { Trash } from './ui/Trash';
 
-type Tab = 'content' | 'trash' | 'team';
+type Tab = 'content' | 'review' | 'progress' | 'guide' | 'trash' | 'team';
 
 export default function App() {
   const [me, setMe] = useState<Me | null | undefined>(undefined);
@@ -53,44 +56,81 @@ export default function App() {
 
 function Shell({ me, role, onSignOut }: { me: Me; role: Role; onSignOut: () => void }) {
   const [tab, setTab] = useState<Tab>('content');
+  // যাচাইয়ের অপেক্ষায় (মালিক) বা ফেরত আসা (সম্পাদক) কয়টা, ট্যাবের পাশে দেখায়
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let live = true;
+    store.review(role === 'owner' ? 'waiting' : 'returned').then(
+      (r) => live && setCount(r.qas.length + r.decks.length),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [tab, role]);
+  const onCount = useCallback((n: number) => setCount(n), []);
+
   const tabs: [Tab, string][] = [
     ['content', 'কন্টেন্ট'],
+    ['review', role === 'owner' ? 'যাচাই' : 'ফেরত এসেছে'],
+    ['progress', 'হিসাব'],
+    ['guide', 'নির্দেশিকা'],
     ['trash', 'ট্র্যাশ'],
     ...(role === 'owner' ? ([['team', 'দল']] as [Tab, string][]) : []),
   ];
   return (
-    <div className="shell">
-      <header className="top">
-        <div className="brand">
-          <span className="logo" aria-hidden>
-            ম
-          </span>
-          <span>
-            <strong>মেধা টাউন</strong>
-            <span className="brand-sub">কন্টেন্ট প্যানেল</span>
-          </span>
-        </div>
-        <nav className="tabs" aria-label="পাতা">
-          {tabs.map(([id, name]) => (
-            <button key={id} type="button" className={`tab ${tab === id ? 'tab-on' : ''}`} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
-              {name}
-            </button>
-          ))}
-        </nav>
-        <div className="who">
-          <span className="who-mail">{me.email}</span>
-          <Button kind="quiet" onClick={onSignOut}>
-            {store.demo ? 'নমুনা আবার শুরু' : 'বের হোন'}
-          </Button>
-        </div>
-      </header>
-      {store.demo ? (
-        <p className="demo">
-          <strong>নমুনা মোড:</strong> যা করবেন, শুধু এই ব্রাউজারে থাকবে, ছাত্রদের অ্যাপে যাবে না। Supabase-এর চাবি বসালে আসল প্যানেল চালু হবে।
-        </p>
-      ) : null}
-      <main className="main">{tab === 'content' ? <Content /> : tab === 'trash' ? <Trash role={role} /> : <Team />}</main>
-    </div>
+    <MeProvider value={me}>
+      <div className="shell">
+        <header className="top">
+          <div className="brand">
+            <span className="logo" aria-hidden>
+              ম
+            </span>
+            <span>
+              <strong>মেধা টাউন</strong>
+              <span className="brand-sub">কন্টেন্ট প্যানেল</span>
+            </span>
+          </div>
+          <nav className="tabs" aria-label="পাতা">
+            {tabs.map(([id, name]) => (
+              <button key={id} type="button" className={`tab ${tab === id ? 'tab-on' : ''}`} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+                {name}
+                {id === 'review' && count ? <span className={`tab-n ${role === 'owner' ? '' : 'tab-n-bad'}`}>{bnDigits(count)}</span> : null}
+              </button>
+            ))}
+          </nav>
+          <div className="who">
+            <span className="who-mail">
+              {me.email}
+              {store.demo ? '' : role === 'owner' ? ' · মালিক' : ' · সম্পাদক'}
+            </span>
+            <Button kind="quiet" onClick={onSignOut}>
+              {store.demo ? 'নমুনা আবার শুরু' : 'বের হোন'}
+            </Button>
+          </div>
+        </header>
+        {store.demo ? (
+          <p className="demo">
+            <strong>নমুনা মোড:</strong> যা করবেন, শুধু এই ব্রাউজারে থাকবে, ছাত্রদের অ্যাপে যাবে না। ছবিও এই ব্রাউজারেই থাকে।
+          </p>
+        ) : null}
+        <main className="main">
+          {tab === 'content' ? (
+            <Content />
+          ) : tab === 'review' ? (
+            <Review onCount={onCount} />
+          ) : tab === 'progress' ? (
+            <Progress />
+          ) : tab === 'guide' ? (
+            <Guide />
+          ) : tab === 'trash' ? (
+            <Trash role={role} />
+          ) : (
+            <Team />
+          )}
+        </main>
+      </div>
+    </MeProvider>
   );
 }
 

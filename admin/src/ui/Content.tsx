@@ -1,16 +1,13 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
-import { KINDS, LEVELS, newId, store, subjectsFor, type Chapter, type Kind, type Level, type Qa, type Subject } from '../data';
+import { KINDS, LEVELS, newId, OPTION_MARKS, parseNo, store, subjectsFor, type Chapter, type Kind, type Level, type Qa, type Subject } from '../data';
 import { Badge, bnDigits, Button, Empty, Field, Loading, Modal, useAction, useLoad, useUi } from './kit';
 import { Lessons } from './Lessons';
+import { PasteChapters, PasteQas } from './PasteImport';
+import { QaEditor, type Sticky } from './QaEditor';
+import { BoardTag } from './QaView';
 
-// কন্টেন্ট: শ্রেণি → বিষয় → অধ্যায় → প্রশ্ন-উত্তর। ছোটদের বইয়ে অধ্যায়ের বদলে পাঠ আর কার্ড।
-
-/** বাংলা বা ইংরেজি অঙ্ক, দুটোই চলে */
-export function parseNo(raw: string): number {
-  const ascii = raw.trim().replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
-  return /^\d+$/.test(ascii) ? Number(ascii) : NaN;
-}
+// কন্টেন্ট: শ্রেণি → বিষয় → অধ্যায় → ধরন → প্রশ্ন। ছোটদের বইয়ে অধ্যায়ের বদলে পাঠ আর কার্ড।
 
 const nextNo = (list: { no: number }[] | null) => (list?.length ? Math.max(...list.map((x) => x.no)) + 1 : 1);
 
@@ -92,19 +89,26 @@ export function Content() {
 function Chapters({ level, subject, onOpen }: { level: Level; subject: Subject; onOpen: (c: Chapter) => void }) {
   const list = useLoad(() => store.chapters(level, subject.id), [level, subject.id]);
   const [adding, setAdding] = useState(false);
+  const [many, setMany] = useState(false);
+  const taken = useMemo(() => (list.data ?? []).map((c) => c.no), [list.data]);
 
   return (
     <section className="panel">
       <div className="panel-head">
         <h2>{subject.name}: অধ্যায়</h2>
-        <Button onClick={() => setAdding(true)}>+ নতুন অধ্যায়</Button>
+        <div className="row">
+          <Button kind="line" onClick={() => setMany(true)}>
+            একসাথে অনেকগুলো
+          </Button>
+          <Button onClick={() => setAdding(true)}>+ নতুন অধ্যায়</Button>
+        </div>
       </div>
       {list.error ? <p className="error">{list.error}</p> : null}
       {!list.data ? (
         <Loading />
       ) : list.data.length === 0 ? (
         <Empty title="এই বইয়ে এখনো কোনো অধ্যায় নেই।">
-          <p>প্রথম অধ্যায় যোগ করুন। যতক্ষণ কিছু না থাকে, অ্যাপে নমুনা প্রশ্ন দেখায়।</p>
+          <p>প্রথম অধ্যায় যোগ করুন, বা "একসাথে অনেকগুলো" দিয়ে সূচিপত্র থেকে সব অধ্যায় একবারে বসান। যতক্ষণ কিছু না থাকে, অ্যাপে নমুনা প্রশ্ন দেখায়।</p>
         </Empty>
       ) : (
         <ul className="list">
@@ -129,6 +133,18 @@ function Chapters({ level, subject, onOpen }: { level: Level; subject: Subject; 
           onSave={async (no, title) => {
             await store.create('chapters', { id: newId(level, subject.id, no), level, subject_id: subject.id, no, title });
             setAdding(false);
+            list.reload();
+          }}
+        />
+      ) : null}
+      {many ? (
+        <PasteChapters
+          level={level}
+          subject={subject.id}
+          taken={taken}
+          onClose={() => setMany(false)}
+          onDone={() => {
+            setMany(false);
             list.reload();
           }}
         />
@@ -180,16 +196,45 @@ function ChapterForm({
   );
 }
 
+/** তালিকার এক লাইনে প্রশ্নের ছোট রূপ */
+function summary(q: Qa): { main: string; sub: string } {
+  const main = q.q.split('\n')[0] || (q.q_image ? '(ছবির প্রশ্ন)' : '');
+  if (q.kind === 'creative') return { main, sub: (q.parts ?? []).map((p, i) => `${'কখগঘ'[i]}. ${p.q}`).join('  ') };
+  if (q.kind === 'mcq') return { main, sub: q.correct !== null && q.options ? `সঠিক: ${OPTION_MARKS[q.correct]}) ${q.options[q.correct]}` : '' };
+  return { main, sub: q.a || (q.a_image ? '(ছবির উত্তর)' : '') };
+}
+
+export function Status({ verified, note }: { verified: boolean; note?: string | null }) {
+  if (verified) return <Badge tone="good">যাচাই করা</Badge>;
+  if (note) return <Badge tone="bad">ফেরত এসেছে</Badge>;
+  return <Badge tone="warn">যাচাই বাকি</Badge>;
+}
+
+const nextOf = (list: { no: number }[]) => (list.length ? Math.max(...list.map((x) => x.no)) + 1 : 1);
+
 function ChapterView({ chapter, onChange, onGone }: { chapter: Chapter; onChange: (c: Chapter) => void; onGone: () => void }) {
   const list = useLoad(() => store.qas(chapter.id), [chapter.id]);
+  const [kind, setKindState] = useState<Kind>(() => (sessionStorageGet('kind') as Kind) ?? 'exercise');
   const [editing, setEditing] = useState<Qa | 'new' | null>(null);
-  // "সংরক্ষণ করে পরেরটা": প্রতিবার নতুন খালি ফর্ম, নম্বর এক বেশি
+  // "সংরক্ষণ করে পরেরটা": প্রতিবার নতুন খালি পাতা, নম্বর এক বেশি, বোর্ড আর সাল আগেরটাই
   const [round, setRound] = useState(0);
   const [after, setAfter] = useState(0);
+  const [sticky, setSticky] = useState<Sticky>({ board: '', year: '' });
+  const [pasting, setPasting] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const { confirm } = useUi();
   const { busy, run } = useAction();
-  const pending = list.data?.filter((q) => !q.verified).length ?? 0;
+
+  const all = list.data ?? [];
+  const mine = useMemo(() => all.filter((q) => q.kind === kind).sort((a, b) => a.no - b.no), [all, kind]);
+  const taken = useMemo(() => mine.map((q) => q.no), [mine]);
+  const waiting = all.filter((q) => !q.verified).length;
+  const name = KINDS.find((k) => k.id === kind)!;
+
+  function setKind(k: Kind) {
+    setKindState(k);
+    sessionStorageSet('kind', k);
+  }
 
   async function trashChapter() {
     const yes = await confirm({
@@ -201,6 +246,30 @@ function ChapterView({ chapter, onChange, onGone }: { chapter: Chapter; onChange
     if (yes && (await run(() => store.trash('chapters', chapter.id), 'ট্র্যাশে পাঠানো হয়েছে'))) onGone();
   }
 
+  if (editing)
+    return (
+      <QaEditor
+        key={editing === 'new' ? `new-${kind}-${round}` : editing.id}
+        chapter={chapter}
+        kind={editing === 'new' ? kind : editing.kind}
+        qa={editing === 'new' ? null : editing}
+        suggestNo={Math.max(nextOf(mine), after + 1)}
+        sticky={sticky}
+        onClose={() => {
+          setEditing(null);
+          setAfter(0);
+          list.reload();
+        }}
+        onSaved={(again, saved) => {
+          list.reload();
+          setAfter(again ? saved.no : 0);
+          if (again) setSticky({ board: saved.board, year: saved.year });
+          setRound((r) => r + 1);
+          setEditing(again ? 'new' : null);
+        }}
+      />
+    );
+
   return (
     <section className="panel">
       <div className="panel-head">
@@ -210,7 +279,7 @@ function ChapterView({ chapter, onChange, onGone }: { chapter: Chapter; onChange
           </h2>
           {list.data ? (
             <p className="muted">
-              {bnDigits(list.data.length)}টি প্রশ্ন{pending ? `, ${bnDigits(pending)}টি যাচাই বাকি (অ্যাপে যাবে না)` : ''}
+              মোট {bnDigits(all.length)}টি প্রশ্ন{waiting ? `, ${bnDigits(waiting)}টি যাচাই বাকি (অ্যাপে যাবে না)` : ''}
             </p>
           ) : null}
         </div>
@@ -221,47 +290,68 @@ function ChapterView({ chapter, onChange, onGone }: { chapter: Chapter; onChange
           <Button kind="quiet" busy={busy} onClick={() => void trashChapter()}>
             ট্র্যাশে পাঠান
           </Button>
-          <Button onClick={() => setEditing('new')}>+ নতুন প্রশ্ন</Button>
         </div>
+      </div>
+
+      <nav className="kinds" aria-label="প্রশ্নের ধরন">
+        {KINDS.map((k) => {
+          const n = all.filter((q) => q.kind === k.id).length;
+          return (
+            <button key={k.id} type="button" className={`kind ${k.id === kind ? 'kind-on' : ''}`} aria-current={k.id === kind ? 'true' : undefined} onClick={() => setKind(k.id)}>
+              {k.name} <span className="kind-n">{bnDigits(n)}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="row">
+        <Button onClick={() => setEditing('new')}>+ নতুন {name.name}</Button>
+        <Button kind="line" onClick={() => setPasting(true)}>
+          Excel থেকে বসান
+        </Button>
       </div>
 
       {list.error ? <p className="error">{list.error}</p> : null}
       {!list.data ? (
         <Loading />
-      ) : list.data.length === 0 ? (
-        <Empty title="এই অধ্যায়ে এখনো কোনো প্রশ্ন নেই।" />
+      ) : mine.length === 0 ? (
+        <Empty title={`এই অধ্যায়ে এখনো কোনো ${name.one} নেই।`}>
+          <p>একটা একটা করে লিখুন, অথবা Excel-এ অনেকগুলো লিখে একবারে বসান।</p>
+        </Empty>
       ) : (
         <ul className="list">
-          {list.data.map((q) => (
-            <li key={q.id}>
-              <button type="button" className="item item-qa" onClick={() => setEditing(q)}>
-                <span className="item-no">{bnDigits(q.no)}</span>
-                <span className="item-main">
-                  <span className="qa-q">{q.q}</span>
-                  <span className="qa-a">{q.a}</span>
-                </span>
-                <span className="item-tags">
-                  <Badge>{KINDS.find((k) => k.id === q.kind)?.name}</Badge>
-                  {q.verified ? <Badge tone="good">যাচাই করা</Badge> : <Badge tone="warn">যাচাই বাকি</Badge>}
-                </span>
-              </button>
-            </li>
-          ))}
+          {mine.map((q) => {
+            const s = summary(q);
+            return (
+              <li key={q.id}>
+                <button type="button" className="item item-qa" onClick={() => setEditing(q)}>
+                  <span className="item-no">{bnDigits(q.no)}</span>
+                  <span className="item-main">
+                    <span className="qa-q">{s.main}</span>
+                    {s.sub ? <span className="qa-a">{s.sub}</span> : null}
+                    {q.review_note ? <span className="qa-note">মন্তব্য: {q.review_note}</span> : null}
+                  </span>
+                  <span className="item-tags">
+                    <BoardTag board={q.board} year={q.year} />
+                    {q.q_image || q.a_image ? <Badge>ছবি</Badge> : null}
+                    <Status verified={q.verified} note={q.review_note} />
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
 
-      {editing ? (
-        <QaForm
-          key={editing === 'new' ? `new-${round}` : editing.id}
+      {pasting ? (
+        <PasteQas
           chapter={chapter}
-          qa={editing === 'new' ? null : editing}
-          suggestNo={Math.max(nextNo(list.data), after + 1)}
-          onClose={() => setEditing(null)}
-          onSaved={(again, savedNo) => {
+          kind={kind}
+          taken={taken}
+          onClose={() => setPasting(false)}
+          onDone={() => {
+            setPasting(false);
             list.reload();
-            setAfter(again ? savedNo : 0);
-            setRound((r) => r + 1);
-            setEditing(again ? 'new' : null);
           }}
         />
       ) : null}
@@ -278,104 +368,6 @@ function ChapterView({ chapter, onChange, onGone }: { chapter: Chapter; onChange
         />
       ) : null}
     </section>
-  );
-}
-
-function QaForm({
-  chapter,
-  qa,
-  suggestNo,
-  onClose,
-  onSaved,
-}: {
-  chapter: Chapter;
-  qa: Qa | null;
-  suggestNo: number;
-  onClose: () => void;
-  onSaved: (again: boolean, savedNo: number) => void;
-}) {
-  const [no, setNo] = useState(bnDigits(qa?.no ?? suggestNo));
-  const [kind, setKind] = useState<Kind>(qa?.kind ?? 'exercise');
-  const [q, setQ] = useState(qa?.q ?? '');
-  const [a, setA] = useState(qa?.a ?? '');
-  const [verified, setVerified] = useState(qa?.verified ?? false);
-  const { busy, run } = useAction();
-  const { confirm } = useUi();
-  const n = parseNo(no);
-  const ok = n > 0 && q.trim() && a.trim();
-
-  async function save(again: boolean) {
-    if (!ok) return;
-    const row = { no: n, kind, q: q.trim(), a: a.trim(), verified };
-    const done = await run(
-      () => (qa ? store.update('qas', qa.id, row) : store.create('qas', { id: newId(chapter.id, n), chapter_id: chapter.id, ...row })),
-      'সংরক্ষণ হয়েছে',
-    );
-    if (done) onSaved(again, n);
-  }
-
-  async function trash() {
-    if (!qa) return;
-    const yes = await confirm({ title: 'প্রশ্নটা ট্র্যাশে পাঠাবেন?', body: 'অ্যাপ থেকে সরে যাবে। ট্র্যাশ থেকে পরে ফেরত আনা যাবে।', yes: 'ট্র্যাশে পাঠাও', danger: true });
-    if (yes && (await run(() => store.trash('qas', qa.id), 'ট্র্যাশে পাঠানো হয়েছে'))) onSaved(false, qa.no);
-  }
-
-  return (
-    <Modal title={qa ? `প্রশ্ন ${bnDigits(qa.no)} বদলান` : 'নতুন প্রশ্ন'} onClose={onClose} wide>
-      <form
-        className="form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void save(false);
-        }}>
-        <div className="row">
-          <Field label="প্রশ্ন নং">
-            <input className="input input-short" inputMode="numeric" value={no} onChange={(e) => setNo(e.target.value)} />
-          </Field>
-          <Field label="প্রশ্নের ধরন">
-            <select className="input" value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
-              {KINDS.map((k) => (
-                <option key={k.id} value={k.id}>
-                  {k.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-        <Field label="প্রশ্ন" hint="বহুনির্বাচনির অপশন আলাদা লাইনে লিখুন।">
-          <textarea className="input" rows={3} value={q} onChange={(e) => setQ(e.target.value)} />
-        </Field>
-        <Field label="উত্তর">
-          <textarea className="input" rows={8} value={a} onChange={(e) => setA(e.target.value)} />
-        </Field>
-        <label className="check">
-          <input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} />
-          <span>
-            <strong>শিক্ষক যাচাই করেছেন</strong>
-            <span className="muted"> চিহ্ন দিলেই উত্তরটা ছাত্রদের অ্যাপে যাবে।</span>
-          </span>
-        </label>
-        <div className="row-split">
-          {qa ? (
-            <Button kind="quiet" onClick={() => void trash()}>
-              ট্র্যাশে পাঠান
-            </Button>
-          ) : (
-            <span />
-          )}
-          <div className="row">
-            {!qa ? (
-              <Button kind="line" busy={busy} disabled={!ok} onClick={() => void save(true)}>
-                সংরক্ষণ করে পরেরটা
-              </Button>
-            ) : null}
-            <Button type="submit" busy={busy} disabled={!ok}>
-              সংরক্ষণ
-            </Button>
-          </div>
-        </div>
-      </form>
-    </Modal>
   );
 }
 

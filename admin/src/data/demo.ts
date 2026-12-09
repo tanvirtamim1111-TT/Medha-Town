@@ -1,7 +1,7 @@
 import imported from '../../../mobile/src/content/data/imported.json';
 
-import type { Card, Chapter, Deck, Draft, Level, Member, Qa, Role, Store, Table, TrashItem } from './types';
-import { levelName, subjectName } from './types';
+import type { Card, Chapter, Deck, Draft, Level, Member, Qa, Review, Role, StatRow, Store, Table, TeamStat, TrashItem } from './types';
+import { kindName, levelName, subjectName } from './types';
 
 // নমুনা মোড: Supabase-এর চাবি বসানোর আগে প্যানেলটা চালিয়ে দেখার জন্য।
 // সব কিছু শুধু এই ব্রাউজারে থাকে; ছাত্রদের অ্যাপে কিছু যায় না।
@@ -11,6 +11,10 @@ const KEY = 'medha-admin-demo/v1';
 type Data = { chapters: Chapter[]; qas: Qa[]; decks: Deck[]; team: Member[] };
 
 const now = () => new Date().toISOString();
+const ME = 'demo';
+
+/** নতুন ঘরগুলো ছাড়া পুরোনো নমুনা প্রশ্ন */
+const blankQa = { q_image: null, a_image: null, parts: null, options: null, correct: null, board: null, year: null, review_note: null } as const;
 
 function seed(): Data {
   const t = now();
@@ -27,38 +31,60 @@ function seed(): Data {
     deleted_at: null,
     updated_at: t,
   }));
-  const chapters: Chapter[] = [{ id: 'demo-5-bangla-1', subject_id: 'bangla', level: '5', no: 1, title: 'নমুনা অধ্যায়', deleted_at: null, updated_at: t }];
+  const chapters: Chapter[] = [{ id: 'demo-5-bangla-1', subject_id: 'bangla', level: '5', no: 1, title: 'নমুনা অধ্যায়', deleted_at: null, updated_at: t, created_by: ME }];
+  const base = { ...blankQa, chapter_id: 'demo-5-bangla-1', deleted_at: null, updated_at: t, created_at: t, created_by: ME };
   const qas: Qa[] = [
+    { ...base, id: 'demo-5-bangla-1-s1', no: 1, kind: 'short', q: 'এটা একটা নমুনা প্রশ্ন। বদলে বা মুছে দেখুন।', a: 'এটা নমুনা উত্তর।', verified: true },
     {
-      id: 'demo-5-bangla-1-1',
-      chapter_id: 'demo-5-bangla-1',
+      ...base,
+      id: 'demo-5-bangla-1-e1',
       no: 1,
-      kind: 'short',
-      q: 'এটা একটা নমুনা প্রশ্ন। বদলে বা মুছে দেখুন।',
-      a: 'এটা নমুনা উত্তর।',
-      verified: true,
-      deleted_at: null,
-      updated_at: t,
-    },
-    {
-      id: 'demo-5-bangla-1-2',
-      chapter_id: 'demo-5-bangla-1',
-      no: 2,
       kind: 'exercise',
       q: 'এই প্রশ্নটা এখনো যাচাই হয়নি, তাই অ্যাপে যাবে না।',
-      a: 'শিক্ষক যাচাই করলে "যাচাই করা" চিহ্ন দিন।',
+      a: 'মালিক "যাচাই" পাতা থেকে ঠিক আছে বললে অ্যাপে যাবে।',
       verified: false,
-      deleted_at: null,
-      updated_at: t,
+    },
+    {
+      ...base,
+      id: 'demo-5-bangla-1-c1',
+      no: 1,
+      kind: 'creative',
+      q: 'রফিক প্রতিদিন সকালে বাগানে গাছে পানি দেয়। একদিন সে দেখল, যে গাছগুলো রোদে থাকে সেগুলো বেশি সবুজ।',
+      a: '',
+      parts: [
+        { q: 'সালোকসংশ্লেষণ কী?', a: 'সূর্যের আলোর সাহায্যে সবুজ উদ্ভিদের খাদ্য তৈরির প্রক্রিয়াকে সালোকসংশ্লেষণ বলে।' },
+        { q: 'গাছের পাতা সবুজ হয় কেন?', a: 'পাতায় ক্লোরোফিল থাকে, তাই পাতা সবুজ দেখায়।' },
+        { q: 'রোদে থাকা গাছ বেশি সবুজ কেন, ব্যাখ্যা করো।', a: 'রোদে বেশি আলো পায়, তাই বেশি ক্লোরোফিল তৈরি হয় ও খাদ্য তৈরি বাড়ে।' },
+        { q: 'রফিকের পর্যবেক্ষণ থেকে আমরা কী শিখতে পারি? মতামত দাও।', a: 'গাছের বৃদ্ধির জন্য আলো, পানি দুটোই দরকার; তাই গাছ রোদে লাগানো উচিত।' },
+      ],
+      verified: true,
+    },
+    {
+      ...base,
+      id: 'demo-5-bangla-1-m1',
+      no: 1,
+      kind: 'mcq',
+      q: 'বাংলাদেশের জাতীয় ফুল কোনটি?',
+      a: 'শাপলা আমাদের জাতীয় ফুল।',
+      options: ['গোলাপ', 'শাপলা', 'জবা', 'বেলি'],
+      correct: 1,
+      board: 'dhaka',
+      year: 2023,
+      verified: false,
     },
   ];
-  return { chapters, qas, decks, team: [{ user_id: 'demo', email: 'আপনি (নমুনা)', role: 'owner', created_at: t }] };
+  return { chapters, qas, decks, team: [{ user_id: ME, email: 'আপনি (নমুনা)', role: 'owner', created_at: t }] };
 }
 
 function load(): Data {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw) as Data;
+    if (raw) {
+      const data = JSON.parse(raw) as Data;
+      // আগের সংস্করণে রাখা প্রশ্নে নতুন ঘরগুলো ছিল না
+      data.qas = data.qas.map((q) => ({ ...blankQa, ...q }));
+      return data;
+    }
   } catch {
     // ব্রাউজারে রাখা না গেলে নতুন করে শুরু
   }
@@ -82,18 +108,20 @@ export function demoStore(): Store {
   /** একই জায়গায় একই নম্বরের চালু কিছু আছে কিনা (database-এর unique নিয়মের মতো) */
   function clash(table: Table, row: Record<string, unknown>, id: string): boolean {
     const same = (r: Record<string, unknown>) =>
-      table === 'qas' ? r.chapter_id === row.chapter_id : r.level === row.level && r.subject_id === row.subject_id;
+      table === 'qas' ? r.chapter_id === row.chapter_id && r.kind === row.kind : r.level === row.level && r.subject_id === row.subject_id;
     return (data[table] as unknown as Record<string, unknown>[]).some((r) => r.id !== id && r.deleted_at === null && same(r) && r.no === row.no);
   }
   const DUP = 'এই নম্বরে আগেই একটা আছে। অন্য নম্বর দিন।';
+  const sameSpot = (table: Table, a: Record<string, unknown>, b: Record<string, unknown>) =>
+    a.no === b.no && (table === 'qas' ? a.chapter_id === b.chapter_id && a.kind === b.kind : a.level === b.level && a.subject_id === b.subject_id);
 
   return {
     demo: true,
     async me() {
-      return { email: 'নমুনা মোড', role: 'owner' };
+      return { id: ME, email: 'নমুনা মোড', role: 'owner' };
     },
     async signIn() {
-      return { email: 'নমুনা মোড', role: 'owner' };
+      return { id: ME, email: 'নমুনা মোড', role: 'owner' };
     },
     async signOut() {
       data = seed();
@@ -121,7 +149,19 @@ export function demoStore(): Store {
     async create(table, row) {
       await pause();
       if (clash(table, row as Record<string, unknown>, row.id)) throw new Error(DUP);
-      rows(table).push({ ...row, deleted_at: null, updated_at: now() });
+      rows(table).push({ ...row, deleted_at: null, updated_at: now(), created_at: now(), created_by: ME });
+      save();
+    },
+    async createMany(table, list) {
+      await pause();
+      const seen: Record<string, unknown>[] = [];
+      for (const row of list) {
+        const r = row as unknown as Record<string, unknown>;
+        if (clash(table, r, row.id) || seen.some((x) => sameSpot(table, x, r))) throw new Error(DUP);
+        seen.push(r);
+      }
+      const t = now();
+      for (const row of list) rows(table).push({ ...row, deleted_at: null, updated_at: t, created_at: t, created_by: ME });
       save();
     },
     async update(table, id, patch) {
@@ -168,7 +208,7 @@ export function demoStore(): Store {
           items.push({
             table: 'qas',
             id: q.id,
-            label: `প্রশ্ন ${q.no}: ${firstLine(q.q)}`,
+            label: `${kindName(q.kind)} ${q.no}: ${firstLine(q.q) || '(ছবি)'}`,
             where: c ? `${levelName(c.level)} · ${subjectName(c.subject_id)} · অধ্যায় ${c.no}` : '',
             deleted_at: q.deleted_at,
           });
@@ -177,6 +217,77 @@ export function demoStore(): Store {
         if (d.deleted_at)
           items.push({ table: 'decks', id: d.id, label: `পাঠ ${d.no}: ${d.title}`, where: `${levelName(d.level)} · ${subjectName(d.subject_id)}`, deleted_at: d.deleted_at });
       return items.sort((a, b) => b.deleted_at.localeCompare(a.deleted_at));
+    },
+
+    async review(state) {
+      await pause();
+      const wanted = (r: { verified: boolean; deleted_at: string | null; review_note?: string | null }) =>
+        !r.verified && !r.deleted_at && (state === 'waiting' ? !r.review_note : !!r.review_note);
+      const out: Review = { qas: [], decks: data.decks.filter(wanted) };
+      for (const qa of data.qas) {
+        const chapter = data.chapters.find((c) => c.id === qa.chapter_id && !c.deleted_at);
+        if (chapter && wanted(qa)) out.qas.push({ qa, chapter });
+      }
+      out.qas.sort((a, b) => a.qa.updated_at.localeCompare(b.qa.updated_at));
+      return out;
+    },
+    async stats() {
+      await pause();
+      const out = new Map<string, StatRow>();
+      const row = (level: Level, subject_id: string) => {
+        const k = `${level}/${subject_id}`;
+        if (!out.has(k))
+          out.set(k, { level, subject_id, chapters: 0, lessons: 0, lessons_verified: 0, questions: 0, verified: 0, returned: 0, exercise: 0, short: 0, creative: 0, mcq: 0 });
+        return out.get(k)!;
+      };
+      for (const c of data.chapters) if (!c.deleted_at) row(c.level, c.subject_id).chapters++;
+      for (const d of data.decks)
+        if (!d.deleted_at) {
+          const r = row(d.level, d.subject_id);
+          r.lessons++;
+          if (d.verified) r.lessons_verified++;
+        }
+      for (const q of data.qas) {
+        const c = data.chapters.find((x) => x.id === q.chapter_id);
+        if (q.deleted_at || !c || c.deleted_at) continue;
+        const r = row(c.level, c.subject_id);
+        r.questions++;
+        r[q.kind]++;
+        if (q.verified) r.verified++;
+        else if (q.review_note) r.returned++;
+      }
+      return [...out.values()];
+    },
+    async teamStats() {
+      await pause();
+      const today = new Date().toDateString();
+      const week = Date.now() - 7 * 864e5;
+      return data.team.map((m): TeamStat => {
+        const mine = data.qas.filter((q) => !q.deleted_at && (q.created_by ?? ME) === m.user_id);
+        return {
+          user_id: m.user_id,
+          email: m.email,
+          role: m.role,
+          today: mine.filter((q) => new Date(q.created_at ?? 0).toDateString() === today).length,
+          week: mine.filter((q) => Date.parse(q.created_at ?? '') >= week).length,
+          total: mine.length,
+          verified: mine.filter((q) => q.verified).length,
+          returned: mine.filter((q) => !q.verified && q.review_note).length,
+        };
+      });
+    },
+    async uploadImage(file) {
+      await pause();
+      return await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error('ছবিটা পড়া যায়নি।'));
+        reader.readAsDataURL(file);
+      });
+    },
+    imageUrl(path) {
+      // নমুনা মোডে ছবি এই ব্রাউজারেই থাকে
+      return path.startsWith('data:') ? path : '';
     },
 
     async team() {

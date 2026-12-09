@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
-import { newId, store, type Card, type Deck, type Level, type Subject } from '../data';
-import { parseNo } from './Content';
-import { Badge, bnDigits, Button, Empty, Field, Loading, useAction, useLoad, useUi } from './kit';
+import { newId, parseNo, store, type Card, type Deck, type Level, type Subject } from '../data';
+import { Status } from './Content';
+import { Badge, bnDigits, Button, Empty, Field, Loading, useAction, useLoad, useMe, useUi } from './kit';
 
 // ছোটদের বই: পাঠ, আর প্রতিটা পাঠে কয়েকটা কার্ড (বর্ণ বা সংখ্যা, শব্দ, ছবি)।
 
@@ -63,7 +63,7 @@ export function Lessons({ level, subject }: { level: Level; subject: Subject }) 
                 </span>
                 <span className="item-tags">
                   <Badge>{bnDigits(d.cards.length)}টি কার্ড</Badge>
-                  {d.verified ? <Badge tone="good">যাচাই করা</Badge> : <Badge tone="warn">যাচাই বাকি</Badge>}
+                  <Status verified={d.verified} note={d.review_note} />
                 </span>
               </button>
             </li>
@@ -76,7 +76,22 @@ export function Lessons({ level, subject }: { level: Level; subject: Subject }) 
 
 const blank: Card = { big: '', word: '', en: '', picture: '' };
 
-function LessonEditor({ level, subject, deck, suggestNo, onDone }: { level: Level; subject: Subject; deck: Deck | null; suggestNo: number; onDone: () => void }) {
+export function LessonEditor({
+  level,
+  subject,
+  deck,
+  suggestNo,
+  onDone,
+  back = 'পাঠের তালিকা',
+}: {
+  level: Level;
+  subject: Subject;
+  deck: Deck | null;
+  suggestNo: number;
+  onDone: () => void;
+  back?: string;
+}) {
+  const owner = useMe().role === 'owner';
   const [no, setNo] = useState(bnDigits(deck?.no ?? suggestNo));
   const [title, setTitle] = useState(deck?.title ?? '');
   const [titleEn, setTitleEn] = useState(deck?.title_en ?? '');
@@ -109,7 +124,7 @@ function LessonEditor({ level, subject, deck, suggestNo, onDone }: { level: Leve
       const card = fillPicture(subject.id, { big: c.big.trim(), word: c.word.trim(), picture: c.picture, ...(c.en?.trim() ? { en: c.en.trim() } : {}) });
       return card;
     });
-    const row = { no: n, title: title.trim(), title_en: titleEn.trim(), cards: clean, verified };
+    const row = { no: n, title: title.trim(), title_en: titleEn.trim(), cards: clean, verified: owner && verified, review_note: null };
     const done = await run(
       () => (deck ? store.update('decks', deck.id, row) : store.create('decks', { id: newId(level, subject.id, n), level, subject_id: subject.id, ...row })),
       'পাঠ সংরক্ষণ হয়েছে',
@@ -128,9 +143,15 @@ function LessonEditor({ level, subject, deck, suggestNo, onDone }: { level: Leve
       <div className="panel-head">
         <h2>{deck ? `পাঠ ${bnDigits(deck.no)}: ${deck.title}` : 'নতুন পাঠ'}</h2>
         <Button kind="line" onClick={onDone}>
-          ← পাঠের তালিকা
+          ← {back}
         </Button>
       </div>
+      {deck?.review_note ? (
+        <div className="note note-bad" role="note">
+          <strong>মালিক ফেরত পাঠিয়েছেন:</strong> {deck.review_note}
+          <span className="muted"> ঠিক করে সংরক্ষণ করলে আবার যাচাইয়ে যাবে।</span>
+        </div>
+      ) : null}
 
       <div className="lesson-grid">
         <div className="form">
@@ -196,13 +217,17 @@ function LessonEditor({ level, subject, deck, suggestNo, onDone }: { level: Leve
           </Button>
           {broken !== -1 ? <p className="error">কার্ড {bnDigits(broken + 1)}-এ বর্ণ, শব্দ বা ছবি খালি।</p> : null}
 
-          <label className="check">
-            <input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} />
-            <span>
-              <strong>শিক্ষক যাচাই করেছেন</strong>
-              <span className="muted"> চিহ্ন দিলেই পাঠটা ছোটদের অ্যাপে যাবে।</span>
-            </span>
-          </label>
+          {owner ? (
+            <label className="check">
+              <input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} />
+              <span>
+                <strong>যাচাই করা</strong>
+                <span className="muted"> চিহ্ন দিলেই পাঠটা ছোটদের অ্যাপে যাবে।</span>
+              </span>
+            </label>
+          ) : (
+            <p className="note">সংরক্ষণের পর মালিক যাচাই করলে তবেই ছোটদের অ্যাপে যাবে।</p>
+          )}
 
           <div className="row-split">
             {deck ? (

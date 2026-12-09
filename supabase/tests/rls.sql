@@ -122,4 +122,115 @@ begin
   assert (select count(*) from public.admins) = 1, 'সম্পাদককে সরানো গেছে';
 end $$;
 reset role;
+
+-- ৬. প্রশ্নের আকার: ধরন অনুযায়ী নিয়ম, নম্বর ধরন অনুযায়ী আলাদা
+insert into public.chapters (id, subject_id, level, no, title) values ('t-shape', 'physics', '9-10', 1, 'বল');
+do $$
+begin
+  insert into public.qas (id, chapter_id, no, kind, q, parts) values ('t-cq', 't-shape', 1, 'creative', 'উদ্দীপক',
+    '[{"q":"ক","a":"১"},{"q":"খ","a":"২"},{"q":"গ","a":"৩"},{"q":"ঘ","a":"৪"}]');
+  insert into public.qas (id, chapter_id, no, kind, q, options, correct) values ('t-mcq', 't-shape', 1, 'mcq', 'বলের একক?', '["N","J","W","Pa"]', 0);
+  insert into public.qas (id, chapter_id, no, kind, q, a) values ('t-ex', 't-shape', 1, 'exercise', 'প্রশ্ন', 'উত্তর');
+  insert into public.qas (id, chapter_id, no, kind, q, a_image, board, year) values ('t-img', 't-shape', 2, 'exercise', 'চিত্র আঁকো', 'qas/x.webp', 'dhaka', 2023);
+  insert into public.qas (id, chapter_id, no, kind, q_image, a) values ('t-imgq', 't-shape', 3, 'exercise', 'qas/q.webp', 'উত্তর');
+  begin
+    insert into public.qas (id, chapter_id, no, kind, q, parts) values ('x', 't-shape', 2, 'creative', 'উদ্দীপক', '[{"q":"ক","a":"১"}]');
+    raise exception 'তিন অংশের কম সৃজনশীল ঢুকল!';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into public.qas (id, chapter_id, no, kind, q, options, correct) values ('x', 't-shape', 2, 'mcq', 'প্রশ্ন', '["a","b","c","d"]', 4);
+    raise exception 'ভুল সঠিক-উত্তর ঢুকল!';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into public.qas (id, chapter_id, no, kind, q, a) values ('x', 't-shape', 4, 'exercise', 'প্রশ্ন', '  ');
+    raise exception 'খালি উত্তর ঢুকল!';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into public.qas (id, chapter_id, no, kind, q, a) values ('x', 't-shape', 4, 'exercise', ' ', 'উত্তর');
+    raise exception 'খালি প্রশ্ন ঢুকল!';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into public.qas (id, chapter_id, no, kind, q, a, board) values ('x', 't-shape', 4, 'exercise', 'প্রশ্ন', 'উত্তর', 'narnia');
+    raise exception 'অজানা বোর্ড ঢুকল!';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into public.qas (id, chapter_id, no, kind, q, a) values ('x', 't-shape', 1, 'exercise', 'আবার ১', 'উত্তর');
+    raise exception 'একই ধরনে একই নম্বর দুবার!';
+  exception when unique_violation then null;
+  end;
+end $$;
+
+-- ৭. যাচাই শুধু মালিকের
+set role authenticated;
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+do $$ begin perform public.add_team_member('editor@test.bd', 'editor'); end $$;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+do $$ begin
+  insert into public.qas (id, chapter_id, no, kind, q, a, verified) values ('t-sneaky', 't-shape', 5, 'short', 'প্রশ্ন', 'উত্তর', true);
+  assert not (select verified from public.qas where id = 't-sneaky'), 'সম্পাদক নিজে যাচাই করতে পারেন না';
+  assert (select created_by from public.qas where id = 't-sneaky') = '22222222-2222-2222-2222-222222222222', 'কে তুলল লেখা থাকে';
+  update public.qas set verified = true where id = 't-sneaky';
+  assert not (select verified from public.qas where id = 't-sneaky'), 'বদলেও যাচাই হয় না';
+end $$;
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+do $$ begin
+  update public.qas set verified = true where id = 't-ex';
+  update public.qas set verified = false, review_note = 'বানান ঠিক করুন' where id = 't-sneaky';
+  assert (select verified from public.qas where id = 't-ex'), 'মালিক যাচাই করেন';
+  assert (select review_note from public.qas where id = 't-sneaky') = 'বানান ঠিক করুন', 'মালিক ফেরত পাঠান';
+  assert (select created_by from public.qas where id = 't-sneaky') = '22222222-2222-2222-2222-222222222222', 'মালিক বদলালেও কে তুলেছিল থাকে';
+  assert (select count(*) from public.team_stats()) = 2, 'মালিক পুরো দলের হিসাব দেখেন';
+  assert (select returned from public.team_stats() where email = 'editor@test.bd') = 1, 'ফেরত আসা প্রশ্ন গোনা হয়';
+end $$;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+do $$ begin
+  update public.qas set a = 'ঠিক করা উত্তর' where id = 't-sneaky';
+  assert (select review_note from public.qas where id = 't-sneaky') is null, 'ঠিক করে জমা দিলে মন্তব্য মুছে যায়';
+  update public.qas set q = 'যাচাই করাটা বদলালাম' where id = 't-ex';
+  assert not (select verified from public.qas where id = 't-ex'), 'যাচাই করা প্রশ্ন সম্পাদক বদলালে আবার অপেক্ষায়';
+  update public.decks set verified = true where id = 't-deck-draft';
+  assert not (select verified from public.decks where id = 't-deck-draft'), 'পাঠও সম্পাদক যাচাই করতে পারেন না';
+  assert (select count(*) from public.team_stats()) = 1, 'সম্পাদক শুধু নিজের হিসাব দেখেন';
+  assert (select week from public.team_stats()) = 1, 'এই সপ্তাহে একটা তুলেছেন';
+  assert (select questions from public.content_stats() where level = '9-10' and subject_id = 'physics') = 6, 'হিসাবে প্রশ্ন গোনা';
+  assert (select creative from public.content_stats() where level = '9-10' and subject_id = 'physics') = 1, 'ধরন অনুযায়ী হিসাব';
+end $$;
+
+-- ৮. ছবি: দল তোলে শুধু content বাক্সে, মালিক মোছেন
+do $$
+declare n int;
+begin
+  insert into storage.objects (bucket_id, name) values ('content', 'qas/a.webp');
+  delete from storage.objects where name = 'qas/a.webp';
+  get diagnostics n = row_count;
+  assert n = 0, 'সম্পাদক ছবি মুছতে পারেন না';
+end $$;
+set request.jwt.claim.sub = '33333333-3333-3333-3333-333333333333';
+do $$ begin
+  begin
+    insert into storage.objects (bucket_id, name) values ('content', 'qas/b.webp');
+    raise exception 'অচেনা জন ছবি তুলল!';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.content_stats();
+    raise exception 'অচেনা জন হিসাব দেখল!';
+  exception when raise_exception then
+    if sqlerrm not like 'শুধু দলের%' then raise; end if;
+  end;
+end $$;
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+do $$
+declare n int;
+begin
+  delete from storage.objects where name = 'qas/a.webp';
+  get diagnostics n = row_count;
+  assert n = 1, 'মালিক ছবি মুছতে পারেন';
+end $$;
+reset role;
 \echo সব পরীক্ষা পাস
