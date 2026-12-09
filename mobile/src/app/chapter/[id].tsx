@@ -1,6 +1,6 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Button, Pill } from '@/components/Button';
 import { NumberDot, Segmented } from '@/components/bits';
@@ -11,11 +11,14 @@ import { getChapter, getSubject, qasFor, type QA } from '@/content';
 import { hasTutor } from '@/lib/classes';
 import { subjectName } from '@/lib/i18n';
 import { useApp, useStrings } from '@/lib/store';
-import { colors, radius, space } from '@/theme';
+import { radius, space } from '@/theme';
+import { themed, useTheme } from '@/theme/useTheme';
 
 const KIND_IDS: QA['kind'][] = ['exercise', 'short', 'creative', 'mcq'];
 
 export default function ChapterScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile, prefs, setLastChapter, setDraft } = useApp();
   const { s, lang } = useStrings();
@@ -101,9 +104,9 @@ export default function ChapterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   item: { borderBottomWidth: 1, borderColor: colors.hairline },
   q: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingVertical: 12 },
   open: { paddingLeft: 44, paddingBottom: space.lg, gap: space.md },
   answer: { backgroundColor: colors.mint, borderRadius: radius.lg, padding: 14 },
-});
+}));

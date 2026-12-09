@@ -1,16 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Pill } from '@/components/Button';
@@ -25,7 +15,8 @@ import { FREE_DAILY_QUESTIONS } from '@/lib/quota';
 import { bestMatch } from '@/lib/search';
 import { useApp, useProfile, useStrings } from '@/lib/store';
 import { askTutor } from '@/lib/tutor';
-import { colors, fonts, space } from '@/theme';
+import { fonts, space } from '@/theme';
+import { themed, useTheme } from '@/theme/useTheme';
 
 type Message =
   | { id: number; kind: 'student'; text: string }
@@ -37,6 +28,8 @@ type Message =
 let nextId = 1;
 
 export default function Ask() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const profile = useProfile();
   const { remaining, premium, spendQuestion, refund, draft, setDraft, prefs } = useApp();
   const { s, lang } = useStrings();
@@ -308,7 +301,7 @@ export default function Ask() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   safe: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
   frame: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
@@ -373,4 +366,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

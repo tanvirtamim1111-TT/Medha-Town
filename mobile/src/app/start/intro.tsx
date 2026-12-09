@@ -9,13 +9,15 @@ import { subjectsFor } from '@/content';
 import { subjectName } from '@/lib/i18n';
 import { DAILY_MINUTES, type Slot } from '@/lib/prefs';
 import { useApp, useStrings } from '@/lib/store';
-import { colors, fonts, space } from '@/theme';
+import { fonts, space } from '@/theme';
+import { useTheme } from '@/theme/useTheme';
 
 import { useSetup } from './_layout';
 
 const SLOT_IDS: Slot[] = ['morning', 'afternoon', 'evening', 'night'];
 
 export default function Intro() {
+  const { colors } = useTheme();
   const { profile, savePrefs } = useApp();
   const { s, lang } = useStrings();
   const { setup, updatePrefs, totalSteps, finish, finished } = useSetup();

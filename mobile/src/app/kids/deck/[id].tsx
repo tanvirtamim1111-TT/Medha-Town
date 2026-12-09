@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { DeepCard, SirBadge } from '@/components/bits';
 import { Icon, type IconName } from '@/components/Icon';
@@ -10,10 +10,13 @@ import { getDeck, getSubject } from '@/content';
 import { deckTitle, subjectName } from '@/lib/i18n';
 import { kidBig, kidLine, kidWord, speak } from '@/lib/speak';
 import { useApp, useProfile, useStrings } from '@/lib/store';
-import { colors, fonts } from '@/theme';
+import { fonts } from '@/theme';
+import { themed, useTheme } from '@/theme/useTheme';
 
 // নার্সারি-কেজির একটা পাঠ: একটা করে বর্ণ বা সংখ্যা, ছবি, শুনে শেখা।
 export default function KidsDeck() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const profile = useProfile();
   const { prefs, kidPos, setKidPos } = useApp();
@@ -116,6 +119,8 @@ export default function KidsDeck() {
 }
 
 function KidButton({ label, icon, filled, onPress }: { label: string; icon: IconName; filled?: boolean; onPress: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const fg = filled ? colors.onPrimary : colors.primary;
   return (
     <Pressable
@@ -129,16 +134,15 @@ function KidButton({ label, icon, filled, onPress }: { label: string; icon: Icon
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, card, look }) => ({
   head: { gap: 4, paddingTop: 4 },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.hairline, overflow: 'hidden', marginTop: 6 },
   fill: { height: '100%', backgroundColor: colors.primary, borderRadius: 3 },
   say: { marginTop: 16, borderRadius: 22, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 16 },
   sayText: { flex: 1, fontFamily: fonts.heading, fontSize: 20, lineHeight: 29 },
   card: {
+    ...card,
     marginTop: 18,
-    borderWidth: 2,
-    borderColor: colors.line,
     borderRadius: 28,
     paddingTop: 14,
     paddingBottom: 18,
@@ -156,7 +160,8 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: 26,
     borderWidth: 2,
-    borderColor: colors.primary,
+    borderColor: look === 'play' ? colors.outline : colors.primary,
+    borderBottomWidth: look === 'play' ? 5 : 2,
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
@@ -178,4 +183,4 @@ const styles = StyleSheet.create({
   stepDone: { backgroundColor: colors.mint, borderColor: colors.mint },
   stepOn: { backgroundColor: colors.deep, borderColor: colors.deep },
   stepText: { fontFamily: fonts.headingBold, fontSize: 28, lineHeight: 40 },
-});
+}));

@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { Avatar, BookCover, DeepCard, SectionTitle } from '@/components/bits';
+import { Avatar, BookCover, Card, DeepCard, SectionTitle } from '@/components/bits';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
@@ -11,10 +11,13 @@ import { bookFoot, currentLesson } from '@/lib/books';
 import { bookLevel, hasTutor } from '@/lib/classes';
 import { classLine, levelName, subjectMark, subjectName } from '@/lib/i18n';
 import { useApp, useProfile, useStrings } from '@/lib/store';
-import { colors, fonts, radius, space } from '@/theme';
+import { fonts, radius, space } from '@/theme';
+import { themed, useTheme } from '@/theme/useTheme';
 
 // সব শ্রেণির একই পাতা। নার্সারি থেকে চতুর্থে প্রশ্নের উত্তর শুধু বই থেকে, AI নেই।
 export default function Home() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const profile = useProfile();
   const { lastChapterId, lastDeckId, kidPos, now, prefs, review } = useApp();
   const { s, lang } = useStrings();
@@ -85,7 +88,7 @@ export default function Home() {
       {current ? (
         <>
           <SectionTitle title={current.resume ? s.continue : s.startHere} />
-          <View style={styles.now}>
+          <Card style={styles.now}>
             <View style={styles.nowRow}>
               <View style={{ flex: 1, gap: 4 }}>
                 <T variant="smallMedium" color={colors.inkSoft}>
@@ -113,14 +116,14 @@ export default function Home() {
               onPress={() => router.push(current.href)}
               style={{ minHeight: 50 }}
             />
-          </View>
+          </Card>
         </>
       ) : null}
 
       {weak.length ? (
         <>
           <SectionTitle title={s.home.review} right={s.num(weak.length)} />
-          <View style={styles.weak}>
+          <Card style={styles.weak}>
             <T variant="small" color={colors.ink2}>
               {s.home.reviewNote}
             </T>
@@ -138,7 +141,7 @@ export default function Home() {
               </View>
             ))}
             <Button label={s.home.reviewAgain} variant="outline" small onPress={() => router.push('/test/review')} />
-          </View>
+          </Card>
         </>
       ) : null}
 
@@ -165,7 +168,7 @@ export default function Home() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, look }) => ({
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: 22 },
   askRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   askField: {
@@ -185,15 +188,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  now: { backgroundColor: colors.mint, borderRadius: radius.lg, padding: 18, gap: 14 },
+  now: { padding: 18, gap: 14 },
   nowRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   tile: {
     width: 84,
     height: 96,
     borderRadius: 18,
-    backgroundColor: colors.white,
-    borderWidth: 1.5,
-    borderColor: colors.line,
+    backgroundColor: look === 'play' ? colors.accentSoft : colors.mint,
+    borderWidth: look === 'play' ? 2 : 0,
+    borderColor: colors.outline,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -201,10 +204,10 @@ const styles = StyleSheet.create({
   tilePicture: { fontSize: 24, lineHeight: 30 },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.mintStrong, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: colors.primary, borderRadius: 3 },
-  weak: { borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.lg, padding: 16, gap: 10 },
+  weak: { padding: 16, gap: 10 },
   weakRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.amber, marginTop: 9, marginHorizontal: 2 },
   shelf: { marginHorizontal: -space.page },
   shelfIn: { paddingHorizontal: space.page, gap: space.md },
   book: { width: 118, gap: space.sm },
-});
+}));

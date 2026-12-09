@@ -7,11 +7,13 @@ import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { CLASS_IDS, GROUP_IDS, isKidsClass, needsGroup } from '@/lib/classes';
 import { useApp, useStrings } from '@/lib/store';
-import { colors, space } from '@/theme';
+import { space } from '@/theme';
+import { useTheme } from '@/theme/useTheme';
 
 import { useSetup } from './_layout';
 
 export default function Student() {
+  const { colors } = useTheme();
   const { profile, saveProfile } = useApp();
   const { s } = useStrings();
   const classOptions = CLASS_IDS.map((id) => ({ id, label: s.classShort[id] }));

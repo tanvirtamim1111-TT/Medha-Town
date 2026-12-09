@@ -4,9 +4,11 @@ import { Logo } from '@/components/Icon';
 import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { useStrings } from '@/lib/store';
-import { colors, space } from '@/theme';
+import { space } from '@/theme';
+import { useTheme } from '@/theme/useTheme';
 
 export default function About() {
+  const { colors } = useTheme();
   const { s } = useStrings();
   return (
     <Screen top={<TopBar />}>

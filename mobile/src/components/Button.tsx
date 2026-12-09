@@ -1,18 +1,21 @@
-import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, fonts, radius } from '@/theme';
+import { fonts, radius, type Palette } from '@/theme';
+import { themed, useTheme } from '@/theme/useTheme';
 
 import { Icon, type IconName } from './Icon';
 import { T } from './Text';
 
 type Variant = 'primary' | 'outline' | 'light' | 'danger';
 
-const LOOK: Record<Variant, { bg: string; fg: string; pressed: string; border?: string }> = {
-  primary: { bg: colors.primary, fg: colors.onPrimary, pressed: colors.primaryPressed },
-  outline: { bg: colors.white, fg: colors.ink, pressed: colors.mint, border: colors.line },
-  light: { bg: colors.onDeep, fg: colors.deep, pressed: colors.mintStrong },
-  danger: { bg: colors.white, fg: colors.danger, pressed: '#FBEDEC', border: colors.dangerLine },
-};
+function looks(colors: Palette): Record<Variant, { bg: string; fg: string; pressed: string; border?: string }> {
+  return {
+    primary: { bg: colors.primary, fg: colors.onPrimary, pressed: colors.primaryPressed },
+    outline: { bg: colors.white, fg: colors.ink, pressed: colors.mint, border: colors.line },
+    light: { bg: colors.onDeep, fg: colors.deep, pressed: colors.mintStrong },
+    danger: { bg: colors.white, fg: colors.danger, pressed: '#FBEDEC', border: colors.dangerLine },
+  };
+}
 
 export function Button({
   label,
@@ -33,7 +36,10 @@ export function Button({
   small?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const look = LOOK[variant];
+  const theme = useTheme();
+  const styles = useStyles();
+  const look = looks(theme.colors)[variant];
+  const play = theme.look === 'play';
   const inactive = disabled || loading;
   return (
     <Pressable
@@ -46,6 +52,8 @@ export function Button({
         small ? styles.small : null,
         { backgroundColor: pressed && !inactive ? look.pressed : look.bg },
         look.border ? { borderWidth: 1.5, borderColor: look.border } : null,
+        // ছোটদের চেহারায় মোটা কালো দাগ, চাপলে নিচের দাগ ছোট হয়ে যেন বোতাম দেবে যায়
+        play ? [theme.ledge, pressed && !inactive ? { borderBottomWidth: 2, marginTop: 2 } : null] : null,
         inactive ? styles.inactive : null,
         style,
       ]}>
@@ -77,6 +85,8 @@ export function Pill({
   disabled?: boolean;
   tone?: 'outline' | 'mint';
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const mint = tone === 'mint';
   const fg = mint ? colors.inkSoft : colors.primary;
   return (
@@ -99,15 +109,15 @@ export function Pill({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, look }) => ({
   base: {
     minHeight: 52,
-    borderRadius: radius.sm,
+    borderRadius: look === 'play' ? 16 : radius.sm,
     paddingHorizontal: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  small: { minHeight: 44, paddingHorizontal: 14, borderRadius: radius.sm },
+  small: { minHeight: 44, paddingHorizontal: 14, borderRadius: look === 'play' ? 14 : radius.sm },
   smallText: { fontFamily: fonts.bodySemi },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   inactive: { opacity: 0.45 },
@@ -125,4 +135,4 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
   },
   pillMint: { borderWidth: 0, borderRadius: 8, backgroundColor: colors.mint, paddingHorizontal: 10 },
-});
+}));

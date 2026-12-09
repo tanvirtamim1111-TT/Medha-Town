@@ -1,35 +1,21 @@
 import { useState, type ReactNode } from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View,
-  type StyleProp,
-  type TextInputProps,
-  type ViewStyle,
-} from 'react-native';
+import { Pressable, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 
 import { router } from 'expo-router';
 
 import type { Tone } from '@/content';
 import { initial } from '@/lib/bn';
 import { useStrings } from '@/lib/store';
-import { colors, fonts, radius, space } from '@/theme';
+import { fonts, radius, space, type Tint } from '@/theme';
+import { themed, useTheme } from '@/theme/useTheme';
 
 import { Icon, type IconName } from './Icon';
 import { T } from './Text';
 
-// বইয়ের মলাটের রং: মাটির মতো নরম, চোখে লাগে না
-export const TONES: Record<Tone, { bg: string; soft: string }> = {
-  green: { bg: '#1E6145', soft: '#E8F5EE' },
-  gold: { bg: '#4A5D36', soft: '#EEF2E8' },
-  sky: { bg: '#1D5B63', soft: '#E4F0F2' },
-  rose: { bg: '#7D3B32', soft: '#F6EAE7' },
-  slate: { bg: '#3D4E5E', soft: '#E9EDF2' },
-};
-
 /** পাতার শিরোনাম, নিচে ছোট লেখা */
 export function PageTitle({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.pageTitle}>
       <View style={{ flex: 1, gap: 2 }}>
@@ -57,6 +43,8 @@ export function SectionTitle({
   onRight?: () => void;
   style?: StyleProp<ViewStyle>;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={[styles.section, style]}>
       <T variant="h2">{title}</T>
@@ -77,13 +65,31 @@ export function SectionTitle({
   );
 }
 
+/** সাধারণ সাদা কার্ড: শান্ত চেহারায় হালকা দাগ, ছোটদের চেহারায় মোটা কালো দাগের স্টিকার */
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const { card } = useTheme();
+  return <View style={[card, style]}>{children}</View>;
+}
+
+/** ছোট গোল আইকন, অংশের নিজের রঙে */
+export function IconDot({ name, tint, size = 34 }: { name: IconName; tint?: Tint; size?: number }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: tint?.bg ?? colors.mint, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={name} size={Math.round(size * 0.53)} color={tint?.fg ?? colors.primary} />
+    </View>
+  );
+}
+
 /** গাঢ় সবুজ কার্ড, নিচে মোটা দাগ। শিক্ষকের কথা আর মূল কাজের জন্য। */
 export function DeepCard({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const styles = useStyles();
   return <View style={[styles.deep, style]}>{children}</View>;
 }
 
 /** শিক্ষকের গোল ছবি (মেধা স্যার "স", মেধা আপা "আ") */
 export function SirBadge({ size = 40, light, letter = 'স' }: { size?: number; light?: boolean; letter?: string }) {
+  const { colors } = useTheme();
   return (
     <View
       style={{
@@ -103,6 +109,8 @@ export function SirBadge({ size = 40, light, letter = 'স' }: { size?: number; 
 
 /** অ্যাকাউন্ট খোলার ধাপ: ফেরার তীর, ধাপের দাগ, "ধাপ ২ / ৪" */
 export function StepHeader({ step, total }: { step: number; total: number }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { s } = useStrings();
   return (
     <View style={styles.steps}>
@@ -140,6 +148,8 @@ export function OptionCard({
   on: boolean;
   onPress: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="radio"
@@ -171,6 +181,8 @@ export function MultiPills({
   value: string[];
   onChange: (next: string[]) => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.chips}>
       {options.map((o) => {
@@ -203,6 +215,8 @@ export function Segmented<K extends string>({
   value: K | null;
   onChange: (id: K) => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.seg} accessibilityRole="radiogroup">
       {options.map((o) => {
@@ -235,6 +249,8 @@ export function Chips<K extends string>({
   value: K | null;
   onChange: (id: K) => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.chips} accessibilityRole="radiogroup">
       {options.map((o) => {
@@ -262,6 +278,7 @@ export function Chips<K extends string>({
 }
 
 export function FieldLabel({ children, note }: { children: string; note?: string }) {
+  const { colors } = useTheme();
   return (
     <T variant="label">
       {children}
@@ -275,6 +292,8 @@ export function FieldLabel({ children, note }: { children: string; note?: string
 }
 
 export function Field({ label, ...input }: TextInputProps & { label: string }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 6 }}>
@@ -306,6 +325,7 @@ export function ListRow({
   icon,
   soon,
   danger,
+  tint,
 }: {
   title: string;
   value?: string;
@@ -316,22 +336,22 @@ export function ListRow({
   /** এখনো তৈরি হয়নি: "শিগগির" দেখায়, চাপা যায় না */
   soon?: boolean;
   danger?: boolean;
+  /** আইকনের রং (অংশ অনুযায়ী) */
+  tint?: Tint;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { s } = useStrings();
   const active = onPress && !soon;
   const body = (
     <>
-      {icon ? (
-        <View style={[styles.rowIcon, danger ? { backgroundColor: '#FBEDEC' } : null]}>
-          <Icon name={icon} size={18} color={danger ? colors.danger : colors.primary} />
-        </View>
-      ) : null}
+      {icon ? <IconDot name={icon} tint={danger ? { bg: colors.dangerSoft, fg: colors.danger } : tint} /> : null}
       <T variant="body" style={{ flex: 1 }} color={danger ? colors.danger : soon ? colors.ink2 : undefined}>
         {title}
       </T>
       {soon ? (
         <View style={styles.soon}>
-          <T variant="caption" color={colors.primary}>
+          <T variant="caption" color={colors.ink2}>
             {s.soon}
           </T>
         </View>
@@ -354,6 +374,8 @@ export function ListRow({
 
 /** নামের প্রথম অক্ষরের গোল ছবি */
 export function Avatar({ name, size = 44, dark, onPress }: { name: string; size?: number; dark?: boolean; onPress?: () => void }) {
+  const { colors, look } = useTheme();
+  const play = look === 'play';
   const { s } = useStrings();
   const body = (
     <View
@@ -361,11 +383,13 @@ export function Avatar({ name, size = 44, dark, onPress }: { name: string; size?
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: dark ? colors.deep : colors.mint,
+        backgroundColor: play ? colors.accent : dark ? colors.deep : colors.mintStrong,
+        borderWidth: play ? 2 : 0,
+        borderColor: colors.outline,
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-      <T color={dark ? colors.onDeep : colors.deep} style={{ fontFamily: fonts.heading, fontSize: size * 0.43, lineHeight: size * 0.64 }}>
+      <T color={play ? colors.ink : dark ? colors.onDeep : colors.deep} style={{ fontFamily: fonts.heading, fontSize: size * 0.43, lineHeight: size * 0.64 }}>
         {initial(name)}
       </T>
     </View>
@@ -380,6 +404,8 @@ export function Avatar({ name, size = 44, dark, onPress }: { name: string; size?
 
 /** অধ্যায় বা প্রশ্নের নম্বরের গোল ঘর */
 export function NumberDot({ n, state = 'idle' }: { n: string; state?: 'idle' | 'seen' | 'now' }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View
       style={[
@@ -414,12 +440,14 @@ export function BookCover({
   /** মলাটের কোণে বড় হালকা অক্ষর, যেমন "অ" বা "M" */
   art?: string;
 }) {
+  const { colors, covers, look } = useTheme();
+  const styles = useStyles();
   const h = height ?? Math.round(width * 1.08);
   const artSize = Math.round(Math.min(h * 0.78, width * 0.72));
   // সবচেয়ে লম্বা শব্দ ("হিসাববিজ্ঞান") ১৮ পিক্সেলে প্রায় ৯৪ পিক্সেল চওড়া; শব্দ যেন মাঝখানে না ভাঙে
   const f = Math.max(13, Math.min(18, Math.floor(((width - 26) / 94) * 18)));
   return (
-    <View style={[styles.cover, { width, height: h, backgroundColor: TONES[tone].bg }]}>
+    <View style={[styles.cover, { width, height: h, backgroundColor: covers[tone] }, look === 'play' ? styles.coverPlay : null]}>
       {art ? (
         <T
           accessible={false}
@@ -427,7 +455,7 @@ export function BookCover({
           {art}
         </T>
       ) : null}
-      <View style={styles.spine} />
+      {look === 'play' ? null : <View style={styles.spine} />}
       <T color={colors.white} numberOfLines={3} style={{ fontFamily: fonts.heading, fontSize: f, lineHeight: f * 1.35 }}>
         {title}
       </T>
@@ -440,7 +468,7 @@ export function BookCover({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, look }) => ({
   pageTitle: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.lg },
   section: {
     flexDirection: 'row',
@@ -451,7 +479,9 @@ const styles = StyleSheet.create({
   },
   deep: {
     backgroundColor: colors.deep,
-    borderRadius: radius.xl,
+    borderRadius: look === 'play' ? 24 : radius.xl,
+    borderWidth: look === 'play' ? 2 : 0,
+    borderColor: colors.outline,
     borderBottomWidth: 6,
     borderBottomColor: colors.deepEdge,
     padding: 18,
@@ -499,8 +529,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.hairline,
   },
-  rowIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
-  soon: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: colors.mint },
+  soon: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: colors.surfaceSubtle, borderWidth: 1, borderColor: colors.hairline },
   dot: {
     width: 32,
     height: 32,
@@ -551,6 +580,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  coverPlay: { borderWidth: 2, borderBottomWidth: 4, borderColor: colors.outline, borderRadius: 16 },
   spine: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 6, backgroundColor: 'rgba(0,0,0,0.18)' },
-  art: { position: 'absolute', fontFamily: fonts.headingBold, color: 'rgba(255,255,255,0.14)' },
-});
+  art: { position: 'absolute', fontFamily: fonts.headingBold, color: look === 'play' ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.14)' },
+}));

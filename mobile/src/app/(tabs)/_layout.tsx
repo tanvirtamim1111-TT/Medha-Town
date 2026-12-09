@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { useApp, useStrings } from '@/lib/store';
-import { colors, fonts } from '@/theme';
+import { fonts } from '@/theme';
+import { useTheme } from '@/theme/useTheme';
 
 const TABS: { name: 'home' | 'books' | 'ask' | 'me'; icon: IconName }[] = [
   { name: 'home', icon: 'desk' },
@@ -16,6 +17,8 @@ const TABS: { name: 'home' | 'books' | 'ask' | 'me'; icon: IconName }[] = [
 
 // সব শ্রেণির একই চারটা বোতাম। নার্সারি থেকে চতুর্থে টিউটর শুধু বইয়ের উত্তর দেখায়, AI নেই।
 export default function TabsLayout() {
+  const { colors, look } = useTheme();
+  const play = look === 'play';
   const { profile } = useApp();
   const { s } = useStrings();
   const insets = useSafeAreaInsets();
@@ -25,15 +28,15 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.deep,
+        tabBarActiveTintColor: play ? colors.ink : colors.deep,
         tabBarInactiveTintColor: colors.ink2,
         tabBarLabelStyle: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, marginTop: 2 },
         tabBarItemStyle: { paddingTop: 6 },
         tabBarStyle: {
           height: 72 + insets.bottom,
           paddingBottom: insets.bottom + 6,
-          borderTopColor: colors.line,
-          borderTopWidth: 1,
+          borderTopColor: play ? colors.outline : colors.line,
+          borderTopWidth: play ? 2 : 1,
           backgroundColor: colors.white,
         },
         sceneStyle: { backgroundColor: colors.bg },
@@ -52,9 +55,11 @@ export default function TabsLayout() {
                   borderRadius: 15,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: focused ? colors.mintStrong : 'transparent',
+                  backgroundColor: focused ? (play ? colors.accent : colors.mintStrong) : 'transparent',
+                  borderWidth: focused && play ? 1.5 : 0,
+                  borderColor: colors.outline,
                 }}>
-                <Icon name={t.icon} size={22} color={focused ? colors.deep : colors.ink2} />
+                <Icon name={t.icon} size={22} color={focused ? (play ? colors.ink : colors.deep) : colors.ink2} />
               </View>
             ),
           }}

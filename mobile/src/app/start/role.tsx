@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { OptionCard, StepHeader } from '@/components/bits';
@@ -7,11 +7,14 @@ import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { useApp, useStrings } from '@/lib/store';
-import { colors, radius, space } from '@/theme';
+import { radius, space } from '@/theme';
+import { themed, useTheme } from '@/theme/useTheme';
 
 import { useSetup } from './_layout';
 
 export default function Role() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { profile } = useApp();
   const { s } = useStrings();
   const { setup, updatePrefs, totalSteps, finished } = useSetup();
@@ -63,7 +66,7 @@ export default function Role() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   note: {
     flexDirection: 'row',
     gap: 12,
@@ -73,4 +76,4 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 18,
   },
-});
+}));

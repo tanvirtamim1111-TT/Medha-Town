@@ -1,6 +1,6 @@
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-import { colors } from '@/theme';
+import { useTheme } from '@/theme/useTheme';
 
 // নিজের আঁকা সরল রেখার আইকন (ডিজাইন ক্যানভাসের আইকনগুলোই)। নতুন আইকন লাগলে এখানে যোগ করুন।
 const ICONS = {
@@ -120,7 +120,7 @@ export type IconName = keyof typeof ICONS;
 export function Icon({
   name,
   size = 22,
-  color = colors.ink,
+  color,
   strokeWidth = 2,
 }: {
   name: IconName;
@@ -128,13 +128,14 @@ export function Icon({
   color?: string;
   strokeWidth?: number;
 }) {
+  const { colors } = useTheme();
   return (
     <Svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      stroke={color}
+      stroke={color ?? colors.ink}
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round">
@@ -146,13 +147,16 @@ export function Icon({
 /** মেধা টাউনের চিহ্ন: খোলা বই, মাঝে অসীম */
 export function Logo({
   width = 48,
-  color = colors.deep,
-  accent = colors.primary,
+  color: colorProp,
+  accent: accentProp,
 }: {
   width?: number;
   color?: string;
   accent?: string;
 }) {
+  const { colors } = useTheme();
+  const color = colorProp ?? colors.deep;
+  const accent = accentProp ?? colors.primary;
   return (
     <Svg width={width} height={width} viewBox="0 0 32 32" fill="none" strokeWidth={2} accessibilityLabel="Medha Town">
       <Path

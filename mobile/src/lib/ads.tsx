@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { T } from '@/components/Text';
-import { colors, space } from '@/theme';
+import { space } from '@/theme';
+import { themed, useTheme } from '@/theme/useTheme';
 
 import { useStrings } from './store';
 
@@ -24,6 +25,8 @@ type AdsApi = {
 const AdsContext = createContext<AdsApi | null>(null);
 
 export function AdsProvider({ children }: { children: ReactNode }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { s } = useStrings();
   const [open, setOpen] = useState(false);
   const [left, setLeft] = useState(DEMO_SECONDS);
@@ -96,7 +99,7 @@ export function useAds(): AdsApi {
   return ctx;
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   ad: { flex: 1, backgroundColor: colors.deep },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space.lg },
   timer: {
@@ -110,4 +113,4 @@ const styles = StyleSheet.create({
   },
   body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xs },
   bottom: { padding: space.lg, width: '100%', maxWidth: 560, alignSelf: 'center' },
-});
+}));

@@ -4,7 +4,7 @@ import { createContext, useContext, useRef, useState, type ReactNode } from 'rea
 import { isKidsClass, needsGroup, type ClassId, type GroupId } from '@/lib/classes';
 import { type Prefs } from '@/lib/prefs';
 import { useApp } from '@/lib/store';
-import { colors } from '@/theme';
+import { useTheme } from '@/theme/useTheme';
 
 // অ্যাকাউন্ট খোলা: কে ব্যবহার করবে → পরিচয় → শিক্ষক → তিনটা প্রশ্ন।
 // শেষ ধাপে একবারে সব জমা হয়।
@@ -63,6 +63,7 @@ export function useSetup(): SetupApi {
 }
 
 export default function StartLayout() {
+  const { colors } = useTheme();
   return (
     <SetupProvider>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.white } }} />

@@ -1,5 +1,5 @@
 import { Redirect } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Screen, TopBar } from '@/components/Screen';
@@ -9,7 +9,8 @@ import { hasTutor } from '@/lib/classes';
 import { subjectName } from '@/lib/i18n';
 import { useApp, useStrings } from '@/lib/store';
 import { shortDuration, thisWeek } from '@/lib/week';
-import { colors, fonts, radius, space } from '@/theme';
+import { fonts, radius, space } from '@/theme';
+import { themed, useTheme } from '@/theme/useTheme';
 
 // অভিভাবকের পাতা: এই সপ্তাহে কতক্ষণ পড়েছে, কী শিখেছে, কোথায় সাহায্য দরকার।
 // সব হিসাব এই ফোনেই রাখা; সার্ভার যুক্ত হলে অভিভাবক নিজের ফোন থেকেও দেখতে পারবেন।
@@ -17,6 +18,8 @@ import { colors, fonts, radius, space } from '@/theme';
 const BAR_MAX = 96;
 
 export default function Parent() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { profile, prefs, usage, seenOn, tests, review, now } = useApp();
   const { s, lang } = useStrings();
   if (!profile) return <Redirect href="/welcome" />;
@@ -157,11 +160,10 @@ export default function Parent() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, card }) => ({
   week: {
+    ...card,
     marginTop: 20,
-    borderWidth: 1.5,
-    borderColor: colors.line,
     borderRadius: radius.xl,
     padding: 18,
     paddingBottom: 16,
@@ -182,4 +184,4 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.hairline,
   },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.amber, marginTop: 8, marginHorizontal: 6 },
-});
+}));

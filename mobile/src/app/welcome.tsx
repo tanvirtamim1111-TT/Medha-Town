@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
@@ -9,9 +9,12 @@ import { Logo } from '@/components/Icon';
 import { T } from '@/components/Text';
 import { LANGS } from '@/lib/i18n';
 import { useApp, useStrings } from '@/lib/store';
-import { colors, radius, space } from '@/theme';
+import { radius, space } from '@/theme';
+import { themed, useTheme } from '@/theme/useTheme';
 
 export default function Welcome() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { setLang } = useApp();
   const { s, lang } = useStrings();
   return (
@@ -53,7 +56,7 @@ export default function Welcome() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   page: { flex: 1, backgroundColor: colors.bg },
   inner: {
     flex: 1,
@@ -85,4 +88,4 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     gap: space.sm,
   },
-});
+}));

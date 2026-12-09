@@ -13,11 +13,12 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AdsProvider } from '@/lib/ads';
 import { AppProvider, useApp } from '@/lib/store';
-import { colors } from '@/theme';
+import { useTheme } from '@/theme/useTheme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function RootStack() {
+  const { colors } = useTheme();
   const { ready } = useApp();
   const [fontsLoaded, fontError] = useFonts({
     AnekBangla_600SemiBold,

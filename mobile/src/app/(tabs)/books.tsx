@@ -9,12 +9,14 @@ import { bookFoot } from '@/lib/books';
 import { bookLevel } from '@/lib/classes';
 import { levelName, subjectMark, subjectName } from '@/lib/i18n';
 import { useProfile, useStrings } from '@/lib/store';
-import { colors, space } from '@/theme';
+import { space } from '@/theme';
+import { useTheme } from '@/theme/useTheme';
 
 const COLUMNS = 3;
 const GAP = 12;
 
 export default function Books() {
+  const { colors } = useTheme();
   const profile = useProfile();
   const { s, lang } = useStrings();
   const { width } = useWindowDimensions();

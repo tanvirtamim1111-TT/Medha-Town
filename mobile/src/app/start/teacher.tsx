@@ -1,5 +1,5 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { FieldLabel, Segmented, StepHeader } from '@/components/bits';
@@ -8,7 +8,8 @@ import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import type { Speed, TeacherId, Terms } from '@/lib/prefs';
 import { useApp, useStrings } from '@/lib/store';
-import { colors, fonts, radius, space } from '@/theme';
+import { fonts, radius, space } from '@/theme';
+import { themed, useTheme } from '@/theme/useTheme';
 
 import { useSetup } from './_layout';
 
@@ -17,6 +18,8 @@ const TERM_IDS: Terms[] = ['bn', 'both'];
 const TEACHER_IDS: TeacherId[] = ['sir', 'apa'];
 
 export default function Teacher() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { profile, savePrefs } = useApp();
   const { s } = useStrings();
   const { setup, updatePrefs, totalSteps, finished } = useSetup();
@@ -104,7 +107,7 @@ export default function Teacher() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   pair: { flexDirection: 'row', gap: space.md, marginTop: 22 },
   card: {
     flex: 1,
@@ -142,4 +145,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

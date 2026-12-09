@@ -1,5 +1,5 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { BookCover, NumberDot } from '@/components/bits';
@@ -10,9 +10,12 @@ import { chaptersFor, decksForLevel, getSubject, qasFor } from '@/content';
 import { bookLevel, hasTutor } from '@/lib/classes';
 import { deckTitle, levelName, subjectCover, subjectMark, subjectName } from '@/lib/i18n';
 import { useApp, useStrings } from '@/lib/store';
-import { colors, radius, space } from '@/theme';
+import { space } from '@/theme';
+import { themed, useTheme } from '@/theme/useTheme';
 
 export default function SubjectScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile, lastChapterId, lastDeckId, kidPos, seen } = useApp();
   const { s, lang } = useStrings();
@@ -128,7 +131,7 @@ export default function SubjectScreen() {
 
 type Item = { id: string; no: number; title: string; href: string; count: string; seen: boolean; now: boolean };
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, card }) => ({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.lg, paddingTop: space.sm },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.hairline, overflow: 'hidden', marginTop: space.sm },
   fill: { height: '100%', backgroundColor: colors.primary, borderRadius: 3 },
@@ -141,6 +144,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#EEF5F1',
   },
-  nowCard: { backgroundColor: colors.mint, borderRadius: radius.lg, padding: 14, paddingBottom: 16, marginVertical: 6, gap: 14 },
+  nowCard: { ...card, padding: 14, paddingBottom: 16, marginVertical: 6, gap: 14 },
   nowHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-});
+}));

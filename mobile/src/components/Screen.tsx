@@ -4,7 +4,8 @@ import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { useStrings } from '@/lib/store';
-import { colors, space } from '@/theme';
+import { space } from '@/theme';
+import { useTheme } from '@/theme/useTheme';
 
 import { Icon } from './Icon';
 import { T } from './Text';
@@ -17,7 +18,7 @@ export function Screen({
   contentStyle,
   top,
   footer,
-  background = colors.bg,
+  background: backgroundProp,
 }: {
   children: ReactNode;
   scroll?: boolean;
@@ -28,6 +29,8 @@ export function Screen({
   footer?: ReactNode;
   background?: string;
 }) {
+  const { colors } = useTheme();
+  const background = backgroundProp ?? colors.bg;
   return (
     <SafeAreaView
       edges={footer && !edges.includes('bottom') ? [...edges, 'bottom'] : edges}
@@ -52,6 +55,7 @@ export function Screen({
 
 /** ওপরের সারি: ফেরার তীর, পাশে ছোট করে কোথায় আছ, ডানে কিছু */
 export function TopBar({ label, right, close }: { label?: string; right?: ReactNode; close?: boolean }) {
+  const { colors } = useTheme();
   const { s } = useStrings();
   return (
     <View style={styles.bar}>

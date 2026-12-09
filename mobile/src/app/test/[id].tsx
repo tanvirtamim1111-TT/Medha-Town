@@ -1,6 +1,6 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Pressable, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { DeepCard } from '@/components/bits';
@@ -9,7 +9,8 @@ import { Screen } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { getChapter, getQA, qasFor, type QA } from '@/content';
 import { useApp, useStrings } from '@/lib/store';
-import { colors, fonts, radius, space } from '@/theme';
+import { fonts, radius, space } from '@/theme';
+import { themed, useTheme } from '@/theme/useTheme';
 
 // পড়া ধরা: শিক্ষক প্রশ্ন করেন, খাতায় লেখার মতো করে উত্তর লেখো, তারপর বইয়ের উত্তরের সাথে মেলাও।
 // ভুলটা শেষে আবার আসে, আর "আবার দেখা দরকার" তালিকায় ওঠে।
@@ -20,6 +21,8 @@ const LINE = 34;
 type Phase = 'answer' | 'check' | 'done';
 
 export default function Test() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile, prefs, review, recordAnswer, recordTest } = useApp();
   const { s } = useStrings();
@@ -224,7 +227,7 @@ export default function Test() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, card }) => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: space.md },
   back: { width: 44, height: 44, borderRadius: 22, marginLeft: -10, alignItems: 'center', justifyContent: 'center' },
   segs: { flexDirection: 'row', gap: 5 },
@@ -232,8 +235,7 @@ const styles = StyleSheet.create({
   question: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 31 },
   score: { fontFamily: fonts.headingBold, fontSize: 30, lineHeight: 40 },
   paper: {
-    borderWidth: 1.5,
-    borderColor: colors.line,
+    ...card,
     borderRadius: 14,
     backgroundColor: colors.white,
     overflow: 'hidden',
@@ -257,4 +259,4 @@ const styles = StyleSheet.create({
   pair: { flexDirection: 'row', gap: space.sm },
   note: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', marginTop: space.lg },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.amber, marginTop: 8 },
-});
+}));

@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { DeepCard } from '@/components/bits';
@@ -6,9 +6,12 @@ import { Icon } from '@/components/Icon';
 import { Screen, TopBar } from '@/components/Screen';
 import { T } from '@/components/Text';
 import { useStrings } from '@/lib/store';
-import { colors, space } from '@/theme';
+import { space } from '@/theme';
+import { themed, useTheme } from '@/theme/useTheme';
 
 export default function Plan() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { s } = useStrings();
   const features = s.plan.features;
   return (
@@ -41,7 +44,7 @@ export default function Plan() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   price: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
   row: {
     flexDirection: 'row',
@@ -52,4 +55,4 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.hairline,
   },
   tick: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
-});
+}));
